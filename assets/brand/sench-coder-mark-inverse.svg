@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Sench Coder mark</title>
+  <desc id="desc">Monochrome Sench Coder mark: SC monogram on a light rounded square.</desc>
+  <rect width="512" height="512" rx="96" fill="#ffffff"/>
+  <text x="256" y="330" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="220" font-weight="800" fill="#0a0a0a" letter-spacing="-8">SC</text>
+</svg>
