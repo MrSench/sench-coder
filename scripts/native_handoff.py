@@ -57,7 +57,7 @@ def context():
     sha = os.environ["GITHUB_SHA"]
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("expected exact source SHA")
-    if os.environ["GITHUB_REPOSITORY"] != "senchcoder/sench-coder" or os.environ["GITHUB_REF"] != "refs/heads/master":
+    if os.environ["GITHUB_REPOSITORY"] != "MrSench/sench-coder" or os.environ["GITHUB_REF"] != "refs/heads/master":
         raise ValueError("only canonical master dispatches are trusted")
     return {key: os.environ[key] for key in
             ("GITHUB_SHA", "GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")}

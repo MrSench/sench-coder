@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validation only. The standalone helper, not this script, performs signing.
 set -euo pipefail
-[[ "${GITHUB_REPOSITORY:-}" == senchcoder/sench-coder && "${GITHUB_REF:-}" == refs/heads/master &&
+[[ "${GITHUB_REPOSITORY:-}" == MrSench/sench-coder && "${GITHUB_REF:-}" == refs/heads/master &&
    "${GITHUB_EVENT_NAME:-}" == workflow_dispatch ]] || { echo 'Requires canonical master dispatch' >&2; exit 1; }
 [[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || { echo 'Requires native Apple ARM64' >&2; exit 1; }
 pin=17c344f2e83f836598b82715950497c0879aa713

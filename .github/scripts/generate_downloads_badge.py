@@ -2,7 +2,7 @@
 """Sum download counts across every GitHub release (all pages) and write a shields.io endpoint JSON."""
 import json, os, urllib.request
 
-repo = os.environ.get("GITHUB_REPOSITORY", "senchcoder/sench-coder")
+repo = os.environ.get("GITHUB_REPOSITORY", "MrSench/sench-coder")
 token = os.environ.get("GITHUB_TOKEN")
 total, page = 0, 1
 while True:

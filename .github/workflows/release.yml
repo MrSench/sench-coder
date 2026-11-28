@@ -62,7 +62,7 @@ jobs:
     # transitively, so gating this one job skips the whole workflow: a skipped
     # dependency skips its dependents. Preview tags are excluded at the trigger
     # and here as defense in depth, including manual dispatch.
-    if: github.repository == 'senchcoder/sench-coder' && !contains(inputs.tag || github.ref_name, '-preview.')
+    if: github.repository == 'MrSench/sench-coder' && !contains(inputs.tag || github.ref_name, '-preview.')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:

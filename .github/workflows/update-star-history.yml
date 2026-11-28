@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.repository == 'senchcoder/sench-coder'
+    if: github.repository == 'MrSench/sench-coder'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

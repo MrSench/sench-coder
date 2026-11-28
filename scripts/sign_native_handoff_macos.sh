@@ -16,7 +16,7 @@ if not match:
 print(match.group(1))
 PY
 )
-[[ "${GITHUB_REPOSITORY:-}" == senchcoder/sench-coder && "${GITHUB_REF:-}" == refs/heads/master ]] || {
+[[ "${GITHUB_REPOSITORY:-}" == MrSench/sench-coder && "${GITHUB_REF:-}" == refs/heads/master ]] || {
     echo 'Signing requires canonical master' >&2; exit 1;
 }
 [[ "$(uname -s)" == Darwin ]] || { echo 'Signing requires macOS' >&2; exit 1; }
