@@ -271,7 +271,7 @@ fn menubar_helper_pids(ps_output: &str, self_pid: u32) -> Vec<u32> {
 #[cfg(target_os = "macos")]
 fn global_menubar_dir() -> Option<std::path::PathBuf> {
     let home = real_user_home()?;
-    let dir = home.join(".jcode");
+    let dir = home.join(".sench-coder");
     let _ = std::fs::create_dir_all(&dir);
     Some(dir)
 }
@@ -371,7 +371,7 @@ fn is_menubar_sandbox(
     {
         return true;
     }
-    let real_jcode_home = real_home.map(|home| home.join(".jcode"));
+    let real_jcode_home = real_home.map(|home| home.join(".sench-coder"));
     let real_jcode_home = real_jcode_home.as_deref();
 
     // No explicit override: the real user's default `~/.jcode`.

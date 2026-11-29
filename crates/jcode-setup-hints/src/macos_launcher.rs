@@ -74,8 +74,16 @@ pub(super) fn macos_notification_broker_dir() -> Result<PathBuf> {
 }
 
 fn macos_notification_broker_dir_in(home: &Path) -> PathBuf {
-    home.join(".jcode")
-        .join("notifications")
+    // Stage 4: prefer the new home dir name, but keep legacy fallback so
+    // existing installs keep working until migration.
+    let base = if home.join(".sench-coder").exists() {
+        home.join(".sench-coder")
+    } else if home.join(".jcode").exists() {
+        home.join(".jcode")
+    } else {
+        home.join(".sench-coder")
+    };
+    base.join("notifications")
         .join("macos")
         .join(MACOS_NOTIFICATION_APP_NAME)
 }

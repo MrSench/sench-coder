@@ -161,12 +161,29 @@ fn ensure_private_runtime_dir(path: &Path) {
 }
 
 pub fn jcode_dir() -> Result<PathBuf> {
-    if let Ok(path) = std::env::var("JCODE_HOME") {
+    // New primary env var, with the legacy one kept as a fallback for
+    // backward compatibility (Stage 4 of the rebrand).
+    if let Ok(path) = std::env::var("SENCH_CODER_HOME")
+        .or_else(|_| std::env::var("JCODE_HOME"))
+    {
         return Ok(PathBuf::from(path));
     }
 
     let home = dirs::home_dir().ok_or_else(|| anyhow::anyhow!("No home directory"))?;
-    Ok(home.join(".jcode"))
+    let new_dir = home.join(".sench-coder");
+    let old_dir = home.join(".jcode");
+
+    // Auto-migrate the legacy ~/.jcode directory to ~/.sench-coder on first
+    // run, so existing user data keeps working after the rebrand.
+    if !new_dir.exists() && old_dir.exists() {
+        if std::fs::rename(&old_dir, &new_dir).is_ok() {
+            return Ok(new_dir);
+        }
+        // Rename failed (e.g. cross-filesystem): keep using the legacy dir.
+        return Ok(old_dir);
+    }
+
+    Ok(new_dir)
 }
 
 /// Whether `JCODE_HOME` redirects this process away from the user's real
@@ -178,7 +195,7 @@ pub fn running_with_sandboxed_home() -> bool {
     let Some(configured) = std::env::var_os("JCODE_HOME").map(PathBuf::from) else {
         return false;
     };
-    let Some(default) = dirs::home_dir().map(|home| home.join(".jcode")) else {
+    let Some(default) = dirs::home_dir().map(|home| home.join(".sench-coder")) else {
         return true;
     };
 

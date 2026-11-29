@@ -390,7 +390,7 @@ pub(super) async fn execute(
             let home = crate::storage::jcode_dir()?;
             let project = agent
                 .working_dir()
-                .map(|p| Path::new(p).join(".jcode/swarm-prompt.md"));
+                .map(|p| Path::new(p).join(".sench-coder/swarm-prompt.md"));
             let global = home.join("swarm-prompt.md");
             match args {
                 [action, scope, content @ ..]
@@ -622,7 +622,7 @@ mod tests {
         std::fs::write(&private, "PASSWORD=test").unwrap();
         assert!(bounded_read(&private).is_err());
         for path in [
-            "/home/user/.jcode/openai.json",
+            "/home/user/.sench-coder/openai.json",
             "/home/user/.config/provider/auth.json",
             "/tmp/config.toml",
             "/home/user/.ssh/config",
