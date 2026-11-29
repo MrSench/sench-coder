@@ -1,5 +1,5 @@
 [package]
-name = "jcode-selfdev-types"
+name = "sench-coder-selfdev-types"
 version = "0.1.0"
 edition = "2024"
 publish = false

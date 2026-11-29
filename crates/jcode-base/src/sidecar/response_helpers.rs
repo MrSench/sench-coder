@@ -186,7 +186,7 @@ pub(super) fn parse_openai_usage(
 }
 
 pub(super) fn openai_sidecar_response_model(response: Option<&serde_json::Value>) -> Option<&str> {
-    jcode_provider_core::nonempty_response_model(
+    sench_coder_provider_core::nonempty_response_model(
         response
             .and_then(|response| response.get("model"))
             .and_then(|model| model.as_str()),
@@ -272,11 +272,11 @@ pub(super) fn build_claude_api_key_system_param(system: &str) -> Option<ClaudeAp
 /// main provider's resolution so memory features authenticate the same way the
 /// agent does.
 pub(super) fn anthropic_sidecar_prefers_api_key() -> bool {
-    match jcode_provider_core::runtime_env_pinned_mode(
-        jcode_provider_core::DualAuthProvider::Anthropic,
+    match sench_coder_provider_core::runtime_env_pinned_mode(
+        sench_coder_provider_core::DualAuthProvider::Anthropic,
     ) {
-        Some(jcode_provider_core::AuthMode::ApiKey) => true,
-        Some(jcode_provider_core::AuthMode::Oauth) => false,
+        Some(sench_coder_provider_core::AuthMode::ApiKey) => true,
+        Some(sench_coder_provider_core::AuthMode::Oauth) => false,
         None => auth::claude::load_credentials().is_err(),
     }
 }

@@ -13,7 +13,7 @@ use crate::tui::DisplayMessage;
 use crate::tui::markdown;
 use anyhow::Result;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind};
-use jcode_session_types::SessionStatus;
+use sench_coder_session_types::SessionStatus;
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Direction, Layout, Margin, Rect},
@@ -30,7 +30,7 @@ use std::time::Duration;
 /// Label for the first-run suggested review action.
 const ONBOARDING_REVIEW_LABEL: &str = "Find bugs in my most active repo";
 
-pub use jcode_tui_session_picker::{
+pub use sench_coder_tui_session_picker::{
     PickerItem, PreviewMessage, ResumeTarget, ServerGroup, SessionFilterMode, SessionInfo,
     SessionSource,
 };
@@ -259,7 +259,7 @@ struct PreviewRenderCache {
     messages: Vec<DisplayMessage>,
     /// Wrapped lines at the final (post-scrollbar-decision) width.
     wrapped_lines: Vec<Line<'static>>,
-    image_regions: Vec<jcode_tui_messages::ImageRegion>,
+    image_regions: Vec<sench_coder_tui_messages::ImageRegion>,
     /// (wrapped line index, display number, text) for every user prompt.
     user_prompt_markers: Vec<(usize, usize, String)>,
     /// Whether the content overflows and a scrollbar column is reserved.
@@ -1482,7 +1482,7 @@ impl SessionPicker {
         if !matches!(key.kind, KeyEventKind::Press | KeyEventKind::Repeat) {
             return Ok(OverlayAction::Continue);
         }
-        let key = jcode_tui_core::korean_input::normalize_key_event(key);
+        let key = sench_coder_tui_core::korean_input::normalize_key_event(key);
         self.handle_overlay_key(key.code, key.modifiers)
     }
 
@@ -2361,7 +2361,7 @@ impl SessionPicker {
             Line::from(Span::styled(
                 format!(
                     "Take over live Claude session {}?",
-                    jcode_core::util::truncate_str(session_id, 12)
+                    sench_coder_core::util::truncate_str(session_id, 12)
                 ),
                 Style::default()
                     .fg(Color::White)
@@ -2425,7 +2425,7 @@ impl SessionPicker {
         }
         // Detect light/dark terminal background before raw mode (OSC 11 query).
         super::theme_detect::init_theme_mode();
-        let mut terminal = jcode_tui_style::init_terminal().map_err(|error| {
+        let mut terminal = sench_coder_tui_style::init_terminal().map_err(|error| {
             anyhow::anyhow!("failed to initialize session picker terminal: {error}")
         })?;
         // Initialize mermaid image picker (fast default, optional probe via env)
@@ -2450,7 +2450,7 @@ impl SessionPicker {
                 self.render(frame);
                 // Standalone picker loop bypasses `ui::draw`; adapt for light
                 // terminal themes here (no-op on dark).
-                jcode_tui_style::adapt_buffer_for_display(frame.buffer_mut());
+                sench_coder_tui_style::adapt_buffer_for_display(frame.buffer_mut());
                 crate::tui::ui::adapt_buffer_for_emoji_preference(frame.buffer_mut());
             })?;
             // Always paint before polling, including on a cold cache. Neither
@@ -2513,7 +2513,7 @@ impl SessionPicker {
         if keyboard_enhanced {
             super::disable_keyboard_enhancement();
         }
-        jcode_tui_style::restore_terminal_quietly();
+        sench_coder_tui_style::restore_terminal_quietly();
         super::mermaid::clear_image_state();
 
         if no_sessions_found {

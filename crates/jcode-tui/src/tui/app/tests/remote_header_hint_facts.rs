@@ -228,7 +228,7 @@ fn provisional_facts_app(model: &str) -> App {
     app.remote_provider_name = Some("Claude".to_string());
     app.remote_provider_model = Some(model.to_string());
     app.remote_reasoning_effort = Some("medium".to_string());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
     app.set_context_limit_and_sync_budget(1_000_000);
     app.remote_session_facts_provisional = true;
     app
@@ -265,7 +265,7 @@ fn resume_model_changed_over_provisional_facts_is_not_announced() {
             error: None,
             provider_oauth_email: None,
             provider_oauth_account_label: None,
-            resolved_credential: Some(jcode_provider_core::ResolvedCredential::Oauth),
+            resolved_credential: Some(sench_coder_provider_core::ResolvedCredential::Oauth),
             reasoning_effort: Some("medium".to_string()),
         },
         &mut remote,
@@ -335,7 +335,7 @@ fn configured_route_seeds_first_frame_facts_without_a_hint() {
     assert_eq!(app.context_limit, 1_000_000);
     assert_eq!(
         app.remote_resolved_credential,
-        Some(jcode_provider_core::ResolvedCredential::Oauth)
+        Some(sench_coder_provider_core::ResolvedCredential::Oauth)
     );
     assert!(app.remote_session_facts_provisional);
     let data = crate::tui::TuiState::info_widget_data(&app);

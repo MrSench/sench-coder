@@ -11,7 +11,7 @@ use crate::agent::Agent;
 use crate::protocol::{FeatureToggle, NotificationType, ServerEvent};
 use crate::session::Session;
 use crate::util::truncate_str;
-use jcode_agent_runtime::{SoftInterruptSource, StreamError};
+use sench_coder_agent_runtime::{SoftInterruptSource, StreamError};
 use std::collections::{HashMap, HashSet};
 use std::process::Stdio;
 use std::sync::Arc;
@@ -137,7 +137,7 @@ pub(super) async fn handle_applet_action(
     id: u64,
     session_id: String,
     instance: String,
-    action: jcode_applet_types::Action,
+    action: sench_coder_applet_types::Action,
     state: serde_json::Value,
     source_key: Option<String>,
     ctx: NotifySessionContext<'_>,

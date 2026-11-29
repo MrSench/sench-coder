@@ -18,7 +18,7 @@ struct ResetRequest {
     program: &'static str,
 }
 
-pub use jcode_usage_types::AnthropicLimitResetOffer;
+pub use sench_coder_usage_types::AnthropicLimitResetOffer;
 
 #[derive(Debug, Deserialize)]
 struct StatusEnvelope {

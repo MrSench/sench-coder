@@ -11,7 +11,7 @@ use super::{Registry, Tool, ToolContext, ToolOutput, WeakRegistry};
 use anyhow::Result;
 use async_trait::async_trait;
 use futures::future::BoxFuture;
-use jcode_codemode::{Host, Limits, ToolInfo};
+use sench_coder_codemode::{Host, Limits, ToolInfo};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::path::PathBuf;
@@ -64,7 +64,7 @@ impl Host for RegistryHost {
                 other => return Err(format!("arguments must be an object, got {other}")),
             };
             match registry.execute(&name, args, sub_ctx).await {
-                Ok(output) => Ok(jcode_codemode::decode_tool_output(&output.output)),
+                Ok(output) => Ok(sench_coder_codemode::decode_tool_output(&output.output)),
                 Err(err) => Err(crate::util::format_error_chain(&err)),
             }
         })
@@ -73,7 +73,7 @@ impl Host for RegistryHost {
 
 /// Whether the opt-in codemode tool is enabled in config.
 pub(crate) fn enabled() -> bool {
-    jcode_codemode::AVAILABLE && crate::config::config().tools.codemode
+    sench_coder_codemode::AVAILABLE && crate::config::config().tools.codemode
 }
 
 fn store_path(session_id: &str) -> Option<PathBuf> {
@@ -130,7 +130,7 @@ fn truncate(text: String, max: usize) -> String {
     format!("{cut}\n...(truncated; return a smaller value or store() the rest)")
 }
 
-pub(crate) fn render_report(out: &jcode_codemode::RunOutput) -> String {
+pub(crate) fn render_report(out: &sench_coder_codemode::RunOutput) -> String {
     let mut report = String::new();
     if !out.logs.is_empty() {
         report.push_str("console:\n");
@@ -231,7 +231,7 @@ impl Tool for CodemodeTool {
             timeout: Duration::from_secs(300),
             ..Limits::default()
         };
-        let out = jcode_codemode::run(params.code, host, tools, store, limits).await;
+        let out = sench_coder_codemode::run(params.code, host, tools, store, limits).await;
         save_store(&ctx.session_id, &out.store);
 
         crate::logging::info(&format!(

@@ -116,7 +116,7 @@ impl Tool for DesktopSelfDevTool {
 }
 
 fn desktop_root(cwd: Option<&Path>) -> Result<PathBuf> {
-    cwd.and_then(jcode_selfdev_types::desktop_repo_root)
+    cwd.and_then(sench_coder_selfdev_types::desktop_repo_root)
         .context("desktop_selfdev is available only inside a Jcode Desktop source checkout (ctx.working_dir). It is distinct from CLI selfdev.")
 }
 

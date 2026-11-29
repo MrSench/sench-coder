@@ -164,7 +164,7 @@ impl App {
                     event = event_stream.next() => {
                         match event {
                             Some(Ok(Event::Key(key))) => {
-                                let key = jcode_tui_core::korean_input::normalize_key_event(key);
+                                let key = sench_coder_tui_core::korean_input::normalize_key_event(key);
                                 self.update_copy_badge_key_event(key);
                                 self.observe_voice_key_release(&key);
                                 if !self.handle_voice_key_event(&key) && matches!(key.kind, KeyEventKind::Press | KeyEventKind::Repeat) {
@@ -298,7 +298,7 @@ impl App {
             let mut saw_message_end = false;
             let mut call_output_tokens_seen: u64 = 0;
             // Latest provider-reported usage for this API call, for usage_report.
-            let mut call_usage = jcode_provider_core::SimpleCompletionUsage::default();
+            let mut call_usage = sench_coder_provider_core::SimpleCompletionUsage::default();
             let model_at_request_start = self.provider.model();
             let mut interleaved = false; // Track if we interleaved a message mid-stream
             // Track tool results from provider (already executed by Claude Code CLI)
@@ -359,7 +359,7 @@ impl App {
                     event = event_stream.next() => {
                         match event {
                             Some(Ok(Event::Key(key))) => {
-                                let key = jcode_tui_core::korean_input::normalize_key_event(key);
+                                let key = sench_coder_tui_core::korean_input::normalize_key_event(key);
                                 self.update_copy_badge_key_event(key);
                                 self.observe_voice_key_release(&key);
                                 if !self.handle_voice_key_event(&key) && matches!(key.kind, KeyEventKind::Press | KeyEventKind::Repeat) {
@@ -817,7 +817,7 @@ impl App {
                                         }
                                     }
                                     StreamEvent::ResolvedModel { model } => {
-                                        call_usage.resolved_model = jcode_provider_core::nonempty_response_model(Some(&model)).map(str::to_string);
+                                        call_usage.resolved_model = sench_coder_provider_core::nonempty_response_model(Some(&model)).map(str::to_string);
                                     }
                                     StreamEvent::RetryRollback { attempt, max } => {
                                         // Account for any observed failed-attempt usage, then
@@ -1477,7 +1477,7 @@ impl App {
                         event = event_stream.next() => {
                             match event {
                                 Some(Ok(Event::Key(key))) => {
-                                    let key = jcode_tui_core::korean_input::normalize_key_event(key);
+                                    let key = sench_coder_tui_core::korean_input::normalize_key_event(key);
                                     self.update_copy_badge_key_event(key);
                                     self.observe_voice_key_release(&key);
                                     if !self.handle_voice_key_event(&key) && matches!(key.kind, KeyEventKind::Press | KeyEventKind::Repeat) {

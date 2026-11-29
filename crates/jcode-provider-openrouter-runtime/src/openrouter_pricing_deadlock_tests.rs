@@ -30,7 +30,7 @@ fn model_pricing_on_cold_catalog_does_not_deadlock_on_models_cache() {
     let _key = EnvVarGuard::set("TEST_ISSUE_649_KEY", "test-key");
 
     let api_base = "https://issue649.models.test/v1";
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: api_base.to_string(),
         api_key_env: Some("TEST_ISSUE_649_KEY".to_string()),
         model_catalog: true,

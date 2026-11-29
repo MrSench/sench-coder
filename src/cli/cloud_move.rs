@@ -5,7 +5,7 @@
 //!
 //! - **Conversation: one owner.** A transcript cannot be merged, so exactly one
 //!   machine runs turns at a time. Ownership is a per-machine lease
-//!   (`jcode_storage::session_lease`) with a shared, monotonic migration epoch.
+//!   (`sench_coder_storage::session_lease`) with a shared, monotonic migration epoch.
 //!   The old owner's in-memory agent refuses to start turns or persist once the
 //!   lease says the session moved.
 //! - **Code: git.** The move ships the exact local state (HEAD, branch,

@@ -137,8 +137,8 @@ impl MultiProvider {
         let mut candidates: Vec<(String, ActiveProvider, String, String)> = Vec::new();
         // Preserve the current model when rotating to another saved account.
         // This path never consults or mutates the global active login.
-        let context_only = jcode_provider_core::classify_failover_error_message(&reason)
-            == jcode_provider_core::FailoverDecision::RetryNextProvider;
+        let context_only = sench_coder_provider_core::classify_failover_error_message(&reason)
+            == sench_coder_provider_core::FailoverDecision::RetryNextProvider;
         let required_context = if context_only {
             tokens.max(self.context_window().saturating_add(1))
         } else {
@@ -187,23 +187,23 @@ impl MultiProvider {
             .into_iter()
             .filter(|route| route.available)
         {
-            let selection = jcode_provider_core::RouteSelection::from_model_route(&route);
+            let selection = sench_coder_provider_core::RouteSelection::from_model_route(&route);
             let spec = selection.routed_model_spec();
             if !Self::is_failover_route_pool_approved(&spec) {
                 continue;
             }
             let target_provider = match &selection.runtime_key {
-                jcode_provider_core::RuntimeKey::ClaudeOAuth
-                | jcode_provider_core::RuntimeKey::AnthropicApiKey => ActiveProvider::Claude,
-                jcode_provider_core::RuntimeKey::OpenAIOAuth
-                | jcode_provider_core::RuntimeKey::OpenAIApiKey => ActiveProvider::OpenAI,
-                jcode_provider_core::RuntimeKey::Copilot => ActiveProvider::Copilot,
-                jcode_provider_core::RuntimeKey::Gemini
-                | jcode_provider_core::RuntimeKey::CodeAssistOAuth => ActiveProvider::Gemini,
-                jcode_provider_core::RuntimeKey::Cursor => ActiveProvider::Cursor,
-                jcode_provider_core::RuntimeKey::Bedrock => ActiveProvider::Bedrock,
-                jcode_provider_core::RuntimeKey::Antigravity => ActiveProvider::Antigravity,
-                jcode_provider_core::RuntimeKey::OpenRouter => ActiveProvider::OpenRouter,
+                sench_coder_provider_core::RuntimeKey::ClaudeOAuth
+                | sench_coder_provider_core::RuntimeKey::AnthropicApiKey => ActiveProvider::Claude,
+                sench_coder_provider_core::RuntimeKey::OpenAIOAuth
+                | sench_coder_provider_core::RuntimeKey::OpenAIApiKey => ActiveProvider::OpenAI,
+                sench_coder_provider_core::RuntimeKey::Copilot => ActiveProvider::Copilot,
+                sench_coder_provider_core::RuntimeKey::Gemini
+                | sench_coder_provider_core::RuntimeKey::CodeAssistOAuth => ActiveProvider::Gemini,
+                sench_coder_provider_core::RuntimeKey::Cursor => ActiveProvider::Cursor,
+                sench_coder_provider_core::RuntimeKey::Bedrock => ActiveProvider::Bedrock,
+                sench_coder_provider_core::RuntimeKey::Antigravity => ActiveProvider::Antigravity,
+                sench_coder_provider_core::RuntimeKey::OpenRouter => ActiveProvider::OpenRouter,
                 _ => continue,
             };
             if !model_fits(
@@ -219,7 +219,7 @@ impl MultiProvider {
             {
                 continue;
             }
-            let label = jcode_provider_core::oauth_account_label(&route.api_method);
+            let label = sench_coder_provider_core::oauth_account_label(&route.api_method);
             let target_key = match target_provider {
                 ActiveProvider::OpenAI if label.is_none() => "openai-api".to_owned(),
                 ActiveProvider::Claude if label.is_none() => "anthropic-api".to_owned(),
@@ -295,11 +295,11 @@ impl MultiProvider {
                 if let Some(best) = group
                     .iter()
                     .filter(|candidate| {
-                        jcode_provider_core::model_generation_rank(candidate_model(candidate))
+                        sench_coder_provider_core::model_generation_rank(candidate_model(candidate))
                             != usize::MAX
                     })
                     .min_by_key(|candidate| {
-                        jcode_provider_core::model_generation_rank(candidate_model(candidate))
+                        sench_coder_provider_core::model_generation_rank(candidate_model(candidate))
                     })
                 {
                     return Some(*best);
@@ -393,10 +393,10 @@ fn candidate_matches_configured_model(
     };
     // A routed default is a credential preference too. OAuth/API modes must
     // match, and a saved-account pin may not leak to another billing identity.
-    jcode_provider_core::ModelRouteApiMethod::parse(method)
-        == jcode_provider_core::ModelRouteApiMethod::parse(candidate_method)
-        && jcode_provider_core::oauth_account_label(method).is_none_or(|label| {
-            jcode_provider_core::oauth_account_label(candidate_method) == Some(label)
+    sench_coder_provider_core::ModelRouteApiMethod::parse(method)
+        == sench_coder_provider_core::ModelRouteApiMethod::parse(candidate_method)
+        && sench_coder_provider_core::oauth_account_label(method).is_none_or(|label| {
+            sench_coder_provider_core::oauth_account_label(candidate_method) == Some(label)
         })
         && candidate_model == model
 }
@@ -413,7 +413,7 @@ fn saved_account_can_serve_model(provider: &str, label: &str, model: &str) -> bo
                 .any(|known| known == model)
                 && models::model_availability_for_scope(label, model).state
                     != models::AccountModelAvailabilityState::Unavailable
-                && !jcode_provider_core::is_openai_api_only_pro_model(model);
+                && !sench_coder_provider_core::is_openai_api_only_pro_model(model);
             (
                 !credentials.access_token.is_empty(),
                 credentials.refresh_token,

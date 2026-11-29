@@ -36,7 +36,7 @@ pub fn simplified_model_routes_for_picker(
         }
         if !model.contains('/') && provider_for_model(&model) == Some("openai") {
             // Platform-API-only GPT Pro models: never advertise an OAuth route.
-            if jcode_provider_core::is_openai_api_only_pro_model(&model) {
+            if sench_coder_provider_core::is_openai_api_only_pro_model(&model) {
                 routes.push(ModelRoute {
                     model: model.clone(),
                     provider: "OpenAI".to_string(),
@@ -246,7 +246,7 @@ fn expand_saved_account_routes(mut routes: Vec<ModelRoute>) -> Vec<ModelRoute> {
             for model in known_openai_model_ids_for_scope(&account.label) {
                 if !is_listable_model_name(&model)
                     || model == CHATGPT_WEB_MODEL
-                    || jcode_provider_core::is_openai_api_only_pro_model(&model)
+                    || sench_coder_provider_core::is_openai_api_only_pro_model(&model)
                 {
                     continue;
                 }
@@ -585,7 +585,7 @@ fn append_openai_routes(
         }
         // GPT Pro models are platform-API-only: never offer an OAuth route
         // for them (the Codex backend rejects them for ChatGPT accounts).
-        if jcode_provider_core::is_openai_api_only_pro_model(&model) {
+        if sench_coder_provider_core::is_openai_api_only_pro_model(&model) {
             if openai_auth.openai_has_api_key {
                 routes.push(build_openai_api_key_route(
                     &model,

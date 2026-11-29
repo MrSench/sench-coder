@@ -72,7 +72,7 @@ pub fn append_cancellations(
     lock.lock()?;
     let mut history: Vec<TodoCancellation> = load_cancellations(home, session_id)?;
     history.extend_from_slice(entries);
-    jcode_storage::write_json_secret(&path, &history).map_err(io::Error::other)
+    sench_coder_storage::write_json_secret(&path, &history).map_err(io::Error::other)
 }
 
 #[cfg(test)]

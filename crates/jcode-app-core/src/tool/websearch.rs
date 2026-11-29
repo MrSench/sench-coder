@@ -54,7 +54,7 @@ impl Tool for WebSearchTool {
     }
 
     fn description(&self) -> &str {
-        jcode_message_types::provider_native::LOCAL_WEBSEARCH_DESCRIPTION
+        sench_coder_message_types::provider_native::LOCAL_WEBSEARCH_DESCRIPTION
     }
 
     fn parameters_schema(&self) -> Value {

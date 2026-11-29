@@ -163,16 +163,16 @@ const FIXED_ENV_FILES: &[&str] = &[
 /// Every env-file name the router may load, plus `extra` named-provider files.
 pub fn env_file_names<'a>(extra: impl IntoIterator<Item = &'a str>) -> BTreeSet<String> {
     let mut names: BTreeSet<String> = FIXED_ENV_FILES.iter().map(|s| s.to_string()).collect();
-    for profile in jcode_provider_metadata::openai_compatible_profiles() {
+    for profile in sench_coder_provider_metadata::openai_compatible_profiles() {
         names.insert(profile.env_file.to_string());
     }
     names.insert(
-        jcode_provider_metadata::META_MUSE_PROFILE
+        sench_coder_provider_metadata::META_MUSE_PROFILE
             .env_file
             .to_string(),
     );
     names.insert(
-        jcode_provider_metadata::MUSE_SUBSCRIPTION_PROFILE
+        sench_coder_provider_metadata::MUSE_SUBSCRIPTION_PROFILE
             .env_file
             .to_string(),
     );
@@ -182,7 +182,7 @@ pub fn env_file_names<'a>(extra: impl IntoIterator<Item = &'a str>) -> BTreeSet<
 }
 
 fn is_transferable_env_name(name: &str) -> bool {
-    jcode_provider_metadata::is_safe_env_file_name(name)
+    sench_coder_provider_metadata::is_safe_env_file_name(name)
         && name.ends_with(".env")
         && name.len() > ".env".len()
         && !name.starts_with('.')

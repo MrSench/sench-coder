@@ -1706,7 +1706,7 @@ pub(super) fn handle_info_command(app: &mut App, trimmed: &str) -> bool {
     }
 
     if trimmed == "/version" {
-        let version = jcode_build_meta::version();
+        let version = sench_coder_build_meta::version();
         let is_canary = if app.session.is_canary {
             " (canary/self-dev)"
         } else {
@@ -1799,7 +1799,7 @@ pub(super) fn handle_info_command(app: &mut App, trimmed: &str) -> bool {
     }
 
     if trimmed == "/info" {
-        let version = jcode_build_meta::version();
+        let version = sench_coder_build_meta::version();
         let terminal_size = crossterm::terminal::size()
             .map(|(w, h)| format!("{}x{}", w, h))
             .unwrap_or_else(|_| "unknown".to_string());
@@ -1855,7 +1855,7 @@ pub(super) fn handle_info_command(app: &mut App, trimmed: &str) -> bool {
         if let Some(ref provider_id) = app.provider_session_id {
             info.push_str(&format!(
                 "Provider Session: {}...\n",
-                jcode_core::util::truncate_str(provider_id, 16)
+                sench_coder_core::util::truncate_str(provider_id, 16)
             ));
         }
 

@@ -19,7 +19,7 @@ pub(super) fn resolve_laya_with(
 ) -> Result<(JevProvider, String)> {
     let (env, file) = JevProvider::Laya.credentials();
     if let Some(key) = load(env, file) {
-        let key = jcode_provider_env::sanitize_secret_value(&key);
+        let key = sench_coder_provider_env::sanitize_secret_value(&key);
         if !key.is_empty() {
             ensure!(
                 reqwest::header::HeaderValue::from_str(&format!("Bearer {key}")).is_ok(),
@@ -41,7 +41,7 @@ pub(super) fn configured_laya_base() -> String {
                 )
             })
     {
-        let trimmed = jcode_provider_env::sanitize_secret_value(&base);
+        let trimmed = sench_coder_provider_env::sanitize_secret_value(&base);
         if !trimmed.is_empty() {
             return trimmed.to_owned();
         }

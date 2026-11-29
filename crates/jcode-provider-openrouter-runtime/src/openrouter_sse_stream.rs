@@ -1,6 +1,6 @@
 use super::*;
 use futures::Stream;
-use jcode_provider_openrouter::stream::OpenRouterStream;
+use sench_coder_provider_openrouter::stream::OpenRouterStream;
 use std::pin::Pin;
 
 fn local_endpoint_troubleshooting_hint(api_base: &str, model: &str) -> &'static str {
@@ -71,21 +71,21 @@ pub(super) async fn run_stream_with_retries(
 ) {
     let mut last_error = None;
     let mut next_retry_delay = None;
-    let config = jcode_base::config::config();
+    let config = sench_coder_base::config::config();
     let max_retries = config.provider.max_retries.max(1);
     let retry_backoff_cap =
         std::time::Duration::from_secs(config.provider.retry_backoff_cap_secs.max(1));
 
     for attempt in 0..max_retries {
         if attempt > 0 {
-            let delay = jcode_provider_core::retry_after::retry_delay(
+            let delay = sench_coder_provider_core::retry_after::retry_delay(
                 attempt,
                 RETRY_BASE_DELAY_MS,
                 next_retry_delay.take(),
             )
             .min(retry_backoff_cap);
             tokio::time::sleep(delay).await;
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Retrying API request using {} (attempt {}/{})",
                 auth.label(),
                 attempt + 1,
@@ -93,7 +93,7 @@ pub(super) async fn run_stream_with_retries(
             ));
         }
 
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "API stream attempt {}/{} over HTTPS transport (model: {}, endpoint: {}, auth: {})",
             attempt + 1,
             max_retries,
@@ -106,7 +106,7 @@ pub(super) async fn run_stream_with_retries(
         // mid-stream transport fault can roll the partial output back on the
         // consumer before the retry replays the response from the top.
         let (attempt_tx, attempt_guard) =
-            jcode_provider_core::attempt_tracker::track_attempt_output(tx.clone());
+            sench_coder_provider_core::attempt_tracker::track_attempt_output(tx.clone());
 
         // Retries use a fresh unpooled client: the fault that broke attempt N
         // (e.g. TLS BadRecordMac from a corrupting middlebox) may also have
@@ -116,7 +116,7 @@ pub(super) async fn run_stream_with_retries(
         let attempt_client = if attempt == 0 {
             client.clone()
         } else {
-            jcode_provider_core::fresh_transport_client()
+            sench_coder_provider_core::fresh_transport_client()
         };
 
         match stream_response(
@@ -147,7 +147,7 @@ pub(super) async fn run_stream_with_retries(
                         // Partial output already reached the consumer; tell it
                         // to discard the partial attempt so the retried
                         // response replays cleanly instead of duplicating.
-                        jcode_base::logging::warn(&format!(
+                        sench_coder_base::logging::warn(&format!(
                             "Transient API error after partial output; rolling back partial attempt and retrying: {}",
                             e
                         ));
@@ -158,12 +158,12 @@ pub(super) async fn run_stream_with_retries(
                             }))
                             .await;
                     } else {
-                        jcode_base::logging::info(&format!(
+                        sench_coder_base::logging::info(&format!(
                             "Transient API error, will retry: {}",
                             e
                         ));
                     }
-                    next_retry_delay = jcode_provider_core::retry_after::retry_after_from_error(&e);
+                    next_retry_delay = sench_coder_provider_core::retry_after::retry_after_from_error(&e);
                     last_error = Some(e);
                     continue;
                 }
@@ -202,14 +202,14 @@ async fn stream_response(
     model: String,
     responses_api: bool,
 ) -> Result<()> {
-    use jcode_message_types::ConnectionPhase;
+    use sench_coder_message_types::ConnectionPhase;
     let _ = tx
         .send(Ok(StreamEvent::ConnectionPhase {
             phase: ConnectionPhase::SendingRequest,
         }))
         .await;
     let connect_start = std::time::Instant::now();
-    let stream_idle_timeout = jcode_base::provider::stream_idle_timeout();
+    let stream_idle_timeout = sench_coder_base::provider::stream_idle_timeout();
 
     let route = if azure_responses || responses_api {
         "responses"
@@ -242,7 +242,7 @@ async fn stream_response(
     req = apply_opencode_session_header(req, &api_base, conversation_id);
     req = apply_grok_cli_turn_headers(req, &auth, &model, conversation_id);
 
-    let response = jcode_provider_core::transport::send_with_initial_response_timeout(
+    let response = sench_coder_provider_core::transport::send_with_initial_response_timeout(
         req.json(request),
         stream_idle_timeout,
     )
@@ -263,7 +263,7 @@ async fn stream_response(
     })?;
 
     let connect_ms = connect_start.elapsed().as_millis();
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "HTTP connection established in {}ms (status={})",
         connect_ms,
         response.status()
@@ -271,8 +271,8 @@ async fn stream_response(
 
     if !response.status().is_success() {
         let status = response.status();
-        let retry_after = jcode_provider_core::retry_after::retry_after(response.headers());
-        let body = jcode_base::util::http_error_body(response, "HTTP error").await;
+        let retry_after = sench_coder_provider_core::retry_after::retry_after(response.headers());
+        let body = sench_coder_base::util::http_error_body(response, "HTTP error").await;
         let hint = if azure_responses {
             match status.as_u16() {
                 401 | 402 | 403 | 500..=599 => http_status_hint(status.as_u16(), &api_base, &model),
@@ -286,7 +286,7 @@ async fn stream_response(
         } else {
             http_status_hint(status.as_u16(), &api_base, &model)
         };
-        return Err(jcode_provider_core::retry_after::error_with_retry_after(
+        return Err(sench_coder_provider_core::retry_after::error_with_retry_after(
             format!(
                 "{request_kind} request failed\n  endpoint: {}\n  model: {}\n  auth: {}\n  status: {}\n  response: {}\n{}",
                 url,
@@ -307,7 +307,7 @@ async fn stream_response(
         .await;
 
     let mut stream: Pin<Box<dyn Stream<Item = Result<StreamEvent>> + Send>> = if azure_responses {
-        Box::pin(jcode_provider_openai::stream::OpenAIResponsesStream::new(
+        Box::pin(sench_coder_provider_openai::stream::OpenAIResponsesStream::new(
             response.bytes_stream(),
         ))
     } else if responses_api {
@@ -342,7 +342,7 @@ async fn stream_response(
             ),
             Ok(None) => break, // stream ended normally
             Err(_) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "OpenRouter SSE stream timed out (no data for {}s)",
                     idle_timeout_secs
                 ));
@@ -451,15 +451,15 @@ fn azure_response_failure(message: &str, retry_after_secs: Option<u64>) -> anyho
     ]
     .iter()
     .any(|marker| lower.contains(marker))
-        || jcode_provider_core::is_transient_transport_error(&lower);
+        || sench_coder_provider_core::is_transient_transport_error(&lower);
     let retry_after = retry_after_secs.and_then(|seconds| {
-        jcode_provider_core::retry_after::retry_after_body(
+        sench_coder_provider_core::retry_after::retry_after_body(
             &serde_json::json!({"retry_after_seconds": seconds}).to_string(),
         )
     });
     anyhow::Error::new(AzureResponseFailure {
         retryable: !permanent && (transient || retry_after.is_some()),
-        source: jcode_provider_core::retry_after::error_with_retry_after(
+        source: sench_coder_provider_core::retry_after::error_with_retry_after(
             format!("Azure OpenAI Responses stream error: {message}"),
             retry_after,
         ),
@@ -521,7 +521,7 @@ fn is_retryable_error(error_str: &str) -> bool {
         _ => {}
     }
 
-    jcode_provider_core::is_transient_transport_error(error_str)
+    sench_coder_provider_core::is_transient_transport_error(error_str)
         || error_str.contains("stream error")
         || error_str.contains("eof")
         || error_str.contains("5")

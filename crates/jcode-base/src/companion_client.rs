@@ -11,7 +11,7 @@
 //! Wire format: one JSON [`CompanionRequest`] per line, answered by one JSON
 //! [`CompanionResponse`] line.
 
-use jcode_terminal_launch::RUNTIME_ENV_VARS;
+use sench_coder_terminal_launch::RUNTIME_ENV_VARS;
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
@@ -117,7 +117,7 @@ impl CompanionRequest {
     }
 }
 mod runtime_env_wire {
-    use jcode_terminal_launch::RUNTIME_ENV_VARS;
+    use sench_coder_terminal_launch::RUNTIME_ENV_VARS;
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     pub fn serialize<S>(env: &[(String, String)], serializer: S) -> Result<S::Ok, S::Error>
@@ -224,7 +224,7 @@ pub fn request_at(
     timeout: Duration,
 ) -> Result<CompanionResponse, CompanionError> {
     let mut stream =
-        jcode_transport::SyncStream::connect(path).map_err(|_| CompanionError::Unavailable)?;
+        sench_coder_transport::SyncStream::connect(path).map_err(|_| CompanionError::Unavailable)?;
     stream
         .set_read_timeout(Some(timeout.max(CONNECT_TIMEOUT)))
         .map_err(CompanionError::Io)?;

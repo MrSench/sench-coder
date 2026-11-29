@@ -214,7 +214,7 @@ fn test_build_responses_input_keeps_image_context_after_tool_output() {
 #[test]
 fn test_build_responses_input_replaces_oversized_native_compaction_with_text() {
     let oversized = "x"
-        .repeat(jcode_base::provider::openai_request::OPENAI_ENCRYPTED_CONTENT_SAFE_MAX_CHARS + 1);
+        .repeat(sench_coder_base::provider::openai_request::OPENAI_ENCRYPTED_CONTENT_SAFE_MAX_CHARS + 1);
     let messages = vec![ChatMessage {
         role: Role::User,
         content: vec![ContentBlock::OpenAICompaction {
@@ -478,7 +478,7 @@ fn test_build_response_request_cache_policy_matches_shared_ttl() {
             "{model}"
         );
         assert_eq!(
-            jcode_base::provider::openai::prompt_cache_ttl_for_model(Some(model), retention),
+            sench_coder_base::provider::openai::prompt_cache_ttl_for_model(Some(model), retention),
             expected_ttl,
             "{model}"
         );

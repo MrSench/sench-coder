@@ -59,7 +59,7 @@ async fn apply_remote_speed_direction(
     remote: &mut RemoteConnection,
     direction: i8,
 ) -> Result<()> {
-    use jcode_provider_core::service_tier::{speed_tier_ladder_with_capabilities, step_speed_tier};
+    use sench_coder_provider_core::service_tier::{speed_tier_ladder_with_capabilities, step_speed_tier};
     let (provider_name, provider_model) = app.remote_effort_identity();
     let ladder = speed_tier_ladder_with_capabilities(
         provider_name.as_deref(),

@@ -64,11 +64,11 @@ fn checkpoint_preserves_blank_session_ids_overrides_and_queued_input() {
     queue
         .lock()
         .unwrap()
-        .push(jcode_agent_runtime::SoftInterruptMessage {
+        .push(sench_coder_agent_runtime::SoftInterruptMessage {
             content: "accepted follow-up".into(),
             images: Vec::new(),
             urgent: false,
-            source: jcode_agent_runtime::SoftInterruptSource::User,
+            source: sench_coder_agent_runtime::SoftInterruptSource::User,
             client_id: Some("follow-up-7".into()),
         });
     configured.checkpoint_idle_runtime_upgrade().unwrap();
@@ -92,11 +92,11 @@ fn checkpoint_refuses_queue_write_failure_instead_of_losing_accepted_input() {
         .soft_interrupt_queue()
         .lock()
         .unwrap()
-        .push(jcode_agent_runtime::SoftInterruptMessage {
+        .push(sench_coder_agent_runtime::SoftInterruptMessage {
             content: "never lose this input".into(),
             images: Vec::new(),
             urgent: false,
-            source: jcode_agent_runtime::SoftInterruptSource::User,
+            source: sench_coder_agent_runtime::SoftInterruptSource::User,
             client_id: None,
         });
     std::fs::write(
@@ -204,7 +204,7 @@ fn failed_exec_releases_publication_fence_without_reentrant_logging() {
 fn active_turn_or_tool_refuses_upgrade_without_firing_cancel() {
     let (_dir, path, metadata) = candidate();
     let gate = ActivityGate::default();
-    let signal = jcode_agent_runtime::InterruptSignal::new();
+    let signal = sench_coder_agent_runtime::InterruptSignal::new();
     let turn = gate.try_enter().unwrap();
     let tool = gate.try_enter().unwrap();
     assert!(matches!(

@@ -197,9 +197,9 @@ impl Target {
             std::env::var_os("JCODE_CLOUD_FORCE_UPGRADE"),
             exe.display(),
             metadata,
-            jcode_build_meta::VERSION,
-            jcode_build_meta::GIT_HASH,
-            jcode_build_meta::semver(),
+            sench_coder_build_meta::VERSION,
+            sench_coder_build_meta::GIT_HASH,
+            sench_coder_build_meta::semver(),
         ))
     }
 
@@ -222,7 +222,7 @@ impl Target {
                         // release yet. Use the running native executable, never
                         // a stale PATH launcher, and verify it before switching.
                         if cfg!(all(target_os = "linux", target_arch = "x86_64"))
-                            && !jcode_build_meta::is_release_build()
+                            && !sench_coder_build_meta::is_release_build()
                             && std::env::var_os("JCODE_CLOUD_RELEASE").is_none()
                             && self.remote_binary.is_none()
                             && std::env::var_os("JCODE_CLOUD_REMOTE_BINARY").is_none()

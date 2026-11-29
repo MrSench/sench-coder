@@ -129,7 +129,7 @@ fn test_alignment_status_shows_current_and_saved_defaults() {
         // macOS builds while passing on the upstream Linux CI.
         assert!(last
             .content
-            .contains(&jcode_tui_core::keybind::alt_chord("C")));
+            .contains(&sench_coder_tui_core::keybind::alt_chord("C")));
     });
 }
 

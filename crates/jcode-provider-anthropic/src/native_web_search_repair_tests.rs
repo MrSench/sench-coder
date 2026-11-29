@@ -1,12 +1,12 @@
 use super::*;
-use jcode_message_types::{ContentBlock, Message, Role};
+use sench_coder_message_types::{ContentBlock, Message, Role};
 use serde_json::json;
 
 fn assistant_with_native(item: serde_json::Value) -> Message {
     Message {
         role: Role::Assistant,
         content: vec![ContentBlock::ProviderNative {
-            provider: jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC.to_string(),
+            provider: sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC.to_string(),
             item,
         }]
         .into(),
@@ -98,7 +98,7 @@ fn matched_server_tool_pair_is_replayed_unchanged() {
             role: Role::Assistant,
             content: vec![
                 ContentBlock::ProviderNative {
-                    provider: jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
+                    provider: sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
                         .to_string(),
                     item: json!({
                         "type": "server_tool_use",
@@ -108,7 +108,7 @@ fn matched_server_tool_pair_is_replayed_unchanged() {
                     }),
                 },
                 ContentBlock::ProviderNative {
-                    provider: jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
+                    provider: sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
                         .to_string(),
                     item: json!({
                         "type": "web_search_tool_result",

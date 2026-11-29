@@ -865,7 +865,7 @@ fn status_with_background_tasks(
     processing: bool,
 ) -> Line<'static> {
     use crate::tui::BackgroundTaskRowStatus;
-    use jcode_tui_render::truncate_line_with_ellipsis_to_width as fit;
+    use sench_coder_tui_render::truncate_line_with_ellipsis_to_width as fit;
 
     let running: Vec<_> = tasks
         .iter()

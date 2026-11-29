@@ -14,7 +14,7 @@ pub(super) fn accepted_format_content_blocks_with_native(
     for block in blocks {
         match block {
             ContentBlock::ProviderNative { provider, item } => {
-                use jcode_message_types::provider_native;
+                use sench_coder_message_types::provider_native;
                 // Replay raw blocks without constructing discarded result summaries.
                 // Call starts must still update the shared same-id map, including
                 // collisions with later cross-provider items.

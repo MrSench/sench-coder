@@ -1,4 +1,4 @@
-use jcode_message_types::{
+use sench_coder_message_types::{
     ContentBlock, Message, Role, TOOL_OUTPUT_MISSING_TEXT, sanitize_tool_id,
 };
 use serde_json::Value;
@@ -18,7 +18,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 /// hand-written version forwarded (`propertyNames`, `uniqueItems`), which the
 /// same upstreams reject when they reach them.
 pub fn sanitize_tool_parameters_schema(schema: &Value) -> Value {
-    jcode_schema_dialect::normalize(schema, &jcode_schema_dialect::registry::OPENROUTER)
+    sench_coder_schema_dialect::normalize(schema, &sench_coder_schema_dialect::registry::OPENROUTER)
 }
 
 fn orphan_tool_output_to_user_message(
@@ -323,7 +323,7 @@ pub fn build_chat_messages(
     }
 
     if delayed_results > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Delayed {} tool output(s) to preserve call ordering",
             delayed_results
         ));
@@ -348,19 +348,19 @@ pub fn build_chat_messages(
     }
 
     if injected_missing > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Injected {} synthetic tool output(s) to prevent API error",
             injected_missing
         ));
     }
     if rewritten_pending_orphans > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Rewrote {} pending orphaned tool output(s) as user messages",
             rewritten_pending_orphans
         ));
     }
     if skipped_results > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Filtered {} orphaned tool result(s) to prevent API error",
             skipped_results
         ));
@@ -431,13 +431,13 @@ pub fn build_chat_messages(
     api_messages = normalized;
 
     if missing_reasoning > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Filled reasoning_content on {} tool-call message(s)",
             missing_reasoning
         ));
     }
     if extra_outputs > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Safety-injected {} missing tool output(s) at request build",
             extra_outputs
         ));
@@ -481,7 +481,7 @@ pub fn build_chat_messages(
                 "content": missing_output
             }));
         }
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Appended {} tool output(s) to satisfy call ordering",
             missing_after.len()
         ));
@@ -559,13 +559,13 @@ pub fn build_chat_messages(
     api_messages = reordered;
 
     if injected_ordered > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Inserted {} tool output(s) to enforce call ordering",
             injected_ordered
         ));
     }
     if dropped_orphans > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[openrouter] Dropped {} orphaned tool output(s) during re-ordering",
             dropped_orphans
         ));
@@ -577,7 +577,7 @@ pub fn build_chat_messages(
 #[cfg(test)]
 mod request_tests {
     use super::build_chat_messages;
-    use jcode_message_types::{ContentBlock, Message, Role};
+    use sench_coder_message_types::{ContentBlock, Message, Role};
     use serde_json::json;
 
     fn tool_call(id: &str, output: &str) -> [Message; 2] {

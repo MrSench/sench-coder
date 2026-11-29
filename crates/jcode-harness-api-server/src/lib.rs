@@ -27,19 +27,19 @@ mod session_presence_tests;
 mod stdio_tests;
 
 use anyhow::{Context, Result};
-use jcode_harness_api::{API_VERSION_MAJOR, ApiEvent, ErrorCode, ServerFrame};
+use sench_coder_harness_api::{API_VERSION_MAJOR, ApiEvent, ErrorCode, ServerFrame};
 use serde_json::Value;
 use std::path::PathBuf;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 // Unix sockets on Unix, named pipes on Windows, one API. Without this the
 // bridge simply did not compile for Windows, so the SDK could not run there at
 // all.
-use jcode_transport::{Listener, Stream};
+use sench_coder_transport::{Listener, Stream};
 
 // Socket paths live in `jcode-harness-api` so clients and the bridge can never
 // resolve different directories (they once did, and the desktop app could not
 // connect as a result).
-pub use jcode_harness_api::{api_socket_path, legacy_socket_path};
+pub use sench_coder_harness_api::{api_socket_path, legacy_socket_path};
 
 /// Frames above this size are transient (history, transcripts, file reads).
 /// Their buffers are released instead of pinning that capacity for the rest

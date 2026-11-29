@@ -3,11 +3,11 @@
 
 #![cfg(unix)]
 
-use jcode_harness_api::{
+use sench_coder_harness_api::{
     API_VERSION_MAJOR, ApiEvent, ApiRequest, ClientFrame, ServerFrame, SessionInfo, read_frame,
     write_frame,
 };
-use jcode_sdk::{
+use sench_coder_sdk::{
     ConnectOptions, GlobalEventsOptions, JcodeClient, LaunchOptions, inherit_credentials,
 };
 use std::io::BufReader;
@@ -81,9 +81,9 @@ fn public_sdk_enrichment_helper_accepts_older_session_records() {
     }]}"#,
     )
     .unwrap();
-    let mut sessions: Vec<jcode_sdk::SessionInfo> =
+    let mut sessions: Vec<sench_coder_sdk::SessionInfo> =
         serde_json::from_str(r#"[{"session_id":"child","status":"idle"}]"#).unwrap();
-    jcode_sdk::enrich_sessions_from_swarm_state(&mut sessions, dir.path());
+    sench_coder_sdk::enrich_sessions_from_swarm_state(&mut sessions, dir.path());
     assert_eq!(sessions[0].parent_session_id.as_deref(), Some("root"));
     assert_eq!(sessions[0].agent_label.as_deref(), Some("review"));
     assert_eq!(sessions[0].swarm_status.as_deref(), Some("ready"));

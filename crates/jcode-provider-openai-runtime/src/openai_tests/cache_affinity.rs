@@ -61,7 +61,7 @@ async fn oauth_routing_header_changes_invalidate_persistent_socket() {
 
 #[test]
 fn cache_affinity_is_session_scoped_and_preserved_by_forks() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _key = EnvVarGuard::remove("JCODE_OPENAI_PROMPT_CACHE_KEY");
     let first = OpenAIProvider::new(prewarm_test_credentials());
     let second = OpenAIProvider::new(prewarm_test_credentials());
@@ -83,7 +83,7 @@ fn cache_affinity_is_session_scoped_and_preserved_by_forks() {
 
 #[test]
 fn cache_affinity_explicit_override_controls_oauth_header_and_body() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _key = EnvVarGuard::set("JCODE_OPENAI_PROMPT_CACHE_KEY", " explicit-key ");
     let provider = OpenAIProvider::new(prewarm_test_credentials());
     provider.set_session_id("session-real-id");

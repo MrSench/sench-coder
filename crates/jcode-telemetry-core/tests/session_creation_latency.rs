@@ -9,13 +9,13 @@ use std::time::{Duration, Instant};
 fn session_creation_does_not_wait_for_unreachable_telemetry() {
     const CHILD: &str = "JCODE_TEST_SESSION_LATENCY_CHILD";
     if std::env::var_os(CHILD).is_some() {
-        jcode_telemetry_core::begin_session("test-provider", "test-model");
-        jcode_telemetry_core::record_turn();
+        sench_coder_telemetry_core::begin_session("test-provider", "test-model");
+        sench_coder_telemetry_core::record_turn();
         // record_turn queues session_start even when the endpoint is offline.
         // Replacing an active session must preserve its end events without
         // waiting for their network delivery on the new session's critical path.
         let start = Instant::now();
-        jcode_telemetry_core::begin_session("test-provider", "test-model");
+        sench_coder_telemetry_core::begin_session("test-provider", "test-model");
         let elapsed = start.elapsed();
         println!(
             "superseded_session_creation_ms={:.3}",

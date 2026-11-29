@@ -18,7 +18,7 @@
 use std::collections::HashMap;
 
 use crossterm::event::{KeyCode, KeyModifiers};
-use jcode_tui_core::keybind::format_binding;
+use sench_coder_tui_core::keybind::format_binding;
 use serde::{Deserialize, Serialize};
 
 use super::App;
@@ -749,7 +749,7 @@ impl App {
         let registry = self.hotkey_registry(self.is_remote);
         let usage = self.hotkey_usage.get_or_insert_with(load_state);
         let listing = render_hotkeys_listing(&registry, usage, now_unix());
-        self.push_display_message(jcode_tui_messages::DisplayMessage::system(listing));
+        self.push_display_message(sench_coder_tui_messages::DisplayMessage::system(listing));
         true
     }
 
@@ -790,7 +790,7 @@ impl App {
         // translates those, so let them through to the lookup.
         let macos_option_char = cfg!(target_os = "macos")
             && modifiers.is_empty()
-            && jcode_tui_core::keybind::macos_option_char_to_ascii_key(code).is_some();
+            && sench_coder_tui_core::keybind::macos_option_char_to_ascii_key(code).is_some();
         if modifiers.is_empty() && code != KeyCode::BackTab && !macos_option_char {
             return;
         }

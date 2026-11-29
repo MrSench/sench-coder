@@ -1,7 +1,7 @@
 //! Request details shared by models with mandatory, conversation-bound thinking.
 use super::AnthropicProvider;
-use jcode_provider_anthropic::{ApiRequest, ApiThinking, ApiThinkingBlockBinding};
-use jcode_provider_core::anthropic::anthropic_thinking_always_on;
+use sench_coder_provider_anthropic::{ApiRequest, ApiThinking, ApiThinkingBlockBinding};
+use sench_coder_provider_core::anthropic::anthropic_thinking_always_on;
 
 const BINDING_BETA: &str = "thinking-binding-controls-2026-08-01";
 
@@ -52,7 +52,7 @@ impl RetrySettings {
     pub(super) fn from_provider(provider: &AnthropicProvider) -> Self {
         Self {
             effort: provider.stored_reasoning_effort(),
-            show_thinking: jcode_base::config::config().display.show_thinking,
+            show_thinking: sench_coder_base::config::config().display.show_thinking,
             max_tokens_override: provider.max_tokens_override,
             service_tier: provider
                 .service_tier
@@ -66,13 +66,13 @@ impl RetrySettings {
         request.model = super::strip_1m_suffix(model).to_string();
         request.max_tokens = self
             .max_tokens_override
-            .unwrap_or_else(|| jcode_provider_core::anthropic::anthropic_max_output_tokens(model));
+            .unwrap_or_else(|| sench_coder_provider_core::anthropic::anthropic_max_output_tokens(model));
         let effort = self
             .effort
             .clone()
             .or_else(|| AnthropicProvider::default_reasoning_effort_for_model(model));
         let resolved = effort.as_deref().map(|effort| {
-            jcode_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort)
+            sench_coder_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort)
         });
         (request.thinking, request.output_config, request.temperature) =
             AnthropicProvider::build_reasoning_request_parts_for_budget(

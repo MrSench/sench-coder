@@ -135,9 +135,9 @@ mod tests {
     fn with_home<T>(f: impl FnOnce() -> T) -> T {
         let _guard = crate::test_jcode_home_lock();
         let temp = tempfile::tempdir().unwrap();
-        jcode_core::env::set_var("JCODE_HOME", temp.path());
+        sench_coder_core::env::set_var("JCODE_HOME", temp.path());
         let out = f();
-        jcode_core::env::remove_var("JCODE_HOME");
+        sench_coder_core::env::remove_var("JCODE_HOME");
         out
     }
 

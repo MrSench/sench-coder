@@ -1,6 +1,6 @@
 use super::{SESSION_STATE, sanitize_telemetry_label};
 use chrono::{DateTime, Datelike, Timelike, Utc};
-use jcode_storage as storage;
+use sench_coder_storage as storage;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -227,7 +227,7 @@ pub(super) fn is_first_run() -> bool {
 }
 
 pub(super) fn version() -> String {
-    jcode_build_meta::pkg_version().to_string()
+    sench_coder_build_meta::pkg_version().to_string()
 }
 
 pub(super) fn install_recorded_for_id(id: &str) -> bool {
@@ -307,7 +307,7 @@ fn telemetry_jcode_repo_dir() -> Option<PathBuf> {
 }
 
 pub(super) fn build_channel() -> String {
-    if std::env::var(jcode_selfdev_types::CLIENT_SELFDEV_ENV).is_ok() {
+    if std::env::var(sench_coder_selfdev_types::CLIENT_SELFDEV_ENV).is_ok() {
         return "selfdev".to_string();
     }
     if let Ok(exe) = std::env::current_exe() {

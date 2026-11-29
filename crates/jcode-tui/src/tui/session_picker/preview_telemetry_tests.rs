@@ -15,7 +15,7 @@ fn fixture() -> (Session, SessionTelemetry) {
         measured_at: chrono::Utc::now(),
         context_tokens: 12_000,
         context_limit: Some(200_000),
-        credential: Some(jcode_provider_core::ResolvedCredential::Oauth),
+        credential: Some(sench_coder_provider_core::ResolvedCredential::Oauth),
         account_label: Some("account-a".into()),
         account_usage: Some(crate::protocol::AccountUsageSnapshot {
             additional_windows: Vec::new(),
@@ -83,7 +83,7 @@ fn foreign_or_changed_route_snapshots_are_rejected() {
             "account" => changed.route_api_method = Some("openai:other".into()),
             _ => {
                 changed.compaction = Some(
-                    jcode_session_types::StoredCompactionState {
+                    sench_coder_session_types::StoredCompactionState {
                         summary_text: "new summary".into(),
                         openai_encrypted_content: None,
                         covers_up_to_turn: 2,
@@ -111,7 +111,7 @@ fn quota_requires_correct_identity_freshness_and_oauth() {
             "wrong" => changed.account_usage.as_mut().unwrap().label = "other".into(),
             "stale" => changed.measured_at -= chrono::Duration::minutes(16),
             "future" => changed.measured_at += chrono::Duration::minutes(16),
-            "api-key" => changed.credential = Some(jcode_provider_core::ResolvedCredential::ApiKey),
+            "api-key" => changed.credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey),
             _ => changed.account_usage.as_mut().unwrap().five_hour_ratio = Some(f32::NAN),
         }
         assert!(snapshot_account_info(&changed).1.is_none(), "{case}");

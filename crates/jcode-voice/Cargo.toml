@@ -1,5 +1,5 @@
 [package]
-name = "jcode-voice"
+name = "sench-coder-voice"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -11,12 +11,12 @@ description = "Client-side voice for jcode: microphone capture, Nari streaming t
 # CLI, Jcode Desktop, and the companion process depend on it directly.
 
 [lib]
-name = "jcode_voice"
+name = "sench_coder_voice"
 path = "src/lib.rs"
 
 [dependencies]
-jcode-base = { path = "../jcode-base", default-features = false, optional = true }
-jcode-provider-env = { path = "../jcode-provider-env" }
+sench-coder-base = { path = "../jcode-base", default-features = false, optional = true }
+sench-coder-provider-env = { path = "../jcode-provider-env" }
 anyhow = { version = "1", optional = true }
 base64 = "0.22"
 futures = "0.3"
@@ -43,9 +43,9 @@ async-io = { version = "2.6", optional = true }
 [features]
 default = ["desktop-config"]
 # Desktop settings, subscriptions, hotkeys, and recorder-process integration.
-desktop-config = ["dep:rand", "dep:jcode-base", "dep:reqwest", "dep:serde", "dep:anyhow", "dep:libc", "dep:zbus", "dep:async-io", "tokio/process", "tokio/rt-multi-thread"]
+desktop-config = ["dep:rand", "dep:sench-coder-base", "dep:reqwest", "dep:serde", "dep:anyhow", "dep:libc", "dep:zbus", "dep:async-io", "tokio/process", "tokio/rt-multi-thread"]
 # Auth sandbox coverage is opt-in so lightweight tests never pull in jcode-base.
-desktop-test-support = ["desktop-config", "jcode-base/test-support"]
+desktop-test-support = ["desktop-config", "sench-coder-base/test-support"]
 voice-capture = ["desktop-config", "dep:cpal"]
 
 [dev-dependencies]

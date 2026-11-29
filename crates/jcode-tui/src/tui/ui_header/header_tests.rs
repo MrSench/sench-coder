@@ -44,7 +44,7 @@ fn startup_header_never_adds_wraparound_rows_at_narrow_widths() {
         for line in lines {
             let budget = usize::from(width.saturating_sub(1));
             assert!(line.width() <= budget, "width={width}: {line:?}");
-            let wrapped = jcode_tui_markdown::wrap_line(line, budget);
+            let wrapped = sench_coder_tui_markdown::wrap_line(line, budget);
             assert_eq!(
                 wrapped.len(),
                 1,
@@ -215,7 +215,7 @@ fn persistent_header_labels_server_and_client_versions() {
         server_line.contains("server: Blazing 🔥 · v0.14.2-dev"),
         "server line should carry the server version: {server_line}"
     );
-    let client_version = compact_version_label(jcode_build_meta::version());
+    let client_version = compact_version_label(sench_coder_build_meta::version());
     assert!(
         client_line.contains("client: Fox"),
         "client line should keep the session name: {client_line}"
@@ -229,7 +229,7 @@ fn persistent_header_labels_server_and_client_versions() {
 #[test]
 fn persistent_header_keeps_git_hash_when_semvers_match_but_builds_differ() {
     let mut app = create_test_app();
-    let client_semver = compact_version_label(jcode_build_meta::version());
+    let client_semver = compact_version_label(sench_coder_build_meta::version());
     let fake_server_version = format!("{} (0000000)", client_semver);
     app.set_remote_server_identity_for_tests(
         Some("blazing"),
@@ -253,7 +253,7 @@ fn persistent_header_keeps_git_hash_when_semvers_match_but_builds_differ() {
         "same-semver mismatch should keep the server git hash: {server_line}"
     );
     assert!(
-        client_line.contains(&format!("· {}", jcode_build_meta::version())),
+        client_line.contains(&format!("· {}", sench_coder_build_meta::version())),
         "same-semver mismatch should keep the client git hash: {client_line}"
     );
 }

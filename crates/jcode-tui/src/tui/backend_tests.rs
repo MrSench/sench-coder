@@ -416,7 +416,7 @@ async fn route_selection_wire_marks_only_automatic_failover() {
     let mut reader = BufReader::new(reader);
     let selection = crate::provider::RouteSelection {
         model: "gpt-test".into(),
-        runtime_key: jcode_provider_core::RuntimeKey::OpenAIOAuth,
+        runtime_key: sench_coder_provider_core::RuntimeKey::OpenAIOAuth,
         api_method: "openai-oauth@openai-fox".into(),
         provider_label: "OpenAI".into(),
         detail: String::new(),

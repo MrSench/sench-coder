@@ -120,12 +120,12 @@ fn reported_display_config_survives_a_real_config_file_round_trip() {
     assert!(loaded.display.show_thinking, "show_thinking must apply");
     assert_eq!(
         loaded.display.reasoning_display(),
-        jcode_config_types::ReasoningDisplayMode::Current
+        sench_coder_config_types::ReasoningDisplayMode::Current
     );
     // "inline" is the inline-only mode: no dedicated diagram widget.
     assert_eq!(
         loaded.display.diagram_mode,
-        jcode_config_types::DiagramDisplayMode::None
+        sench_coder_config_types::DiagramDisplayMode::None
     );
 
     // The summary the user reads must agree, or the setting looks ignored.
@@ -149,7 +149,7 @@ fn reported_display_config_survives_a_real_config_file_round_trip() {
     );
     assert_eq!(
         loaded.display.diagram_mode,
-        jcode_config_types::DiagramDisplayMode::default()
+        sench_coder_config_types::DiagramDisplayMode::default()
     );
 
     match prev_home {

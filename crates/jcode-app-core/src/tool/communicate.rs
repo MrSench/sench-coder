@@ -14,7 +14,7 @@ use crate::protocol::{
 };
 use anyhow::Result;
 use async_trait::async_trait;
-use jcode_swarm_core::{derive_swarm_task_label, validate_swarm_tldr};
+use sench_coder_swarm_core::{derive_swarm_task_label, validate_swarm_tldr};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -424,7 +424,7 @@ fn format_channels(channels: &[SwarmChannelInfo]) -> ToolOutput {
 fn format_swarm_model_list(
     current_model: Option<&str>,
     configured_swarm_model: Option<&str>,
-    model_routes: &[jcode_provider_core::ModelRoute],
+    model_routes: &[sench_coder_provider_core::ModelRoute],
 ) -> String {
     let mut out = String::new();
     out.push_str(&format!(

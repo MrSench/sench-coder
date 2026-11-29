@@ -423,7 +423,7 @@ fn test_account_picker_marks_routed_session_login_not_global_last_account() {
         let mut app = create_test_app();
         app.is_remote = true;
         app.remote_provider_name = Some("OpenAI".into());
-        app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+        app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
         app.remote_provider_oauth_account_label = Some(labels[0].clone());
         crate::usage::set_remote_account_usage(
             Vec::new(),
@@ -567,7 +567,7 @@ fn test_account_picker_includes_all_configured_credentials_even_excluded_and_man
         for (name, credential, expected) in [
             (
                 "OpenAI",
-                Some(jcode_provider_core::ResolvedCredential::ApiKey),
+                Some(sench_coder_provider_core::ResolvedCredential::ApiKey),
                 "openai-api",
             ),
             ("Groq", None, "groq"),

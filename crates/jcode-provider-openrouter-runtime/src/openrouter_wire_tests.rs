@@ -157,12 +157,12 @@ fn issue_2020_explicit_none_respects_compatible_profile_opt_in_on_wire() {
         ("custom", "gpt-5", None, true, None),
     ] {
         let (api_base, captured) = spawn_single_response_chat_server();
-        let profile = jcode_base::config::NamedProviderConfig {
+        let profile = sench_coder_base::config::NamedProviderConfig {
             base_url: api_base,
             api_key: Some("test-key".into()),
             default_model: Some(model.into()),
             supports_reasoning_effort: support,
-            models: vec![jcode_base::config::NamedProviderModelConfig {
+            models: vec![sench_coder_base::config::NamedProviderModelConfig {
                 id: model.into(),
                 reasoning: Some(reasoning),
                 ..Default::default()
@@ -439,13 +439,13 @@ fn azure_runtime_constructor_preserves_azure_route_identity() {
     let _auth = EnvVarGuard::set("JCODE_OPENROUTER_AUTH_HEADER", "api-key");
     let _key_name = EnvVarGuard::set(
         "JCODE_OPENROUTER_API_KEY_NAME",
-        jcode_base::auth::azure::API_KEY_ENV,
+        sench_coder_base::auth::azure::API_KEY_ENV,
     );
     let _env_file = EnvVarGuard::set(
         "JCODE_OPENROUTER_ENV_FILE",
-        jcode_base::auth::azure::ENV_FILE,
+        sench_coder_base::auth::azure::ENV_FILE,
     );
-    let _key = EnvVarGuard::set(jcode_base::auth::azure::API_KEY_ENV, "test-key");
+    let _key = EnvVarGuard::set(sench_coder_base::auth::azure::API_KEY_ENV, "test-key");
     let _model = EnvVarGuard::set("JCODE_OPENROUTER_MODEL", "southindia-production");
     let _azure_effort = EnvVarGuard::set("AZURE_OPENAI_REASONING_EFFORT", "high");
     let provider = OpenRouterProvider::new().unwrap();
@@ -474,7 +474,7 @@ fn named_azure_openai_profile_keeps_chat_protocol_and_named_route() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     let (api_base, captured) = spawn_single_response_chat_server();
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: api_base,
         api_key: Some("test-key".into()),
         default_model: Some("custom-chat-deployment".into()),
@@ -529,13 +529,13 @@ fn builtin_azure_does_not_send_global_reasoning_default_to_unknown_deployment() 
     let _catalog = EnvVarGuard::set("JCODE_OPENROUTER_MODEL_CATALOG", "0");
     let _key_name = EnvVarGuard::set(
         "JCODE_OPENROUTER_API_KEY_NAME",
-        jcode_base::auth::azure::API_KEY_ENV,
+        sench_coder_base::auth::azure::API_KEY_ENV,
     );
     let _env_file = EnvVarGuard::set(
         "JCODE_OPENROUTER_ENV_FILE",
-        jcode_base::auth::azure::ENV_FILE,
+        sench_coder_base::auth::azure::ENV_FILE,
     );
-    let _key = EnvVarGuard::set(jcode_base::auth::azure::API_KEY_ENV, "test-key");
+    let _key = EnvVarGuard::set(sench_coder_base::auth::azure::API_KEY_ENV, "test-key");
     let _model = EnvVarGuard::set("JCODE_OPENROUTER_MODEL", "nonreasoning-deployment");
     let _azure_effort = EnvVarGuard::remove("AZURE_OPENAI_REASONING_EFFORT");
     let provider = OpenRouterProvider::new().unwrap();
@@ -679,7 +679,7 @@ fn grok_build_subscription_request_spoofs_grok_cli_and_uses_oidc_bearer() {
         grok_home.path().join("auth.json"),
         format!(
             r#"{{"https://auth.x.ai::{}": {{"key":"oidc-access","auth_mode":"oidc","expires_at":"2999-01-01T00:00:00Z"}}}}"#,
-            jcode_base::auth::grok_build::OAUTH_CLIENT_ID
+            sench_coder_base::auth::grok_build::OAUTH_CLIENT_ID
         ),
     )
     .expect("auth.json");

@@ -42,7 +42,7 @@ pub use cache::{
 pub use disk_cache::{
     export_last_good as export_limits_snapshot, import_last_good as import_limits_snapshot,
 };
-pub use jcode_usage_types::{OpenAiResetCredits, ProviderUsage, ProviderUsageProgress, UsageLimit};
+pub use sench_coder_usage_types::{OpenAiResetCredits, ProviderUsage, ProviderUsageProgress, UsageLimit};
 pub use model::*;
 pub use openai_reset::{
     OpenAiUsageResetOutcome, PendingOpenAiUsageReset, consume_openai_usage_reset,

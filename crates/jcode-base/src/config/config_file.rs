@@ -313,7 +313,7 @@ impl Config {
     /// inferred. `imported` is set so the bake never runs twice and later manual
     /// edits are not clobbered.
     pub fn set_launch_hotkeys(
-        entries: Vec<jcode_config_types::LaunchHotkeyEntry>,
+        entries: Vec<sench_coder_config_types::LaunchHotkeyEntry>,
         enabled: bool,
     ) -> anyhow::Result<()> {
         let mut cfg = Self::load_for_update()?;
@@ -349,7 +349,7 @@ impl Config {
     /// swallowed.
     #[cfg(any(target_os = "macos", target_os = "linux", windows))]
     pub fn bake_launch_hotkeys_once() -> bool {
-        use jcode_import_core::repo_ranking;
+        use sench_coder_import_core::repo_ranking;
 
         let cfg = Self::load();
         if cfg.launch_hotkeys.imported {
@@ -403,9 +403,9 @@ impl Config {
             return false;
         }
 
-        let entries: Vec<jcode_config_types::LaunchHotkeyEntry> = plan
+        let entries: Vec<sench_coder_config_types::LaunchHotkeyEntry> = plan
             .into_iter()
-            .map(|p| jcode_config_types::LaunchHotkeyEntry {
+            .map(|p| sench_coder_config_types::LaunchHotkeyEntry {
                 chord: p.chord,
                 // Home keeps the dynamic sentinel so it tracks `$HOME`; repos are
                 // baked to absolute paths.

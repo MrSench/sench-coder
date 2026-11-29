@@ -158,7 +158,7 @@ impl UsageOverlay {
         )
     }
 
-    pub fn from_progress(progress: &jcode_usage_types::ProviderUsageProgress) -> Self {
+    pub fn from_progress(progress: &sench_coder_usage_types::ProviderUsageProgress) -> Self {
         Self::from_provider_reports(
             &progress.results,
             !progress.done,
@@ -169,7 +169,7 @@ impl UsageOverlay {
     }
 
     pub fn from_provider_reports(
-        reports: &[jcode_usage_types::ProviderUsage],
+        reports: &[sench_coder_usage_types::ProviderUsage],
         refreshing: bool,
         completed: usize,
         total: usize,
@@ -660,7 +660,7 @@ fn metric_span(label: &'static str, value: usize, color: Color) -> Span<'static>
     )
 }
 
-fn provider_item(report: &jcode_usage_types::ProviderUsage) -> UsageOverlayItem {
+fn provider_item(report: &sench_coder_usage_types::ProviderUsage) -> UsageOverlayItem {
     let status = provider_status(report);
     let subtitle = provider_subtitle(report);
     UsageOverlayItem::new(
@@ -672,7 +672,7 @@ fn provider_item(report: &jcode_usage_types::ProviderUsage) -> UsageOverlayItem 
     )
 }
 
-fn provider_status(report: &jcode_usage_types::ProviderUsage) -> UsageOverlayStatus {
+fn provider_status(report: &sench_coder_usage_types::ProviderUsage) -> UsageOverlayStatus {
     if report.error.is_some() {
         return UsageOverlayStatus::Error;
     }
@@ -695,7 +695,7 @@ fn provider_status(report: &jcode_usage_types::ProviderUsage) -> UsageOverlaySta
     }
 }
 
-fn provider_subtitle(report: &jcode_usage_types::ProviderUsage) -> String {
+fn provider_subtitle(report: &sench_coder_usage_types::ProviderUsage) -> String {
     if let Some(error) = &report.error {
         return truncate_with_ellipsis(error, 72);
     }
@@ -780,7 +780,7 @@ pub fn format_usage_bar(percent: f32, width: usize) -> String {
     format!("{} {:>3.0}%", bar, percent)
 }
 
-fn provider_detail_lines(report: &jcode_usage_types::ProviderUsage) -> Vec<String> {
+fn provider_detail_lines(report: &sench_coder_usage_types::ProviderUsage) -> Vec<String> {
     let mut lines = Vec::new();
     lines.push("## Status".to_string());
     if let Some(error) = &report.error {
@@ -908,9 +908,9 @@ mod tests {
     #[test]
     fn provider_reports_build_searchable_overlay_items() {
         let overlay = UsageOverlay::from_provider_reports(
-            &[jcode_usage_types::ProviderUsage {
+            &[sench_coder_usage_types::ProviderUsage {
                 provider_name: "Claude".to_string(),
-                limits: vec![jcode_usage_types::UsageLimit {
+                limits: vec![sench_coder_usage_types::UsageLimit {
                     name: "5h".to_string(),
                     usage_percent: 92.0,
                     resets_at: Some("2020-01-01T00:00:00Z".to_string()),
@@ -937,20 +937,20 @@ mod tests {
 
     #[test]
     fn limit_lines_align_bars_to_longest_name() {
-        let report = jcode_usage_types::ProviderUsage {
+        let report = sench_coder_usage_types::ProviderUsage {
             provider_name: "Cursor Pro".to_string(),
             limits: vec![
-                jcode_usage_types::UsageLimit {
+                sench_coder_usage_types::UsageLimit {
                     name: "Included".to_string(),
                     usage_percent: 27.0,
                     resets_at: None,
                 },
-                jcode_usage_types::UsageLimit {
+                sench_coder_usage_types::UsageLimit {
                     name: "Auto".to_string(),
                     usage_percent: 29.0,
                     resets_at: None,
                 },
-                jcode_usage_types::UsageLimit {
+                sench_coder_usage_types::UsageLimit {
                     name: "API".to_string(),
                     usage_percent: 2.0,
                     resets_at: None,

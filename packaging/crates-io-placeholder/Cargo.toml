@@ -1,5 +1,5 @@
 [package]
-name = "jcode"
+name = "sench-coder"
 version = "0.0.1"
 edition = "2021"
 description = "Jcode coding agent. This crate reserves the name; install the real binary from https://jcode.sh"
@@ -11,7 +11,7 @@ keywords = ["ai", "agent", "coding", "tui", "cli"]
 categories = ["command-line-utilities", "development-tools"]
 
 [[bin]]
-name = "jcode"
+name = "sench-coder"
 path = "src/main.rs"
 
 # Standalone package, not part of the main jcode workspace.

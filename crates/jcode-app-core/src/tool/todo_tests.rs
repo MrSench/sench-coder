@@ -394,9 +394,9 @@ fn add_schema_declares_all_todo_fields_and_conforms_to_gemini() {
         assert_eq!(add["properties"][name]["type"], property["type"], "{name}");
     }
     assert_eq!(add["properties"]["after"]["type"], "string");
-    let errors = jcode_schema_dialect::must_not_contain_unsupported_constructs(
-        &jcode_schema_dialect::dialect::apply(&schema, &jcode_schema_dialect::registry::GEMINI),
-        &jcode_schema_dialect::registry::GEMINI,
+    let errors = sench_coder_schema_dialect::must_not_contain_unsupported_constructs(
+        &sench_coder_schema_dialect::dialect::apply(&schema, &sench_coder_schema_dialect::registry::GEMINI),
+        &sench_coder_schema_dialect::registry::GEMINI,
     );
     assert!(errors.is_empty(), "{errors:?}");
     for name in add["required"].as_array().unwrap() {

@@ -79,7 +79,7 @@ impl App {
         for ch in text.chars() {
             if ch == '\n' {
                 let line = std::mem::take(&mut self.reasoning_pending_line);
-                committed.push_str(&jcode_tui_markdown::reasoning_line_markup(&line));
+                committed.push_str(&sench_coder_tui_markdown::reasoning_line_markup(&line));
             } else {
                 self.reasoning_pending_line.push(ch);
             }
@@ -88,7 +88,7 @@ impl App {
             self.streaming.streaming_text_mut().push_str(&committed);
         }
         // Re-append the live tail for the in-progress (partial) line.
-        let partial = jcode_tui_markdown::reasoning_partial_markup(&self.reasoning_pending_line);
+        let partial = sench_coder_tui_markdown::reasoning_partial_markup(&self.reasoning_pending_line);
         self.reasoning_partial_len = partial.len();
         self.streaming.streaming_text_mut().push_str(&partial);
         self.refresh_split_view_if_needed();
@@ -107,7 +107,7 @@ impl App {
         if !pending.is_empty() {
             self.streaming
                 .streaming_text_mut()
-                .push_str(&jcode_tui_markdown::reasoning_line_markup(&pending));
+                .push_str(&sench_coder_tui_markdown::reasoning_line_markup(&pending));
         }
         self.reasoning_streaming = false;
 

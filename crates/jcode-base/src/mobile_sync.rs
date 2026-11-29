@@ -18,7 +18,7 @@ use crate::session::Session;
 use crate::storage;
 use crate::subscription_api;
 use anyhow::{Context, Result};
-use jcode_message_types::{ContentBlock, Role};
+use sench_coder_message_types::{ContentBlock, Role};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{Hash, Hasher};

@@ -843,7 +843,7 @@ fn test_catalog_snapshot_invalidates_service_tiers_only_when_identity_changes() 
         app.remote_provider_model = Some("gpt-6-astra".into());
         app.remote_available_service_tiers = Some(vec!["priority".into()]);
 
-        app.replace_remote_model_catalog_snapshot(jcode_provider_core::ModelCatalogSnapshot::new(
+        app.replace_remote_model_catalog_snapshot(sench_coder_provider_core::ModelCatalogSnapshot::new(
             Some(provider.into()),
             Some(model.into()),
             vec![],

@@ -315,7 +315,7 @@ fn primary_status_spinner_needs_full_redraw_with_policy(
 /// This matches the glyph's wall-clock cadence and the primary status spinner:
 /// faster wastes unchanged frames, while slower makes the motion visibly step.
 pub(crate) const REDRAW_SWARM_SPINNER: Duration =
-    Duration::from_millis(jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAME_MS);
+    Duration::from_millis(sench_coder_tui_render::swarm_gallery::STRIP_SPINNER_FRAME_MS);
 
 /// Whether the swarm strip (above the status line) or the SwarmStatus dock
 /// widget is currently animating a status spinner for an active agent.
@@ -332,7 +332,7 @@ fn swarm_spinner_redraw_active(state: &dyn TuiState) -> bool {
         && state
             .inline_swarm_members()
             .iter()
-            .any(|m| jcode_tui_render::swarm_gallery::is_active_status(&m.status))
+            .any(|m| sench_coder_tui_render::swarm_gallery::is_active_status(&m.status))
 }
 
 /// Whether the open `/resume` picker is showing at least one running session.

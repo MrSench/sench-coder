@@ -7,7 +7,7 @@ use crate::protocol::{NotificationType, ServerEvent};
 use crate::session::Session;
 use anyhow::Result;
 use futures::future::try_join_all;
-use jcode_swarm_core::{completion_notification_with_lane_plan, normalize_completion_report};
+use sench_coder_swarm_core::{completion_notification_with_lane_plan, normalize_completion_report};
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -25,7 +25,7 @@ fn status_age_secs(last_status_change: Instant) -> u64 {
 /// `jcode_swarm_core` so the server, tools, and prompts all agree on the one
 /// runaway-prevention cap. Swarms are root-only, one-level fan-out, and both
 /// the configurable live-worker budget and this absolute cap apply.
-pub(super) use jcode_swarm_core::MAX_SWARM_MEMBERS;
+pub(super) use sench_coder_swarm_core::MAX_SWARM_MEMBERS;
 
 /// Walk the `report_back_to_session_id` chain upward from `session_id`,
 /// returning the list of ancestor session ids (parent first, root last).
@@ -1446,7 +1446,7 @@ pub(super) async fn notify_owner_of_unrestored_idle_workers(
         owner_session_id,
         message.clone(),
         false,
-        jcode_agent_runtime::SoftInterruptSource::System,
+        sench_coder_agent_runtime::SoftInterruptSource::System,
         soft_interrupt_queues,
         sessions,
     )
@@ -1516,7 +1516,7 @@ pub(super) fn truncate_detail(text: &str, max_len: usize) -> String {
         Some((end, _)) => &text[..end],
         None => text,
     };
-    jcode_swarm_core::truncate_detail(&crate::message::redact_preview_secrets(head), max_len)
+    sench_coder_swarm_core::truncate_detail(&crate::message::redact_preview_secrets(head), max_len)
 }
 
 /// Set a member's stable task label, derived from its spawn prompt or task
@@ -1528,7 +1528,7 @@ pub(super) async fn set_member_task_label(
     task_text: &str,
     swarm_members: &Arc<RwLock<HashMap<String, SwarmMember>>>,
 ) {
-    let Some(label) = jcode_swarm_core::derive_swarm_task_label(task_text)
+    let Some(label) = sench_coder_swarm_core::derive_swarm_task_label(task_text)
         .map(|label| crate::message::redact_preview_secrets(&label))
     else {
         return;

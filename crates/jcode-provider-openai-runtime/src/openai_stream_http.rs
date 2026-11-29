@@ -8,7 +8,7 @@ pub(crate) async fn stream_response(
     initial_status_detail: String,
     tx: mpsc::Sender<Result<StreamEvent>>,
 ) -> Result<(), OpenAIStreamFailure> {
-    use jcode_message_types::ConnectionPhase;
+    use sench_coder_message_types::ConnectionPhase;
     let requested_tier = request
         .get("service_tier")
         .and_then(Value::as_str)
@@ -16,7 +16,7 @@ pub(crate) async fn stream_response(
     let request_model = openai_request_model(request);
     let stream_started_at = Instant::now();
     log_openai_stream_lifecycle(
-        jcode_base::logging::LogLevel::Info,
+        sench_coder_base::logging::LogLevel::Info,
         "https_request_start",
         vec![
             ("model", request_model.clone()),
@@ -24,7 +24,7 @@ pub(crate) async fn stream_response(
         ],
     );
     let (usage_diag, usage_exhausted) = serving_account_diag(&*credentials.read().await);
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "OpenAI limit diag: starting fresh HTTPS request usage=({usage_diag})"
     ));
     emit_status_detail(&tx, initial_status_detail).await;
@@ -65,17 +65,17 @@ pub(crate) async fn stream_response(
     emit_connection_phase(&tx, ConnectionPhase::SendingRequest).await;
     let connect_start = std::time::Instant::now();
     let idle_timeout = effective_https_idle_timeout(request);
-    let builder = jcode_provider_core::request_compression::json_body(
+    let builder = sench_coder_provider_core::request_compression::json_body(
         builder,
         &url,
         request,
-        jcode_base::provider::request_compression_mode(),
+        sench_coder_base::provider::request_compression_mode(),
     )
     .map_err(OpenAIStreamFailure::Other)?;
 
     let response = while_consumer_open(
         &tx,
-        jcode_provider_core::transport::send_with_initial_response_timeout(builder, idle_timeout),
+        sench_coder_provider_core::transport::send_with_initial_response_timeout(builder, idle_timeout),
     )
     .await;
     let Some(response) = response else {
@@ -86,7 +86,7 @@ pub(crate) async fn stream_response(
         .map_err(OpenAIStreamFailure::Other)?;
 
     let connect_ms = connect_start.elapsed().as_millis();
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "HTTP connection established in {}ms (status={})",
         connect_ms,
         response.status()
@@ -102,30 +102,30 @@ pub(crate) async fn stream_response(
     ];
     connected_fields.extend(response_ids.iter().cloned());
     log_openai_stream_lifecycle(
-        jcode_base::logging::LogLevel::Info,
+        sench_coder_base::logging::LogLevel::Info,
         "https_connected",
         connected_fields,
     );
     if response.status().is_success() && usage_exhausted {
-        jcode_base::logging::warn(&format!(
+        sench_coder_base::logging::warn(&format!(
             "OpenAI limit diag: fresh HTTPS request accepted while the serving account's usage indicates exhausted usage=({usage_diag})"
         ));
     }
 
     if !response.status().is_success() {
         let status = response.status();
-        let retry_after = jcode_provider_core::retry_after::retry_after(response.headers());
+        let retry_after = sench_coder_provider_core::retry_after::retry_after(response.headers());
 
         let Some(body) = while_consumer_open(
             &tx,
-            jcode_base::util::http_error_body(response, "HTTP error"),
+            sench_coder_base::util::http_error_body(response, "HTTP error"),
         )
         .await
         else {
             return Ok(());
         };
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Warn,
+            sench_coder_base::logging::LogLevel::Warn,
             "https_http_error",
             vec![
                 ("model", request_model.clone()),
@@ -147,12 +147,12 @@ pub(crate) async fn stream_response(
         if let Some(reason) = classify_unavailable_model_error(status, &body)
             && let Some(model_name) = request.get("model").and_then(|m| m.as_str())
         {
-            jcode_base::provider::record_model_unavailable_for_scope(
+            sench_coder_base::provider::record_model_unavailable_for_scope(
                 &catalog_scope,
                 model_name,
                 &reason,
             );
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Recorded OpenAI model '{}' as unavailable: {}",
                 model_name, reason
             ));
@@ -182,7 +182,7 @@ pub(crate) async fn stream_response(
                 .await
             {
                 Ok(_) => {
-                    jcode_base::logging::info(
+                    sench_coder_base::logging::info(
                         "OpenAI access token rejected; refreshed credentials and will retry",
                     );
                     // Surface a retryable error so the retry loop reconnects
@@ -207,7 +207,7 @@ pub(crate) async fn stream_response(
             format!("OpenAI API error {}: {}", status, body)
         };
         return Err(OpenAIStreamFailure::Other(
-            jcode_provider_core::retry_after::error_with_retry_after(msg, retry_after),
+            sench_coder_provider_core::retry_after::error_with_retry_after(msg, retry_after),
         ));
     }
 
@@ -269,7 +269,7 @@ pub(crate) async fn stream_response(
                 fields.extend(progress.fields());
                 fields.extend(response_ids.iter().cloned());
                 log_openai_stream_lifecycle(
-                    jcode_base::logging::LogLevel::Warn,
+                    sench_coder_base::logging::LogLevel::Warn,
                     "https_stream_idle_timeout",
                     fields,
                 );
@@ -296,7 +296,7 @@ pub(crate) async fn stream_response(
                     }
                     if is_retryable_error(&message.to_lowercase()) {
                         log_openai_stream_lifecycle(
-                            jcode_base::logging::LogLevel::Warn,
+                            sench_coder_base::logging::LogLevel::Warn,
                             "https_stream_retryable_error",
                             vec![
                                 ("model", request_model.clone()),
@@ -317,7 +317,7 @@ pub(crate) async fn stream_response(
                 if tx.send(Ok(event)).await.is_err() {
                     // Receiver dropped, stop streaming
                     log_openai_stream_lifecycle(
-                        jcode_base::logging::LogLevel::Warn,
+                        sench_coder_base::logging::LogLevel::Warn,
                         "consumer_dropped",
                         vec![
                             ("model", request_model.clone()),
@@ -348,7 +348,7 @@ pub(crate) async fn stream_response(
                 fields.extend(progress.fields());
                 fields.extend(response_ids.iter().cloned());
                 log_openai_stream_lifecycle(
-                    jcode_base::logging::LogLevel::Warn,
+                    sench_coder_base::logging::LogLevel::Warn,
                     "https_stream_error",
                     fields,
                 );
@@ -362,7 +362,7 @@ pub(crate) async fn stream_response(
 
     if !saw_message_end {
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Warn,
+            sench_coder_base::logging::LogLevel::Warn,
             "https_eof_before_message_end",
             vec![
                 ("model", request_model.clone()),
@@ -378,7 +378,7 @@ pub(crate) async fn stream_response(
     }
 
     log_openai_stream_lifecycle(
-        jcode_base::logging::LogLevel::Info,
+        sench_coder_base::logging::LogLevel::Info,
         "https_stream_complete",
         vec![
             ("model", request_model),

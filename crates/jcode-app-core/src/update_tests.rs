@@ -1,5 +1,5 @@
 use super::*;
-use jcode_update_core::parse_sha256sums;
+use sench_coder_update_core::parse_sha256sums;
 use sha2::{Digest, Sha256};
 
 #[test]
@@ -184,9 +184,9 @@ fn test_summarize_git_pull_failure_diverged() {
     let stderr = b"hint: You have divergent branches and need to specify how to reconcile them.\nfatal: Need to specify how to reconcile divergent branches.\n";
     assert_eq!(
         summarize_git_pull_failure(stderr),
-        jcode_update_core::GIT_PULL_DIVERGED_SUMMARY
+        sench_coder_update_core::GIT_PULL_DIVERGED_SUMMARY
     );
-    assert!(jcode_update_core::summary_is_divergence(
+    assert!(sench_coder_update_core::summary_is_divergence(
         &summarize_git_pull_failure(stderr)
     ));
 }

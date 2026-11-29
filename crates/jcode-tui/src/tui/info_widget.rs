@@ -576,7 +576,7 @@ impl MemoryInfo {
     }
 }
 
-pub use jcode_tui_mermaid::DiagramInfo;
+pub use sench_coder_tui_mermaid::DiagramInfo;
 
 /// Git repository status for the info widget
 #[derive(Debug, Clone, Default, PartialEq)]

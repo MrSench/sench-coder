@@ -1,5 +1,5 @@
 use super::*;
-use jcode_message_types::ConnectionPhase;
+use sench_coder_message_types::ConnectionPhase;
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -14,7 +14,7 @@ enum RetryDecision {
 struct ExhaustionApiTarget;
 
 #[async_trait::async_trait]
-impl jcode_provider_core::Provider for ExhaustionApiTarget {
+impl sench_coder_provider_core::Provider for ExhaustionApiTarget {
     async fn complete(
         &self,
         _messages: &[Message],
@@ -30,12 +30,12 @@ impl jcode_provider_core::Provider for ExhaustionApiTarget {
     fn model(&self) -> String {
         "gpt-5.4".into()
     }
-    fn credential_mode(&self) -> jcode_provider_core::CredentialMode {
-        jcode_provider_core::CredentialMode::ApiKey
+    fn credential_mode(&self) -> sench_coder_provider_core::CredentialMode {
+        sench_coder_provider_core::CredentialMode::ApiKey
     }
     fn set_credential_mode(
         &self,
-        _mode: jcode_provider_core::CredentialMode,
+        _mode: sench_coder_provider_core::CredentialMode,
     ) -> anyhow::Result<()> {
         Ok(())
     }
@@ -46,7 +46,7 @@ impl jcode_provider_core::Provider for ExhaustionApiTarget {
         );
         Ok(())
     }
-    fn fork(&self) -> Arc<dyn jcode_provider_core::Provider> {
+    fn fork(&self) -> Arc<dyn sench_coder_provider_core::Provider> {
         Arc::new(self.clone())
     }
 }
@@ -102,18 +102,18 @@ fn http_retry_decision_with_policy(
     retry_recoverable: bool,
 ) -> (RetryDecision, usize, bool) {
     let through_router = router_case.is_some();
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let home = tempfile::TempDir::new().unwrap();
     struct RestoreEnvironment(Vec<(&'static str, Option<std::ffi::OsString>)>);
     impl Drop for RestoreEnvironment {
         fn drop(&mut self) {
             for (key, value) in self.0.drain(..) {
                 match value {
-                    Some(value) => jcode_base::env::set_var(key, value),
-                    None => jcode_base::env::remove_var(key),
+                    Some(value) => sench_coder_base::env::set_var(key, value),
+                    None => sench_coder_base::env::remove_var(key),
                 }
             }
-            jcode_base::provider::models::reset_model_catalog_services_for_tests();
+            sench_coder_base::provider::models::reset_model_catalog_services_for_tests();
         }
     }
     let keys = [
@@ -142,12 +142,12 @@ fn http_retry_decision_with_policy(
             .collect(),
     );
     for key in keys {
-        jcode_base::env::remove_var(key);
+        sench_coder_base::env::remove_var(key);
     }
-    jcode_base::env::set_var("HOME", home.path());
-    jcode_base::env::set_var("JCODE_HOME", home.path());
-    jcode_base::provider::models::reset_model_catalog_services_for_tests();
-    let mut config = jcode_base::config::Config::default();
+    sench_coder_base::env::set_var("HOME", home.path());
+    sench_coder_base::env::set_var("JCODE_HOME", home.path());
+    sench_coder_base::provider::models::reset_model_catalog_services_for_tests();
+    let mut config = sench_coder_base::config::Config::default();
     config.provider.same_provider_account_failover = enabled;
     config.provider.anthropic_retry_recoverable_rate_limits = retry_recoverable;
     config.save().unwrap();
@@ -158,7 +158,7 @@ fn http_retry_decision_with_policy(
         vec!["first"]
     } {
         let stored_label =
-            jcode_base::auth::claude::upsert_account(jcode_base::auth::claude::AnthropicAccount {
+            sench_coder_base::auth::claude::upsert_account(sench_coder_base::auth::claude::AnthropicAccount {
                 label: label.into(),
                 access: format!("access-{label}"),
                 refresh: format!("refresh-{label}"),
@@ -174,7 +174,7 @@ fn http_retry_decision_with_policy(
                 scopes: vec![],
             })
             .unwrap();
-        jcode_base::provider::clear_claude_provider_unavailability_for_account_label(Some(
+        sench_coder_base::provider::clear_claude_provider_unavailability_for_account_label(Some(
             &stored_label,
         ));
         account_labels.push(stored_label);
@@ -183,29 +183,29 @@ fn http_retry_decision_with_policy(
     if router_case.is_some_and(|case| case.exhaust_alternate) {
         // A cross-provider prompt must name a configured, explicitly enrolled
         // billing identity. The test never applies this final target.
-        jcode_base::env::set_var("OPENAI_API_KEY", "sk-test-exhaustion-target");
-        let previous = jcode_base::provider::external::instantiate_external_provider(
-            jcode_base::provider::external::OPENAI_RUNTIME,
+        sench_coder_base::env::set_var("OPENAI_API_KEY", "sk-test-exhaustion-target");
+        let previous = sench_coder_base::provider::external::instantiate_external_provider(
+            sench_coder_base::provider::external::OPENAI_RUNTIME,
         );
         let active = Arc::new(std::sync::atomic::AtomicBool::new(true));
         let factory_active = active.clone();
-        jcode_base::provider::external::register_external_provider_fallible(
-            jcode_base::provider::external::OPENAI_RUNTIME,
+        sench_coder_base::provider::external::register_external_provider_fallible(
+            sench_coder_base::provider::external::OPENAI_RUNTIME,
             move || {
                 if factory_active.load(Ordering::SeqCst) {
-                    Some(Arc::new(ExhaustionApiTarget) as Arc<dyn jcode_provider_core::Provider>)
+                    Some(Arc::new(ExhaustionApiTarget) as Arc<dyn sench_coder_provider_core::Provider>)
                 } else {
                     previous.as_ref().map(|runtime| runtime.fork())
                 }
             },
         );
         _exhaustion_target_guard = Some(ExhaustionTargetGuard(active));
-        let scope = jcode_base::provider::openai_catalog_scope_for_credential(
+        let scope = sench_coder_base::provider::openai_catalog_scope_for_credential(
             false,
             "sk-test-exhaustion-target",
         );
-        jcode_base::provider::populate_account_models_for_scope(&scope, vec!["gpt-5.4".into()]);
-        jcode_base::auth::account_pool::AccountPool {
+        sench_coder_base::provider::populate_account_models_for_scope(&scope, vec!["gpt-5.4".into()]);
+        sench_coder_base::auth::account_pool::AccountPool {
             members: account_labels
                 .iter()
                 .map(|label| format!("claude:{label}"))
@@ -218,32 +218,32 @@ fn http_retry_decision_with_policy(
         .unwrap();
     }
     if router_case.is_some_and(|case| case.cached_first_rejection) {
-        jcode_base::auth::refresh_state::record_permanent_rejection(
+        sench_coder_base::auth::refresh_state::record_permanent_rejection(
             "claude",
             "refresh-first",
             "invalid_grant",
         )
         .unwrap();
     }
-    jcode_base::auth::claude::set_active_account(&account_labels[0]).unwrap();
-    let previous_override = jcode_base::auth::claude::get_active_account_override();
-    jcode_base::auth::claude::set_active_account_override(Some(account_labels[0].clone()));
+    sench_coder_base::auth::claude::set_active_account(&account_labels[0]).unwrap();
+    let previous_override = sench_coder_base::auth::claude::get_active_account_override();
+    sench_coder_base::auth::claude::set_active_account_override(Some(account_labels[0].clone()));
     struct RestoreOverride(Option<String>);
     impl Drop for RestoreOverride {
         fn drop(&mut self) {
-            jcode_base::auth::claude::set_active_account_override(self.0.take());
+            sench_coder_base::auth::claude::set_active_account_override(self.0.take());
         }
     }
     let _restore = RestoreOverride(previous_override);
     if alternate_cooling_down {
         assert!(account_labels.len() > 1);
-        jcode_base::auth::claude::set_active_account_override(Some(account_labels[1].clone()));
-        jcode_base::provider::record_provider_unavailable_for_account(
+        sench_coder_base::auth::claude::set_active_account_override(Some(account_labels[1].clone()));
+        sench_coder_base::provider::record_provider_unavailable_for_account(
             "claude",
             "rate limit reached",
         );
-        jcode_base::auth::claude::set_active_account_override(Some(account_labels[0].clone()));
-        assert!(!jcode_base::provider::has_eligible_alternate_account(
+        sench_coder_base::auth::claude::set_active_account_override(Some(account_labels[0].clone()));
+        assert!(!sench_coder_base::provider::has_eligible_alternate_account(
             "claude"
         ));
     }
@@ -344,12 +344,12 @@ fn http_retry_decision_with_policy(
                 ("JCODE_ANTHROPIC_MODEL", self.1.take()),
             ] {
                 match value {
-                    Some(value) => jcode_base::env::set_var(key, value),
-                    None => jcode_base::env::remove_var(key),
+                    Some(value) => sench_coder_base::env::set_var(key, value),
+                    None => sench_coder_base::env::remove_var(key),
                 }
             }
-            jcode_base::provider::external::register_external_provider(
-                jcode_base::provider::external::ANTHROPIC_RUNTIME,
+            sench_coder_base::provider::external::register_external_provider(
+                sench_coder_base::provider::external::ANTHROPIC_RUNTIME,
                 || Arc::new(AnthropicProvider::new()),
             );
         }
@@ -365,23 +365,23 @@ fn http_retry_decision_with_policy(
             std::env::var_os("JCODE_ACTIVE_PROVIDER"),
             std::env::var_os("JCODE_ANTHROPIC_MODEL"),
         ));
-        jcode_base::env::set_var("JCODE_ACTIVE_PROVIDER", "openai");
-        jcode_base::env::set_var("JCODE_INITIAL_PROVIDER_EXPLICIT", "1");
-        jcode_base::env::set_var("JCODE_ANTHROPIC_MODEL", "claude-sonnet-4-6");
+        sench_coder_base::env::set_var("JCODE_ACTIVE_PROVIDER", "openai");
+        sench_coder_base::env::set_var("JCODE_INITIAL_PROVIDER_EXPLICIT", "1");
+        sench_coder_base::env::set_var("JCODE_ANTHROPIC_MODEL", "claude-sonnet-4-6");
         for is_oauth in [true, false] {
-            let scope = jcode_base::provider::anthropic_catalog_scope_for_route(is_oauth);
-            jcode_base::provider::populate_anthropic_models_for_scope(
+            let scope = sench_coder_base::provider::anthropic_catalog_scope_for_route(is_oauth);
+            sench_coder_base::provider::populate_anthropic_models_for_scope(
                 &scope,
                 vec!["claude-sonnet-4-6".into()],
             );
         }
         let provider = Arc::new(provider);
-        jcode_base::provider::external::register_external_provider(
-            jcode_base::provider::external::ANTHROPIC_RUNTIME,
+        sench_coder_base::provider::external::register_external_provider(
+            sench_coder_base::provider::external::ANTHROPIC_RUNTIME,
             move || provider.clone(),
         );
-        let router = jcode_base::provider::MultiProvider::from_auth_status(
-            jcode_base::auth::AuthStatus::default(),
+        let router = sench_coder_base::provider::MultiProvider::from_auth_status(
+            sench_coder_base::auth::AuthStatus::default(),
         );
         if router_case.is_some_and(|case| case.exhaust_alternate) {
             router
@@ -416,7 +416,7 @@ fn http_retry_decision_with_policy(
                     .err()
                     .expect("first account returns a pre-switch prompt");
                 let initial_prompt =
-                    jcode_provider_core::parse_failover_prompt_message(&initial_error.to_string())
+                    sench_coder_provider_core::parse_failover_prompt_message(&initial_error.to_string())
                         .expect("exact account fallback prompt");
                 assert_eq!(initial_prompt.from_provider, "claude");
                 assert_eq!(initial_prompt.to_provider, "claude");
@@ -438,19 +438,19 @@ fn http_retry_decision_with_policy(
                     Some(&account_labels[0])
                 );
                 assert_eq!(
-                    jcode_base::auth::claude::active_account_label().as_ref(),
+                    sench_coder_base::auth::claude::active_account_label().as_ref(),
                     Some(&account_labels[0]),
                     "prompt must not mutate global account preference"
                 );
                 assert!(
-                    jcode_base::provider::provider_unavailability_detail_for_account_label(
+                    sench_coder_base::provider::provider_unavailability_detail_for_account_label(
                         "claude",
                         Some(&account_labels[0])
                     )
                     .is_some()
                 );
                 assert!(
-                    jcode_base::provider::provider_unavailability_detail_for_account_label(
+                    sench_coder_base::provider::provider_unavailability_detail_for_account_label(
                         "claude",
                         Some(&account_labels[1])
                     )
@@ -459,7 +459,7 @@ fn http_retry_decision_with_policy(
                 tokio::task::yield_now().await;
                 assert_eq!(requests.load(Ordering::SeqCst), initial_requests);
                 assert!(
-                    jcode_base::provider::MultiProvider::is_failover_route_pool_approved(
+                    sench_coder_base::provider::MultiProvider::is_failover_route_pool_approved(
                         &target_route
                     )
                 );
@@ -471,7 +471,7 @@ fn http_retry_decision_with_policy(
                     Some(&account_labels[1])
                 );
                 assert_eq!(
-                    jcode_base::auth::claude::active_account_label().as_ref(),
+                    sench_coder_base::auth::claude::active_account_label().as_ref(),
                     Some(&account_labels[0]),
                     "session-local selection must not rewrite global preference"
                 );
@@ -485,7 +485,7 @@ fn http_retry_decision_with_policy(
                 if case.exhaust_alternate {
                     let error = result.err().expect("second account exhausted");
                     let prompt =
-                        jcode_provider_core::parse_failover_prompt_message(&error.to_string())
+                        sench_coder_provider_core::parse_failover_prompt_message(&error.to_string())
                             .expect("configured cross-provider target after both accounts fail");
                     assert_eq!(prompt.from_provider, "claude");
                     assert_eq!(prompt.to_provider, "openai");
@@ -495,7 +495,7 @@ fn http_retry_decision_with_policy(
                         .expect("exact enrolled API target");
                     assert!(cross_route.starts_with("openai-api:"), "exhaustion target must retain explicitly enrolled API billing identity: {cross_route}");
                     assert!(
-                        jcode_base::provider::MultiProvider::is_failover_route_pool_approved(
+                        sench_coder_base::provider::MultiProvider::is_failover_route_pool_approved(
                             cross_route
                         )
                     );
@@ -505,12 +505,12 @@ fn http_retry_decision_with_policy(
                         Some(&account_labels[1])
                     );
                     assert_eq!(
-                        jcode_base::auth::claude::active_account_label().as_ref(),
+                        sench_coder_base::auth::claude::active_account_label().as_ref(),
                         Some(&account_labels[0])
                     );
                     for label in &account_labels {
                         assert!(
-                            jcode_base::provider::provider_unavailability_detail_for_account_label(
+                            sench_coder_base::provider::provider_unavailability_detail_for_account_label(
                                 "claude",
                                 Some(label)
                             )
@@ -518,7 +518,7 @@ fn http_retry_decision_with_policy(
                             "each failed token retains its own cooldown"
                         );
                     }
-                    assert!(!jcode_base::provider::has_eligible_alternate_account(
+                    assert!(!sench_coder_base::provider::has_eligible_alternate_account(
                         "claude"
                     ));
                     let next_error = if case.split {
@@ -531,7 +531,7 @@ fn http_retry_decision_with_policy(
                     .err()
                     .expect("cached exhaustion must not make another HTTP request");
                     let next_prompt =
-                        jcode_provider_core::parse_failover_prompt_message(&next_error.to_string())
+                        sench_coder_provider_core::parse_failover_prompt_message(&next_error.to_string())
                             .expect("cached exhaustion retains exact cross-provider prompt");
                     assert_eq!(next_prompt.target_route, prompt.target_route);
                     assert_eq!(requests.load(Ordering::SeqCst), 2);
@@ -547,7 +547,7 @@ fn http_retry_decision_with_policy(
                             "accepted alternate remains session-bound"
                         );
                         assert_eq!(
-                            jcode_base::auth::claude::active_account_label().as_ref(),
+                            sench_coder_base::auth::claude::active_account_label().as_ref(),
                             Some(&account_labels[0]),
                             "accepted alternate never changes another session's preference"
                         );

@@ -19,7 +19,7 @@ fn main() {
         "codxe",
         "openrouter",
     ] {
-        let prepared = jcode_fuzzy::PreparedTokenQuery::new(q);
+        let prepared = sench_coder_fuzzy::PreparedTokenQuery::new(q);
         let start = std::time::Instant::now();
         let mut n = 0;
         for name in &names {

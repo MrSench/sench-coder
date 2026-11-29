@@ -7,8 +7,8 @@ use crate::message::{ContentBlock, Role};
 use crate::session::{Session, SessionStatus, StoredMessage};
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
-pub use jcode_import_core::repo_ranking;
-use jcode_import_core::{
+pub use sench_coder_import_core::repo_ranking;
+use sench_coder_import_core::{
     ClaudeCodeContent, ClaudeCodeContentBlock, ClaudeCodeEntry, ClaudeCodeSessionInfo,
     SessionIndexEntry, SessionsIndex, claude_code_session_info_from_index,
     claude_text_from_content, claude_title_candidate, clean_optional_text, codex_title_candidate,
@@ -17,7 +17,7 @@ use jcode_import_core::{
     parse_rfc3339_json, parse_rfc3339_string, resolve_claude_session_path, truncate_title,
     truncate_title_text,
 };
-pub use jcode_import_core::{
+pub use sench_coder_import_core::{
     cursor_cwd_from_transcript_path, cursor_session_id_from_path,
     extract_external_text_from_json as extract_external_text_from_json_value,
     imported_claude_code_session_id, imported_codex_session_id, imported_cursor_session_id,
@@ -320,7 +320,7 @@ pub fn list_claude_code_sessions_lazy(scan_limit: usize) -> Result<Vec<ClaudeCod
                 .map(|name| name.replace('-', "/"));
             let label = format!(
                 "Claude Code session {}",
-                jcode_core::util::truncate_str(&session_id, 8)
+                sench_coder_core::util::truncate_str(&session_id, 8)
             );
             all_sessions.push(ClaudeCodeSessionInfo {
                 session_id: session_id.clone(),
@@ -389,7 +389,7 @@ fn truncate_import_text(text: String, max_bytes: usize) -> String {
     let prefix_budget = max_bytes.saturating_sub(suffix.len());
     format!(
         "{}{}",
-        jcode_core::util::truncate_str(&text, prefix_budget),
+        sench_coder_core::util::truncate_str(&text, prefix_budget),
         suffix
     )
 }
@@ -558,32 +558,32 @@ pub fn import_session(session_id: &str) -> Result<Session> {
 }
 
 pub fn imported_session_id_for_target(
-    target: &jcode_session_types::ResumeTarget,
+    target: &sench_coder_session_types::ResumeTarget,
 ) -> Option<String> {
     match target {
-        jcode_session_types::ResumeTarget::JcodeSession { session_id } => Some(session_id.clone()),
-        jcode_session_types::ResumeTarget::ClaudeCodeSession { session_id, .. } => {
+        sench_coder_session_types::ResumeTarget::JcodeSession { session_id } => Some(session_id.clone()),
+        sench_coder_session_types::ResumeTarget::ClaudeCodeSession { session_id, .. } => {
             Some(imported_claude_code_session_id(session_id))
         }
-        jcode_session_types::ResumeTarget::CodexSession { session_id, .. } => {
+        sench_coder_session_types::ResumeTarget::CodexSession { session_id, .. } => {
             Some(imported_codex_session_id(session_id))
         }
-        jcode_session_types::ResumeTarget::PiSession { session_path } => {
+        sench_coder_session_types::ResumeTarget::PiSession { session_path } => {
             Some(imported_pi_session_id(session_path))
         }
-        jcode_session_types::ResumeTarget::OpenCodeSession { session_id, .. } => {
+        sench_coder_session_types::ResumeTarget::OpenCodeSession { session_id, .. } => {
             Some(imported_opencode_session_id(session_id))
         }
-        jcode_session_types::ResumeTarget::CursorSession { session_id, .. } => {
+        sench_coder_session_types::ResumeTarget::CursorSession { session_id, .. } => {
             Some(imported_cursor_session_id(session_id))
         }
     }
 }
 
 pub fn resolve_resume_target_to_jcode(
-    target: &jcode_session_types::ResumeTarget,
-) -> Result<jcode_session_types::ResumeTarget> {
-    use jcode_session_types::ResumeTarget;
+    target: &sench_coder_session_types::ResumeTarget,
+) -> Result<sench_coder_session_types::ResumeTarget> {
+    use sench_coder_session_types::ResumeTarget;
 
     let prepare_start = std::time::Instant::now();
     let cache_hit;
@@ -843,16 +843,16 @@ fn remove_prepared_takeover_session(session_id: &str) {
 /// A stop failure rolls back the staged Jcode session and leaves ordinary
 /// resume behavior unchanged.
 pub fn take_over_live_claude_session(
-    target: &jcode_session_types::ResumeTarget,
-) -> Result<jcode_session_types::ResumeTarget> {
+    target: &sench_coder_session_types::ResumeTarget,
+) -> Result<sench_coder_session_types::ResumeTarget> {
     take_over_live_claude_session_with_timeout(target, std::time::Duration::from_secs(10))
 }
 
 fn take_over_live_claude_session_with_timeout(
-    target: &jcode_session_types::ResumeTarget,
+    target: &sench_coder_session_types::ResumeTarget,
     stop_timeout: std::time::Duration,
-) -> Result<jcode_session_types::ResumeTarget> {
-    use jcode_session_types::ResumeTarget;
+) -> Result<sench_coder_session_types::ResumeTarget> {
+    use sench_coder_session_types::ResumeTarget;
 
     let ResumeTarget::ClaudeCodeSession {
         session_id,
@@ -1405,7 +1405,7 @@ pub fn import_cursor_session_from_path(
         .map(|id| id.to_string())
         .unwrap_or_else(|| cursor_session_id_from_path(session_path));
     let created_at =
-        jcode_import_core::file_modified_datetime(session_path).unwrap_or_else(Utc::now);
+        sench_coder_import_core::file_modified_datetime(session_path).unwrap_or_else(Utc::now);
 
     let mut session = Session::create_with_id(imported_cursor_session_id(&session_id), None, None);
     session.provider_session_id = Some(session_id.clone());

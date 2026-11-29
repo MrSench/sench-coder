@@ -18,12 +18,12 @@ fn idle_process_is_not_reported_as_stalled() {
         std::env::set_var("JCODE_WATCHDOG_HEARTBEAT_SECS", "0");
     }
 
-    jcode_logging::init();
-    jcode_logging::watchdog::beat("idle.probe");
+    sench_coder_logging::init();
+    sench_coder_logging::watchdog::beat("idle.probe");
     // No work guard: the process is idle, not working.
     std::thread::sleep(Duration::from_secs(15));
 
-    let contents = jcode_logging::log_path()
+    let contents = sench_coder_logging::log_path()
         .and_then(|path| std::fs::read_to_string(path).ok())
         .unwrap_or_default();
     let _ = std::fs::remove_dir_all(&dir);

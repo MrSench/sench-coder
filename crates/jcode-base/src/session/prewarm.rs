@@ -276,7 +276,7 @@ pub(super) fn take(session_id: &str) -> Option<Session> {
 mod tests {
     use super::*;
     use crate::session::{Session, StoredMessage};
-    use jcode_message_types::{ContentBlock, Role};
+    use sench_coder_message_types::{ContentBlock, Role};
 
     struct Home {
         _dir: tempfile::TempDir,

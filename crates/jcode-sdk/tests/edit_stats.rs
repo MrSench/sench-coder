@@ -1,5 +1,5 @@
 //! Exercise the public SDK surface used by the desktop, not private API internals.
-use jcode_sdk::{
+use sench_coder_sdk::{
     SessionEditStats, SessionInfo, enrich_sessions_from_edit_stats,
     enrich_sessions_from_local_edit_stats,
 };

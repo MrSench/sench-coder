@@ -31,7 +31,7 @@ const PRE_BUDGET_TODO_LONG_SESSION_REVIEW_MESSAGE: &str = "[automated todo asses
 /// separately and have their own list-size limits.
 pub const TODO_QUALITY_GATE_MAX_APPROX_TOKENS: usize = 64;
 
-pub use jcode_task_types::{
+pub use sench_coder_task_types::{
     Autonomy, ConfidenceState, DeliveryState, Difficulty, FeedbackLoopCoverage,
     FeedbackLoopRelevance, FeedbackLoopState, FeedbackLoopTraceability, IntentUnderstanding,
     IterationMaturity, LANE_OWNER_WORKER, TodoGoal, TodoGoalChange, TodoGoalField, TodoItem,

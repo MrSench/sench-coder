@@ -22,7 +22,7 @@
 use super::state::fanout_session_event;
 use super::{SessionAgents, SessionInterruptQueues, SwarmMember, queue_soft_interrupt_for_session};
 use crate::protocol::{NotificationType, ServerEvent};
-use jcode_agent_runtime::SoftInterruptSource;
+use sench_coder_agent_runtime::SoftInterruptSource;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::{LazyLock, Mutex as StdMutex};

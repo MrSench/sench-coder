@@ -180,8 +180,8 @@ impl Tool for ApplyPatchTool {
                     // (#604). Only the catastrophic tier: ordinary file deletes
                     // are this tool's normal job.
                     let risk_ctx =
-                        jcode_command_risk::RiskContext::from_env(ctx.working_dir.clone());
-                    if jcode_command_risk::is_catastrophic_target(&resolved, &risk_ctx) {
+                        sench_coder_command_risk::RiskContext::from_env(ctx.working_dir.clone());
+                    if sench_coder_command_risk::is_catastrophic_target(&resolved, &risk_ctx) {
                         results.push(format!(
                             "✗ {}: refused, this path is protected and must never \
                              be deleted by an agent",

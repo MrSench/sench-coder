@@ -1,7 +1,7 @@
 use super::super::swarm_persistence::{PersistedSwarmMember, PersistedVersionedPlan};
 use super::*;
 use crate::session::Session;
-use jcode_swarm_core::{SwarmLifecycleStatus, SwarmMemberRecord, SwarmRole};
+use sench_coder_swarm_core::{SwarmLifecycleStatus, SwarmMemberRecord, SwarmRole};
 use std::collections::HashMap;
 use std::sync::Arc;
 

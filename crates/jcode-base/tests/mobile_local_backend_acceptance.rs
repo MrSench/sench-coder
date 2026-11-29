@@ -3,7 +3,7 @@
 //! Build with justrust test -p jcode-base --test mobile_local_backend_acceptance --no-run,
 //! then execute the fetched test binary locally with --ignored (sibling JS runtime required).
 use anyhow::Result;
-use jcode_base::mobile_runner::{LiveSession, LocalSessionHost, run_local_once};
+use sench_coder_base::mobile_runner::{LiveSession, LocalSessionHost, run_local_once};
 use serde_json::{Value, json};
 use std::future::Future;
 use std::pin::Pin;

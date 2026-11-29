@@ -5,13 +5,13 @@ use crate::storage;
 use anyhow::Result;
 use std::path::PathBuf;
 
-pub use jcode_todo_policy::*;
+pub use sench_coder_todo_policy::*;
 
-use jcode_todo_policy::store::{TodoFile, TodoReviewState, todo_file_path};
+use sench_coder_todo_policy::store::{TodoFile, TodoReviewState, todo_file_path};
 
 #[cfg(test)]
 const TODO_LONG_SESSION_REVIEW_AFTER: chrono::Duration =
-    chrono::Duration::seconds(jcode_todo_policy::store::LONG_SESSION_REVIEW_AFTER_SECS);
+    chrono::Duration::seconds(sench_coder_todo_policy::store::LONG_SESSION_REVIEW_AFTER_SECS);
 
 fn todo_state_path(session_id: &str, file: TodoFile) -> Result<PathBuf> {
     Ok(todo_file_path(&storage::jcode_dir()?, session_id, file))
@@ -31,7 +31,7 @@ pub fn todos_exist(session_id: &str) -> Result<bool> {
 
 /// Save a session's todos and mirror the change across any swarm lane links.
 pub fn save_todos(session_id: &str, todos: &[TodoItem]) -> Result<()> {
-    let todos = jcode_todo_policy::store::canonicalize_worker_todos(
+    let todos = sench_coder_todo_policy::store::canonicalize_worker_todos(
         &storage::jcode_dir()?,
         session_id,
         todos,
@@ -780,11 +780,11 @@ mod lane_sync_tests {
             assert!(root_todo.waiting_on.is_empty());
         }
         assert_eq!(
-            jcode_todo_policy::store::load_snapshot(dir.path(), worker).todos,
+            sench_coder_todo_policy::store::load_snapshot(dir.path(), worker).todos,
             worker_saved
         );
         assert_eq!(
-            jcode_todo_policy::store::load_snapshot(dir.path(), root).todos,
+            sench_coder_todo_policy::store::load_snapshot(dir.path(), root).todos,
             root_saved
         );
 

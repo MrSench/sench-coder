@@ -376,7 +376,7 @@ pub type Progress<'a> = dyn Fn(&str) + 'a;
 
 /// Whether anything is listening on a socket path.
 pub fn socket_accepts(path: &Path) -> bool {
-    jcode_transport::is_socket_path(path)
+    sench_coder_transport::is_socket_path(path)
 }
 
 /// Locate a sibling executable next to our own, falling back to `$PATH`.
@@ -397,12 +397,12 @@ pub fn ensure_runtime(options: &LaunchOptions, progress: &Progress<'_>) -> Resul
     let api = options
         .api_socket
         .clone()
-        .unwrap_or_else(jcode_harness_api::api_socket_path);
+        .unwrap_or_else(sench_coder_harness_api::api_socket_path);
     let jcode = options
         .binary
         .clone()
         .unwrap_or_else(|| sibling_exe("jcode"));
-    let legacy = jcode_harness_api::legacy_socket_path();
+    let legacy = sench_coder_harness_api::legacy_socket_path();
     // A custom API socket may be a forwarded remote endpoint. Only the normal
     // local shared runtime can be offered our explicit packaged companion. A
     // PATH fallback is intentionally not an upgrade candidate.

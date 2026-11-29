@@ -26,7 +26,7 @@ use crate::protocol::{Request, ServerEvent, TranscriptMode, decode_request, enco
 use crate::provider::Provider;
 use crate::transport::Stream;
 use anyhow::Result;
-use jcode_agent_runtime::InterruptSignal;
+use sench_coder_agent_runtime::InterruptSignal;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;

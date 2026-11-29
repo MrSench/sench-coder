@@ -1,5 +1,5 @@
-use jcode_applet_types::view::{NodeKind, host_action};
-use jcode_applet_types::*;
+use sench_coder_applet_types::view::{NodeKind, host_action};
+use sench_coder_applet_types::*;
 use serde_json::json;
 
 fn manifest(capabilities: &[Capability]) -> Manifest {

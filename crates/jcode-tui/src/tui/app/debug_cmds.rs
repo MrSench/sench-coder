@@ -141,7 +141,7 @@ impl App {
                 "diagram_pane_position": format!("{:?}", self.diagram_pane_position),
                 "diagram_zoom": self.diagram_zoom,
                 "diagram_count": crate::tui::mermaid::get_active_diagrams().len(),
-                "version": jcode_build_meta::version(),
+                "version": sench_coder_build_meta::version(),
             })
             .to_string()
         } else if cmd.starts_with("mouse:") {
@@ -200,7 +200,7 @@ impl App {
             self.is_remote = true;
             self.remote_provider_name = Some("OpenAI".into());
             self.remote_provider_model = Some("gpt-5.4".into());
-            self.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+            self.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
             self.remote_provider_oauth_email = None;
             self.remote_provider_oauth_account_label = None;
             self.refresh_openai_usage_after_quota_error("usage_limit_reached");
@@ -1147,7 +1147,7 @@ impl App {
                 Err(e) => format!("script error: {}", e),
             }
         } else if cmd == "version" {
-            format!("version: {}", jcode_build_meta::version())
+            format!("version: {}", sench_coder_build_meta::version())
         } else if cmd == "oauth-notice-preview" {
             // Synthetic visual validation only. No account, queue, upload,
             // or persisted one-time receipt is touched by this command.

@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn direct_api_url_supports_standard_and_profile_overrides() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _standard = EnvVarGuard::set("ANTHROPIC_BASE_URL", "https://proxy.example/v1/");
     assert_eq!(direct_api_url(), "https://proxy.example/v1/messages");
 
@@ -18,7 +18,7 @@ fn direct_api_url_supports_standard_and_profile_overrides() {
 
 #[test]
 fn configured_direct_headers_parse_and_reject_invalid_values() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _headers = EnvVarGuard::set(
         "JCODE_ANTHROPIC_HEADERS",
         r#"{"x-tenant":"alpha","x-route":"claude"}"#,
@@ -33,7 +33,7 @@ fn configured_direct_headers_parse_and_reject_invalid_values() {
 
 #[test]
 fn anthropic_auth_token_selects_bearer_without_affecting_explicit_profile_auth() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _token = EnvVarGuard::set("ANTHROPIC_AUTH_TOKEN", "gateway-token");
     assert_eq!(direct_auth_mode(), "bearer");
 
@@ -43,7 +43,7 @@ fn anthropic_auth_token_selects_bearer_without_affecting_explicit_profile_auth()
 
 #[test]
 fn named_profile_runtime_captures_transport_and_credential_immutably() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _base = EnvVarGuard::set("JCODE_ANTHROPIC_API_BASE", "https://one.example/v1");
     let _auth = EnvVarGuard::set("JCODE_ANTHROPIC_AUTH", "bearer");
     let _key_name = EnvVarGuard::set("JCODE_ANTHROPIC_API_KEY_NAME", "PROFILE_ONE_KEY");
@@ -65,7 +65,7 @@ fn named_profile_runtime_captures_transport_and_credential_immutably() {
 
 #[test]
 fn named_anthropic_profile_accepts_its_configured_custom_model() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _home = tempfile::TempDir::new().expect("temp home");
     let _home_guard = EnvVarGuard::set("JCODE_HOME", _home.path());
     std::fs::write(
@@ -78,12 +78,12 @@ fn named_anthropic_profile_accepts_its_configured_custom_model() {
         "#,
     )
     .expect("write config");
-    jcode_base::config::Config::invalidate_cache();
+    sench_coder_base::config::Config::invalidate_cache();
     let _profile = EnvVarGuard::set("JCODE_NAMED_PROVIDER_PROFILE", "custom");
     let models = active_anthropic_profile_models().expect("active profile models");
     assert!(models.iter().any(|model| model == "claude-private"));
     assert!(!models.iter().any(|model| model == "not-configured"));
     drop(_profile);
     drop(_home_guard);
-    jcode_base::config::Config::invalidate_cache();
+    sench_coder_base::config::Config::invalidate_cache();
 }

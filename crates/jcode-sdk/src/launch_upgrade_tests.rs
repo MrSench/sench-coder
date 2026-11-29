@@ -68,7 +68,7 @@ fn reconnect_confirmation_requires_version_decision_not_socket_connect() {
 
 #[test]
 fn custom_remote_or_path_fallback_never_qualifies_for_local_upgrade() {
-    let runtime = jcode_harness_api::runtime_dir();
+    let runtime = sench_coder_harness_api::runtime_dir();
     let api = runtime.join("jcode-api.sock");
     let native = runtime.join("jcode.sock");
     assert!(is_local_shared(&api, &native, Path::new("/bundle/jcode")));

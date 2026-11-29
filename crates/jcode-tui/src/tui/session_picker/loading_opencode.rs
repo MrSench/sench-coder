@@ -38,7 +38,7 @@ pub(super) fn load_opencode_session_info(
         .unwrap_or_else(|| {
             format!(
                 "OpenCode session {}",
-                jcode_core::util::truncate_str(&session_id, 8)
+                sench_coder_core::util::truncate_str(&session_id, 8)
             )
         });
 
@@ -107,7 +107,7 @@ pub(super) fn load_opencode_session_info(
 
     let short_name = format!(
         "opencode {}",
-        jcode_core::util::truncate_str(&session_id, 8)
+        sench_coder_core::util::truncate_str(&session_id, 8)
     );
     if search.is_empty() {
         for msg in &preview {

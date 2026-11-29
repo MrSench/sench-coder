@@ -8,7 +8,7 @@ fn test_grouped_dm_badge_expands_all_and_any_expanded_badge_collapses_run() {
         DisplayMessage::user("hi"),
         DisplayMessage::swarm(
             "DM from sheep",
-            jcode_tui_messages::encode_collapsible_swarm_content(
+            sench_coder_tui_messages::encode_collapsible_swarm_content(
                 "First preview",
                 "First private agent message.",
             ),
@@ -46,7 +46,7 @@ fn test_grouped_dm_badge_expands_all_and_any_expanded_badge_collapses_run() {
     assert!(app.try_toggle_swarm_expand_at(column, row));
     for message in &app.display_messages[1..] {
         assert!(
-            jcode_tui_messages::parse_collapsible_swarm_content(&message.content)
+            sench_coder_tui_messages::parse_collapsible_swarm_content(&message.content)
                 .is_some_and(|parsed| parsed.expanded)
         );
     }
@@ -76,7 +76,7 @@ fn test_grouped_dm_badge_expands_all_and_any_expanded_badge_collapses_run() {
     assert!(app.try_toggle_swarm_expand_at(column, row));
     for message in &app.display_messages[1..] {
         assert!(
-            jcode_tui_messages::parse_collapsible_swarm_content(&message.content)
+            sench_coder_tui_messages::parse_collapsible_swarm_content(&message.content)
                 .is_some_and(|parsed| !parsed.expanded)
         );
     }

@@ -1,10 +1,10 @@
 [package]
-name = "jcode-tool-types"
+name = "sench-coder-tool-types"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "jcode_tool_types"
+name = "sench_coder_tool_types"
 path = "src/lib.rs"
 
 [dependencies]

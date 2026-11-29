@@ -537,8 +537,8 @@ fn test_model_picker_preserves_recommendation_priority_order() {
         .expect("model picker should be open");
 
     let model_names: Vec<&str> = picker.entries.iter().map(|m| m.name.as_str()).collect();
-    let openai_default = jcode_provider_core::DEFAULT_OPENAI_MODEL;
-    let claude_default = jcode_provider_core::DEFAULT_CLAUDE_MODEL;
+    let openai_default = sench_coder_provider_core::DEFAULT_OPENAI_MODEL;
+    let claude_default = sench_coder_provider_core::DEFAULT_CLAUDE_MODEL;
     let position = |prefix: &str, api_method: Option<&str>| {
         picker
             .entries

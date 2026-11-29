@@ -1,4 +1,4 @@
-use jcode_tui_markdown::{render_markdown_with_width, render_markdown_with_width_and_prose_color};
+use sench_coder_tui_markdown::{render_markdown_with_width, render_markdown_with_width_and_prose_color};
 use ratatui::{
     style::{Color, Modifier, Style},
     text::Line,

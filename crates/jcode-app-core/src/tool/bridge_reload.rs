@@ -379,7 +379,7 @@ pub(crate) async fn spawn_bridge_reload(session_id: &str, new_launch: BridgeLaun
                     .unwrap_or_else(|_| std::env::temp_dir().join("jcode-api-bridge.log"));
                 restart_bridge(
                     new_launch,
-                    jcode_harness_api::api_socket_path(),
+                    sench_coder_harness_api::api_socket_path(),
                     log,
                     output,
                 )

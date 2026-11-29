@@ -11,7 +11,7 @@ use syntect::parsing::SyntaxSet;
 use unicode_width::UnicodeWidthStr;
 
 #[cfg(feature = "mermaid-renderer")]
-use jcode_tui_mermaid as mermaid;
+use sench_coder_tui_mermaid as mermaid;
 
 #[cfg(not(feature = "mermaid-renderer"))]
 #[path = "markdown_mermaid_fallback.rs"]
@@ -156,17 +156,17 @@ pub use render_support::extract_copy_targets_from_rendered_lines;
 /// These pure-string helpers were moved to `jcode-render-core` so the
 /// foundation/streaming layer can format reasoning without depending on any
 /// `jcode-tui-*` crate. Re-exported here so existing
-/// `jcode_tui_markdown::{reasoning_line_markup, reasoning_partial_markup,
+/// `sench_coder_tui_markdown::{reasoning_line_markup, reasoning_partial_markup,
 /// REASONING_SENTINEL}` paths keep working.
-pub use jcode_render_core::{REASONING_SENTINEL, reasoning_line_markup, reasoning_partial_markup};
+pub use sench_coder_render_core::{REASONING_SENTINEL, reasoning_line_markup, reasoning_partial_markup};
 
 /// One-line collapsed reasoning summary markup (e.g. `▸ thought (3 lines)`).
 ///
 /// Moved to `jcode-render-core` (pure/backend-neutral) so the foundation/
 /// streaming layer can format it without depending on any `jcode-tui-*` crate.
 /// Re-exported here so the existing
-/// `jcode_tui_markdown::reasoning_summary_line_markup` path keeps working.
-pub use jcode_render_core::reasoning_summary_line_markup;
+/// `sench_coder_tui_markdown::reasoning_summary_line_markup` path keeps working.
+pub use sench_coder_render_core::reasoning_summary_line_markup;
 
 use render_support::{
     highlight_code_cached, line_plain_text, placeholder_code_block, ranges_overlap,
@@ -528,7 +528,7 @@ fn rendered_rule_width(max_width: Option<usize>) -> usize {
 }
 
 // Colors matching ui.rs palette
-use jcode_tui_workspace::color_support::rgb;
+use sench_coder_tui_workspace::color_support::rgb;
 const MATH_FOREGROUND: (u8, u8, u8) = (255, 255, 255);
 const MATH_INLINE_FOREGROUND: (u8, u8, u8) = (255, 255, 255);
 
@@ -1018,7 +1018,7 @@ fn is_closing_fence(line: &str, fence_char: char, min_len: usize) -> bool {
 }
 
 fn math_inline_span(math: &str) -> Span<'static> {
-    let rendered = jcode_render_core::render_inline_latex(math);
+    let rendered = sench_coder_render_core::render_inline_latex(math);
     math_copy::register_inline_math(&rendered, math);
     Span::styled(rendered, Style::default().fg(math_inline_fg()))
 }
@@ -1031,7 +1031,7 @@ fn math_display_lines(math: &str) -> Vec<Line<'static>> {
     let mut out = Vec::new();
     let dim = Style::default().fg(md_dim_color());
     out.push(Line::from(Span::styled("┌─ math ", dim)).left_aligned());
-    let rendered = jcode_render_core::render_display_latex(math);
+    let rendered = sench_coder_render_core::render_display_latex(math);
     math_copy::register_display_math(&rendered, math);
     for line in rendered {
         out.push(

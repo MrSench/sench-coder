@@ -1,9 +1,9 @@
 #![cfg(unix)]
 
-use jcode_harness_api::{
+use sench_coder_harness_api::{
     API_VERSION_MAJOR, ApiEvent, ApiRequest, ClientFrame, ServerFrame, read_frame, write_frame,
 };
-use jcode_sdk::{ConnectOptions, JcodeClient, RunStructuredError, RunStructuredOptions, Transport};
+use sench_coder_sdk::{ConnectOptions, JcodeClient, RunStructuredError, RunStructuredOptions, Transport};
 use serde::Deserialize;
 use serde_json::json;
 use std::io::{BufRead, BufReader, Write};
@@ -16,7 +16,7 @@ struct PairTransport(UnixStream);
 impl Transport for PairTransport {
     fn split(
         self: Box<Self>,
-    ) -> jcode_sdk::Result<(Box<dyn BufRead + Send>, Box<dyn Write + Send>)> {
+    ) -> sench_coder_sdk::Result<(Box<dyn BufRead + Send>, Box<dyn Write + Send>)> {
         let writer = self.0.try_clone().expect("socket pair must clone");
         Ok((Box::new(BufReader::new(self.0)), Box::new(writer)))
     }

@@ -41,8 +41,8 @@ pub fn stale_credential_route_fallback(request: &str) -> Option<(String, HealedS
     if bare.is_empty() {
         return None;
     }
-    let stale = jcode_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix)?;
-    match jcode_provider_core::runtime_env_auth_route()
+    let stale = sench_coder_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix)?;
+    match sench_coder_provider_core::runtime_env_auth_route()
         .filter(|runtime| runtime.provider == stale.provider)
     {
         Some(runtime) if runtime.mode == stale.mode => None,

@@ -35,12 +35,12 @@ impl App {
                 };
                 self.remote_provider_oauth_account_label.as_deref() == Some(label.as_str())
                     && self.remote_resolved_credential
-                        != Some(jcode_provider_core::ResolvedCredential::ApiKey)
+                        != Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
                     && self
                         .remote_provider_name
                         .as_deref()
-                        .and_then(jcode_provider_core::parse_provider_hint)
-                        == jcode_provider_core::parse_provider_hint(provider_id)
+                        .and_then(sench_coder_provider_core::parse_provider_hint)
+                        == sench_coder_provider_core::parse_provider_hint(provider_id)
             });
             (accounts, current)
         } else {
@@ -63,10 +63,10 @@ impl App {
                     if session_account
                         .as_deref()
                         .map_or(entry.is_current, |active| active == label)
-                        && jcode_provider_core::parse_provider_hint(provider)
-                            == jcode_provider_core::parse_provider_hint(provider_id)
+                        && sench_coder_provider_core::parse_provider_hint(provider)
+                            == sench_coder_provider_core::parse_provider_hint(provider_id)
                         && self.provider.active_resolved_credential()
-                            != Some(jcode_provider_core::ResolvedCredential::ApiKey)
+                            != Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
                     {
                         current = Some(accounts.len());
                     }
@@ -141,12 +141,12 @@ impl App {
                 entry.is_current = self.remote_provider_oauth_account_label.as_deref()
                     == Some(account.label.as_str())
                     && self.remote_resolved_credential
-                        != Some(jcode_provider_core::ResolvedCredential::ApiKey)
+                        != Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
                     && self
                         .remote_provider_name
                         .as_deref()
-                        .and_then(jcode_provider_core::parse_provider_hint)
-                        == jcode_provider_core::parse_provider_hint(provider_id);
+                        .and_then(sench_coder_provider_core::parse_provider_hint)
+                        == sench_coder_provider_core::parse_provider_hint(provider_id);
                 entries.push(entry);
             }
         }
@@ -288,30 +288,30 @@ impl App {
                     if let Some(current) = session_account.as_deref() {
                         entry.is_current = current == label;
                     }
-                    entry.is_current &= jcode_provider_core::parse_provider_hint(&current_name)
-                        == jcode_provider_core::parse_provider_hint(provider_id)
-                        && credential != Some(jcode_provider_core::ResolvedCredential::ApiKey);
+                    entry.is_current &= sench_coder_provider_core::parse_provider_hint(&current_name)
+                        == sench_coder_provider_core::parse_provider_hint(provider_id)
+                        && credential != Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
                 }
                 crate::tui::PickerAction::Login(provider) => {
                     use crate::provider_catalog::LoginProviderTarget;
                     entry.is_current = match provider.target {
                         LoginProviderTarget::ClaudeApiKey => {
-                            jcode_provider_core::parse_provider_hint(&current_name)
-                                == Some(jcode_provider_core::ActiveProvider::Claude)
+                            sench_coder_provider_core::parse_provider_hint(&current_name)
+                                == Some(sench_coder_provider_core::ActiveProvider::Claude)
                                 && credential
-                                    == Some(jcode_provider_core::ResolvedCredential::ApiKey)
+                                    == Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
                         }
                         LoginProviderTarget::OpenAiApiKey => {
-                            jcode_provider_core::parse_provider_hint(&current_name)
-                                == Some(jcode_provider_core::ActiveProvider::OpenAI)
+                            sench_coder_provider_core::parse_provider_hint(&current_name)
+                                == Some(sench_coder_provider_core::ActiveProvider::OpenAI)
                                 && credential
-                                    == Some(jcode_provider_core::ResolvedCredential::ApiKey)
+                                    == Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
                         }
                         LoginProviderTarget::Claude | LoginProviderTarget::OpenAi => {
                             (current_name.eq_ignore_ascii_case(provider.display_name)
                                 || current_name.eq_ignore_ascii_case(provider.id))
                                 && credential
-                                    != Some(jcode_provider_core::ResolvedCredential::ApiKey)
+                                    != Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
                         }
                         _ => {
                             current_name.eq_ignore_ascii_case(provider.display_name)

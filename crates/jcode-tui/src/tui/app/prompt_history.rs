@@ -281,7 +281,7 @@ impl App {
                     // Free-form matcher: the query may match anywhere in the
                     // prompt (the slash-command scorer requires an anchored
                     // start and misses mid-prompt words).
-                    jcode_fuzzy::fuzzy_score(&query, &prompt).map(|score| (score, recency, prompt))
+                    sench_coder_fuzzy::fuzzy_score(&query, &prompt).map(|score| (score, recency, prompt))
                 })
                 .collect();
             // Best fuzzy score first; ties broken by recency (newest first).

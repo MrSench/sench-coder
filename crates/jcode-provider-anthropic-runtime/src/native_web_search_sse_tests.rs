@@ -169,7 +169,7 @@ fn stored_search_turn() -> Vec<Message> {
 
 #[test]
 fn stored_server_blocks_replay_verbatim_when_tool_attached() {
-    let formatted = jcode_provider_anthropic::format_messages_with_native(
+    let formatted = sench_coder_provider_anthropic::format_messages_with_native(
         &stored_search_turn(),
         false,
         &[],
@@ -188,7 +188,7 @@ fn stored_server_blocks_replay_verbatim_when_tool_attached() {
 
 #[test]
 fn stored_server_blocks_become_text_without_the_tool() {
-    let formatted = jcode_provider_anthropic::format_messages_with_native(
+    let formatted = sench_coder_provider_anthropic::format_messages_with_native(
         &stored_search_turn(),
         false,
         &[],
@@ -210,7 +210,7 @@ fn paused_server_tool_turn_is_not_given_a_continuation_user_turn() {
     // Drop the trailing answer text: the turn paused right after the search.
     messages.last_mut().unwrap().content.pop();
     let formatted =
-        jcode_provider_anthropic::format_messages_with_native(&messages, false, &[], true);
+        sench_coder_provider_anthropic::format_messages_with_native(&messages, false, &[], true);
     let last = serde_json::to_value(formatted.last().unwrap()).unwrap();
     assert_eq!(last["role"], "assistant");
     assert_eq!(last["content"][1]["type"], "web_search_tool_result");
@@ -218,7 +218,7 @@ fn paused_server_tool_turn_is_not_given_a_continuation_user_turn() {
     // Without native replay the text fallback is ordinary assistant text, so
     // the usual prefill repair still applies.
     let formatted =
-        jcode_provider_anthropic::format_messages_with_native(&messages, false, &[], false);
+        sench_coder_provider_anthropic::format_messages_with_native(&messages, false, &[], false);
     assert_eq!(formatted.last().unwrap().role, "user");
 }
 
@@ -230,7 +230,7 @@ fn interrupted_turn_after_search_text_still_gets_continuation_user_turn() {
     let mut messages = stored_search_turn();
     messages.pop();
     let formatted =
-        jcode_provider_anthropic::format_messages_with_native(&messages, false, &[], true);
+        sench_coder_provider_anthropic::format_messages_with_native(&messages, false, &[], true);
     assert_eq!(formatted.last().unwrap().role, "user");
     let assistant = serde_json::to_value(&formatted[formatted.len() - 2]).unwrap();
     assert_eq!(assistant["content"][0]["type"], "server_tool_use");
@@ -238,14 +238,14 @@ fn interrupted_turn_after_search_text_still_gets_continuation_user_turn() {
 
 #[test]
 fn request_tools_place_server_tool_between_eager_and_deferred() {
-    let tool = |name: &str, deferred: bool| jcode_provider_anthropic::ApiTool {
+    let tool = |name: &str, deferred: bool| sench_coder_provider_anthropic::ApiTool {
         name: name.to_string(),
         description: String::new(),
         input_schema: json!({"type": "object", "properties": {}}),
         cache_control: None,
         defer_loading: deferred,
     };
-    let tools = jcode_provider_anthropic::request_tools(
+    let tools = sench_coder_provider_anthropic::request_tools(
         vec![tool("bash", false), tool("mcp_x", true)],
         vec![json!({"type": "web_search_20250305", "name": "web_search"})],
     )
@@ -254,5 +254,5 @@ fn request_tools_place_server_tool_between_eager_and_deferred() {
     assert_eq!(value[0]["name"], "bash");
     assert_eq!(value[1]["type"], "web_search_20250305");
     assert_eq!(value[2]["name"], "mcp_x");
-    assert!(jcode_provider_anthropic::request_tools(vec![], vec![]).is_none());
+    assert!(sench_coder_provider_anthropic::request_tools(vec![], vec![]).is_none());
 }

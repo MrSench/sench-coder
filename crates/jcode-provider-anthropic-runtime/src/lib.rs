@@ -3,11 +3,11 @@
 //! `jcode-base` so provider edits compile only this crate plus a binary
 //! relink instead of rebuilding the base -> app-core -> tui spine. The
 //! binary's composition root registers [`AnthropicProvider`] with
-//! `jcode_base::provider::external` at startup.
+//! `sench_coder_base::provider::external` at startup.
 //!
 //! Pure header/attribution helpers that base's usage/sidecar code needs
 //! (`apply_oauth_attribution_headers`, `CLAUDE_CLI_USER_AGENT`, API-key
-//! loading, cache-TTL toggles) stay in `jcode_base::provider::anthropic`;
+//! loading, cache-TTL toggles) stay in `sench_coder_base::provider::anthropic`;
 //! this crate re-uses them from there.
 
 //! Direct Anthropic API provider
@@ -20,31 +20,31 @@ mod usage_recording;
 
 mod catalog;
 
-use jcode_base::auth;
-use jcode_base::auth::oauth;
-use jcode_provider_core::{EventStream, NativeToolResultSender, Provider};
+use sench_coder_base::auth;
+use sench_coder_base::auth::oauth;
+use sench_coder_provider_core::{EventStream, NativeToolResultSender, Provider};
 fn oauth_beta_headers(model: &str) -> &'static str {
-    jcode_provider_core::anthropic_oauth_beta_headers(model)
+    sench_coder_provider_core::anthropic_oauth_beta_headers(model)
 }
 
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use futures::StreamExt;
-use jcode_base::provider::anthropic::{
+use sench_coder_base::provider::anthropic::{
     AVAILABLE_MODELS, AnthropicCredentialMode, CLAUDE_CLI_USER_AGENT,
     apply_oauth_attribution_headers, is_cache_ttl_1h, load_anthropic_api_key,
 };
 #[cfg(test)]
-use jcode_base::provider::anthropic::{OAUTH_BETA_HEADERS, effectively_1m};
+use sench_coder_base::provider::anthropic::{OAUTH_BETA_HEADERS, effectively_1m};
 #[cfg(test)]
-use jcode_message_types::{ContentBlock, Role};
-use jcode_message_types::{Message, StreamEvent, ToolDefinition};
+use sench_coder_message_types::{ContentBlock, Role};
+use sench_coder_message_types::{Message, StreamEvent, ToolDefinition};
 #[cfg(test)]
-use jcode_provider_anthropic::{ApiContentBlock, ToolResultContent, ToolResultContentBlock};
-use jcode_provider_anthropic::{
+use sench_coder_provider_anthropic::{ApiContentBlock, ToolResultContent, ToolResultContentBlock};
+use sench_coder_provider_anthropic::{
     ApiMessage, ApiMetadata, ApiOutputConfig, ApiRequest, ApiSystem, ApiThinking, ApiTool,
 };
-use jcode_provider_core::{
+use sench_coder_provider_core::{
     anthropic_is_1m_model as is_1m_model,
     anthropic_map_tool_name_from_oauth as map_tool_name_from_oauth,
     anthropic_strip_1m_suffix as strip_1m_suffix,
@@ -144,10 +144,10 @@ fn active_anthropic_profile_models() -> Option<Vec<String>> {
     let Ok(profile_name) = std::env::var("JCODE_NAMED_PROVIDER_PROFILE") else {
         return None;
     };
-    let profile = jcode_base::config::config().providers.get(&profile_name)?;
+    let profile = sench_coder_base::config::config().providers.get(&profile_name)?;
     if !matches!(
         profile.provider_type,
-        jcode_base::config::NamedProviderType::AnthropicCompatible
+        sench_coder_base::config::NamedProviderType::AnthropicCompatible
     ) {
         return None;
     }
@@ -165,7 +165,7 @@ fn active_anthropic_profile_models() -> Option<Vec<String>> {
 }
 
 #[cfg(test)]
-pub(crate) const OAUTH_BETA_HEADERS_1M: &str = jcode_provider_core::ANTHROPIC_OAUTH_BETA_HEADERS_1M;
+pub(crate) const OAUTH_BETA_HEADERS_1M: &str = sench_coder_provider_core::ANTHROPIC_OAUTH_BETA_HEADERS_1M;
 
 #[derive(Debug, Clone, Default)]
 struct OAuthClientMetadata {
@@ -176,7 +176,7 @@ struct OAuthClientMetadata {
 }
 
 fn load_official_claude_client_metadata() -> OAuthClientMetadata {
-    let path = match jcode_base::storage::user_home_path(".claude.json") {
+    let path = match sench_coder_base::storage::user_home_path(".claude.json") {
         Ok(path) => path,
         Err(_) => return OAuthClientMetadata::default(),
     };
@@ -278,7 +278,7 @@ async fn oauth_preflight_get(
 
     if !resp.status().is_success() {
         let status = resp.status();
-        let body = jcode_base::util::http_error_body(resp, "HTTP error").await;
+        let body = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
         anyhow::bail!("{} returned {}: {}", label, status, body);
     }
 
@@ -302,7 +302,7 @@ async fn oauth_preflight_post_json<T: Serialize + ?Sized>(
 
     if !resp.status().is_success() {
         let status = resp.status();
-        let body = jcode_base::util::http_error_body(resp, "HTTP error").await;
+        let body = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
         anyhow::bail!("{} returned {}: {}", label, status, body);
     }
 
@@ -313,7 +313,7 @@ fn record_oauth_preflight_result(label: &str, result: Result<()>) -> bool {
     match result {
         Ok(()) => true,
         Err(err) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Claude OAuth preflight {} failed; continuing because Claude Code treats this bootstrap traffic as nonessential: {:#}",
                 label, err
             ));
@@ -334,25 +334,25 @@ async fn ensure_oauth_preflight(
 
     let official = load_official_claude_client_metadata();
     let Some(device_id) = official.device_id else {
-        jcode_base::logging::warn(
+        sench_coder_base::logging::warn(
             "Skipping Claude OAuth preflight: missing userID in ~/.claude.json",
         );
         return Ok(());
     };
     let Some(account_uuid) = official.account_uuid else {
-        jcode_base::logging::warn(
+        sench_coder_base::logging::warn(
             "Skipping Claude OAuth preflight: missing accountUuid in ~/.claude.json",
         );
         return Ok(());
     };
     let Some(organization_uuid) = official.organization_uuid else {
-        jcode_base::logging::warn(
+        sench_coder_base::logging::warn(
             "Skipping Claude OAuth preflight: missing organizationUuid in ~/.claude.json",
         );
         return Ok(());
     };
     let Some(email_address) = official.email_address else {
-        jcode_base::logging::warn(
+        sench_coder_base::logging::warn(
             "Skipping Claude OAuth preflight: missing emailAddress in ~/.claude.json",
         );
         return Ok(());
@@ -417,7 +417,7 @@ async fn ensure_oauth_preflight(
             organization_uuid,
             account_uuid,
             user_type: "external".to_string(),
-            subscription_type: jcode_base::auth::claude::get_subscription_type()
+            subscription_type: sench_coder_base::auth::claude::get_subscription_type()
                 .unwrap_or_else(|| "pro".to_string()),
             rate_limit_tier: "default_claude_ai".to_string(),
             first_token_time: 1_740_976_801_491,
@@ -443,13 +443,13 @@ async fn ensure_oauth_preflight(
 
     done_flag.store(true, Ordering::Relaxed);
     if all_ok {
-        jcode_base::logging::info("Claude OAuth preflight completed successfully");
+        sench_coder_base::logging::info("Claude OAuth preflight completed successfully");
     }
     Ok(())
 }
 
 /// Quality-first default shared with model routing and first-run selection.
-const DEFAULT_MODEL: &str = jcode_provider_core::DEFAULT_CLAUDE_MODEL;
+const DEFAULT_MODEL: &str = sench_coder_provider_core::DEFAULT_CLAUDE_MODEL;
 
 /// API version header
 const API_VERSION: &str = "2023-06-01";
@@ -506,13 +506,13 @@ pub struct AnthropicProvider {
 
 impl AnthropicProvider {
     fn is_usage_exhausted() -> bool {
-        let usage = jcode_base::usage::get_sync();
+        let usage = sench_coder_base::usage::get_sync();
         usage.five_hour >= 0.99 && usage.seven_day >= 0.99
     }
 
     fn best_available_opus_model(exclude: &str) -> Option<String> {
-        let mut models = jcode_base::provider::cached_anthropic_model_ids()
-            .unwrap_or_else(jcode_base::provider::known_anthropic_model_ids);
+        let mut models = sench_coder_base::provider::cached_anthropic_model_ids()
+            .unwrap_or_else(sench_coder_base::provider::known_anthropic_model_ids);
         models.retain(|model| {
             let key = strip_1m_suffix(model).to_ascii_lowercase();
             key.contains("claude-opus")
@@ -525,7 +525,7 @@ impl AnthropicProvider {
 
     fn fallback_for_model_scoped_usage(
         selected_model: &str,
-        usage: &jcode_base::usage::UsageData,
+        usage: &sench_coder_base::usage::UsageData,
     ) -> Option<String> {
         (selected_model.to_ascii_lowercase().contains("fable")
             && usage.model_scoped_exhausted(selected_model))
@@ -542,13 +542,13 @@ impl AnthropicProvider {
         if !is_oauth || !selected_model.to_ascii_lowercase().contains("fable") {
             return selected_model;
         }
-        let Ok(usage) = jcode_base::usage::fetch_usage_for_access_token(token).await else {
+        let Ok(usage) = sench_coder_base::usage::fetch_usage_for_access_token(token).await else {
             return selected_model;
         };
         let Some(fallback) = Self::fallback_for_model_scoped_usage(&selected_model, &usage) else {
             return selected_model;
         };
-        jcode_base::logging::warn(&format!(
+        sench_coder_base::logging::warn(&format!(
             "Anthropic OAuth model-scoped weekly quota for '{}' is exhausted; routing to '{}'",
             selected_model, fallback
         ));
@@ -601,18 +601,18 @@ impl AnthropicProvider {
         match tokio::runtime::Handle::try_current() {
             Ok(handle) => {
                 handle.spawn(async {
-                    let _ = jcode_base::usage::get().await;
+                    let _ = sench_coder_base::usage::get().await;
                 });
             }
             Err(error) => {
-                jcode_base::logging::debug(&format!("Anthropic usage prewarm deferred: {error}"))
+                sench_coder_base::logging::debug(&format!("Anthropic usage prewarm deferred: {error}"))
             }
         }
 
         let max_tokens_override = std::env::var("JCODE_ANTHROPIC_MAX_TOKENS")
             .ok()
             .and_then(|v| v.trim().parse::<u32>().ok());
-        let reasoning_effort = jcode_base::config::config()
+        let reasoning_effort = sench_coder_base::config::config()
             .provider
             .anthropic_reasoning_effort
             .as_deref()
@@ -625,14 +625,14 @@ impl AnthropicProvider {
         let profile_models = active_anthropic_profile_models();
 
         Self {
-            client: jcode_provider_core::shared_http_client(),
+            client: sench_coder_provider_core::shared_http_client(),
             model: Arc::new(std::sync::RwLock::new(model)),
             reasoning_effort: Arc::new(std::sync::RwLock::new(reasoning_effort)),
             service_tier: Arc::new(std::sync::RwLock::new(None)),
             oauth_account: std::sync::RwLock::new(None),
             credentials: Arc::new(RwLock::new(None)),
             credential_mode: Arc::new(RwLock::new(AnthropicCredentialMode::from_runtime_env(
-                jcode_provider_core::DualAuthProvider::Anthropic,
+                sench_coder_provider_core::DualAuthProvider::Anthropic,
             ))),
             request_credential: Arc::new(AtomicU8::new(0)),
             max_tokens_override,
@@ -658,21 +658,21 @@ impl AnthropicProvider {
 
     fn model_supports_output_effort(model: &str) -> bool {
         // Shared capability table (with an optimistic default for unknown 5.x+
-        // generations); see `jcode_provider_core::anthropic_reasoning_caps`.
+        // generations); see `sench_coder_provider_core::anthropic_reasoning_caps`.
         // Fable 5 verified live 2026-07-01; Sonnet 5 verified live 2026-07-07.
-        jcode_provider_core::anthropic_reasoning_caps(model).output_effort
+        sench_coder_provider_core::anthropic_reasoning_caps(model).output_effort
     }
 
     fn model_supports_adaptive_thinking(model: &str) -> bool {
-        jcode_provider_core::anthropic_reasoning_caps(model).adaptive_thinking
+        sench_coder_provider_core::anthropic_reasoning_caps(model).adaptive_thinking
     }
 
     fn model_supports_manual_thinking(model: &str) -> bool {
-        jcode_provider_core::anthropic_reasoning_caps(model).manual_thinking
+        sench_coder_provider_core::anthropic_reasoning_caps(model).manual_thinking
     }
 
     fn model_supports_xhigh_effort(model: &str) -> bool {
-        jcode_provider_core::anthropic_reasoning_caps(model).xhigh_effort
+        sench_coder_provider_core::anthropic_reasoning_caps(model).xhigh_effort
     }
 
     /// `max` effort ("absolute maximum capability with no constraints on token
@@ -680,11 +680,11 @@ impl AnthropicProvider {
     /// except Claude Opus 4.5 where manual thinking keeps `max` as an alias for
     /// the strongest supported level.
     fn model_supports_max_effort(model: &str) -> bool {
-        jcode_provider_core::anthropic_reasoning_caps(model).max_effort
+        sench_coder_provider_core::anthropic_reasoning_caps(model).max_effort
     }
 
     fn model_supports_reasoning_effort(model: &str) -> bool {
-        jcode_provider_core::anthropic_reasoning_caps(model).supports_reasoning_effort()
+        sench_coder_provider_core::anthropic_reasoning_caps(model).supports_reasoning_effort()
     }
 
     fn normalize_reasoning_effort(raw: &str) -> Option<String> {
@@ -698,7 +698,7 @@ impl AnthropicProvider {
             // Stored verbatim; resolved to a real effort in `actual_effort_for_model`.
             "none" | "low" | "medium" | "high" | "xhigh" | "max" | "swarm" => Some(value),
             other => {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Warning: Ignoring unsupported Anthropic reasoning effort '{}'; expected none|low|medium|high|xhigh|max.",
                     other
                 ));
@@ -708,7 +708,7 @@ impl AnthropicProvider {
     }
 
     fn actual_effort_for_model(model: &str, effort: &str) -> String {
-        let effort = jcode_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort);
+        let effort = sench_coder_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort);
         Self::resolved_effort_for_model(model, effort)
     }
 
@@ -733,8 +733,8 @@ impl AnthropicProvider {
     /// persisting the user's choice; request building resolves swarm to a real
     /// effort.
     fn store_effort_for_model(model: &str, effort: &str) -> String {
-        if jcode_base::prompt::is_swarm_effort(effort) {
-            jcode_base::prompt::SWARM_EFFORT.to_string()
+        if sench_coder_base::prompt::is_swarm_effort(effort) {
+            sench_coder_base::prompt::SWARM_EFFORT.to_string()
         } else {
             Self::actual_effort_for_model(model, effort)
         }
@@ -828,11 +828,11 @@ impl AnthropicProvider {
     /// 128K-output models to 32K and truncate long agentic turns mid-tool-call.
     fn max_tokens_for(&self, model: &str) -> u32 {
         self.max_tokens_override
-            .unwrap_or_else(|| jcode_provider_core::anthropic::anthropic_max_output_tokens(model))
+            .unwrap_or_else(|| sench_coder_provider_core::anthropic::anthropic_max_output_tokens(model))
     }
 
     fn manual_thinking_budget(effort: &str, max_tokens: u32) -> Option<u32> {
-        let effort = jcode_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort);
+        let effort = sench_coder_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort);
         let desired = match effort {
             "minimal" | "low" => 1_024,
             "medium" => 4_096,
@@ -852,7 +852,7 @@ impl AnthropicProvider {
         // `display.show_thinking` is a request to *see* the model's reasoning.
         // Anthropic only streams thinking summaries when a thinking request is
         // present, so opting into the display must also opt into generating it.
-        let show_thinking = jcode_base::config::config().display.show_thinking;
+        let show_thinking = sench_coder_base::config::config().display.show_thinking;
         self.build_reasoning_request_parts_inner(model, is_oauth, show_thinking)
     }
 
@@ -866,7 +866,7 @@ impl AnthropicProvider {
             .stored_reasoning_effort()
             .or_else(|| Self::default_reasoning_effort_for_model(model));
         let resolved = effort.as_deref().map(|effort| {
-            jcode_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort)
+            sench_coder_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort)
         });
         self.build_reasoning_request_parts_with_effort(model, is_oauth, show_thinking, resolved)
     }
@@ -894,7 +894,7 @@ impl AnthropicProvider {
         resolved_effort: Option<&str>,
         max_tokens: u32,
     ) -> (Option<ApiThinking>, Option<ApiOutputConfig>, Option<f32>) {
-        let always_on = jcode_provider_core::anthropic::anthropic_thinking_always_on(model);
+        let always_on = sench_coder_provider_core::anthropic::anthropic_thinking_always_on(model);
         // On always-on models `none` means the lowest supported effort, never
         // disabled thinking. Keep progress summaries available even at low effort.
         let resolved_effort = match resolved_effort {
@@ -974,7 +974,7 @@ impl AnthropicProvider {
                 Ok(token) => return Ok(token),
                 Err(oauth_err) => match self.direct_api_key() {
                     Ok(key) => {
-                        jcode_base::logging::warn(&format!(
+                        sench_coder_base::logging::warn(&format!(
                             "Claude OAuth is unusable in automatic credential mode ({oauth_err:#}); falling back to the configured Anthropic API key"
                         ));
                         return Ok((key, false));
@@ -1003,7 +1003,7 @@ impl AnthropicProvider {
         if oauth && let Some(label) = self.oauth_account_label() {
             format!("oauth::{label}")
         } else {
-            jcode_base::provider::anthropic_catalog_scope_for_route(oauth)
+            sench_coder_base::provider::anthropic_catalog_scope_for_route(oauth)
         }
     }
 
@@ -1069,7 +1069,7 @@ impl AnthropicProvider {
                 return Ok((fresh_creds.access_token, true));
             }
 
-            jcode_base::logging::info(
+            sench_coder_base::logging::info(
                 "OAuth token expired or expiring soon, attempting refresh...",
             );
 
@@ -1083,7 +1083,7 @@ impl AnthropicProvider {
             };
             match refreshed {
                 Ok(refreshed) => {
-                    jcode_base::logging::info("OAuth token refreshed successfully");
+                    sench_coder_base::logging::info("OAuth token refreshed successfully");
 
                     // Cache the refreshed credentials
                     let mut cached = self.credentials.write().await;
@@ -1096,7 +1096,7 @@ impl AnthropicProvider {
                     return Ok((refreshed.access_token, true));
                 }
                 Err(e) => {
-                    jcode_base::logging::error(&format!("OAuth token refresh failed: {}", e));
+                    sench_coder_base::logging::error(&format!("OAuth token refresh failed: {}", e));
                     // A still-unexpired token may remain usable until its
                     // actual expiry even when a proactive refresh fails. Once
                     // expired, however, returning it only guarantees a 401 and
@@ -1151,14 +1151,14 @@ impl AnthropicProvider {
         // choice so UI surfaces (model picker, header widget) report the auth
         // method that requests will actually use, instead of inferring it from
         // credential presence. `Auto` leaves the existing identity untouched.
-        if let Some(route) = mode.auth_route(jcode_provider_core::DualAuthProvider::Anthropic) {
-            jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", route.runtime_provider_key());
+        if let Some(route) = mode.auth_route(sench_coder_provider_core::DualAuthProvider::Anthropic) {
+            sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", route.runtime_provider_key());
         }
         // Drop any cached auth snapshot so surfaces that still consult the cheap
         // cached probe (auto-mode resolution, usage availability, account labels)
         // re-derive from the new credential choice on their next read instead of
         // lingering on a snapshot taken before the switch.
-        jcode_base::auth::AuthStatus::invalidate_cached_status();
+        sench_coder_base::auth::AuthStatus::invalidate_cached_status();
         Ok(())
     }
 
@@ -1178,7 +1178,7 @@ impl AnthropicProvider {
         is_oauth: bool,
         api_tools: &[ApiTool],
     ) -> Vec<ApiMessage> {
-        jcode_provider_anthropic::format_messages_with_tools(messages, is_oauth, api_tools)
+        sench_coder_provider_anthropic::format_messages_with_tools(messages, is_oauth, api_tools)
     }
 
     /// Format messages, replaying stored server tool blocks verbatim when the
@@ -1190,7 +1190,7 @@ impl AnthropicProvider {
         api_tools: &[ApiTool],
         native_replay: bool,
     ) -> Vec<ApiMessage> {
-        jcode_provider_anthropic::format_messages_with_native(
+        sench_coder_provider_anthropic::format_messages_with_native(
             messages,
             is_oauth,
             api_tools,
@@ -1211,13 +1211,13 @@ impl AnthropicProvider {
         blocks: &[ContentBlock],
         is_oauth: bool,
     ) -> Vec<ApiContentBlock> {
-        jcode_provider_anthropic::format_content_blocks(blocks, is_oauth)
+        sench_coder_provider_anthropic::format_content_blocks(blocks, is_oauth)
     }
 
     /// Convert tool definitions to Anthropic API format
     /// Adds cache_control to the last tool for prompt caching
     fn format_tools(&self, tools: &[ToolDefinition], is_oauth: bool) -> Vec<ApiTool> {
-        jcode_provider_anthropic::format_tools(tools, is_oauth, is_cache_ttl_1h())
+        sench_coder_provider_anthropic::format_tools(tools, is_oauth, is_cache_ttl_1h())
     }
 }
 
@@ -1242,7 +1242,7 @@ fn log_anthropic_canonical_input(
     let system_value = payload.get("system").filter(|value| !value.is_null());
     let tools_value = payload.get("tools").filter(|value| !value.is_null());
 
-    jcode_provider_core::fingerprint::log_provider_canonical_input(
+    sench_coder_provider_core::fingerprint::log_provider_canonical_input(
         "anthropic",
         model,
         format,
@@ -1295,7 +1295,7 @@ mod canonical_input_tests {
             let request = ApiRequest {
                 model: "fixture-model".into(),
                 max_tokens: 100,
-                system: present.then(|| jcode_provider_anthropic::ApiSystem::Blocks(vec![])),
+                system: present.then(|| sench_coder_provider_anthropic::ApiSystem::Blocks(vec![])),
                 messages: vec![ApiMessage {
                     role: "user".into(),
                     content: vec![ApiContentBlock::Text {
@@ -1331,8 +1331,8 @@ mod canonical_input_tests {
                 serde_json::to_vec(&legacy).unwrap()
             );
             assert_eq!(
-                jcode_provider_core::fingerprint::stable_hash_json(&payload),
-                jcode_provider_core::fingerprint::stable_hash_json(&legacy)
+                sench_coder_provider_core::fingerprint::stable_hash_json(&payload),
+                sench_coder_provider_core::fingerprint::stable_hash_json(&legacy)
             );
             assert_eq!(payload["messages"].as_array().unwrap().len(), 1);
             assert_eq!(payload["system"].is_null(), !present);
@@ -1391,7 +1391,7 @@ impl Provider for AnthropicProvider {
             max_tokens: self.max_tokens_for(&model),
             system: build_system_param(system, is_oauth),
             messages: format_messages_with_identity(api_messages, is_oauth),
-            tools: jcode_provider_anthropic::request_tools(api_tools, server_tools),
+            tools: sench_coder_provider_anthropic::request_tools(api_tools, server_tools),
             metadata: if is_oauth {
                 Some(oauth_request_metadata(&self.oauth_session_id))
             } else {
@@ -1406,7 +1406,7 @@ impl Provider for AnthropicProvider {
 
         log_anthropic_canonical_input(&model, "anthropic_messages", &request, is_oauth, false);
 
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Anthropic transport: HTTPS SSE stream (oauth={})",
             is_oauth
         ));
@@ -1462,12 +1462,12 @@ impl Provider for AnthropicProvider {
             .clone()
     }
 
-    fn credential_mode(&self) -> jcode_provider_core::CredentialMode {
+    fn credential_mode(&self) -> sench_coder_provider_core::CredentialMode {
         self.credential_mode_snapshot()
     }
 
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        use jcode_provider_core::ResolvedCredential;
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        use sench_coder_provider_core::ResolvedCredential;
         match self.credential_mode_snapshot() {
             AnthropicCredentialMode::OAuth => Some(ResolvedCredential::Oauth),
             AnthropicCredentialMode::ApiKey => Some(ResolvedCredential::ApiKey),
@@ -1506,14 +1506,14 @@ impl Provider for AnthropicProvider {
     }
 
     fn active_oauth_account_email(&self) -> Option<String> {
-        if self.active_resolved_credential() != Some(jcode_provider_core::ResolvedCredential::Oauth)
+        if self.active_resolved_credential() != Some(sench_coder_provider_core::ResolvedCredential::Oauth)
         {
             return None;
         }
         let cached = match self.credentials.try_read() {
             Ok(cached) => cached,
             Err(error) => {
-                jcode_base::logging::debug(&format!(
+                sench_coder_base::logging::debug(&format!(
                     "Anthropic account identity deferred while credentials are in use: {error}"
                 ));
                 return None;
@@ -1522,7 +1522,7 @@ impl Provider for AnthropicProvider {
         let accounts = match auth::claude::list_accounts() {
             Ok(accounts) => accounts,
             Err(error) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Cannot read Anthropic OAuth account identities: {error:#}"
                 ));
                 return None;
@@ -1547,7 +1547,7 @@ impl Provider for AnthropicProvider {
         })
     }
 
-    fn set_credential_mode(&self, mode: jcode_provider_core::CredentialMode) -> Result<()> {
+    fn set_credential_mode(&self, mode: sench_coder_provider_core::CredentialMode) -> Result<()> {
         AnthropicProvider::set_credential_mode(self, mode)
     }
 
@@ -1558,8 +1558,8 @@ impl Provider for AnthropicProvider {
         // for these models.
         let model: &str = if is_1m_model(model)
             && matches!(
-                jcode_provider_core::anthropic_context_mode(model),
-                jcode_provider_core::AnthropicContextMode::Native1M
+                sench_coder_provider_core::anthropic_context_mode(model),
+                sench_coder_provider_core::AnthropicContextMode::Native1M
             ) {
             strip_1m_suffix(model)
         } else {
@@ -1569,7 +1569,7 @@ impl Provider for AnthropicProvider {
             .profile_models
             .as_ref()
             .is_some_and(|models| models.iter().any(|configured| configured == model))
-            && !jcode_base::provider::known_anthropic_model_ids()
+            && !sench_coder_base::provider::known_anthropic_model_ids()
                 .iter()
                 .any(|known| known == model)
         {
@@ -1602,7 +1602,7 @@ impl Provider for AnthropicProvider {
     fn available_models_for_switching(&self) -> Vec<String> {
         // Include both routes for model resolution. The picker reads each
         // route's scoped snapshot and never copies these IDs across routes.
-        jcode_base::provider::known_anthropic_model_ids()
+        sench_coder_base::provider::known_anthropic_model_ids()
     }
 
     fn available_models_display(&self) -> Vec<String> {
@@ -1721,11 +1721,11 @@ impl Provider for AnthropicProvider {
 
     async fn refresh_model_catalog(
         &self,
-    ) -> Result<jcode_provider_core::ModelCatalogRefreshSummary> {
+    ) -> Result<sench_coder_provider_core::ModelCatalogRefreshSummary> {
         let before_models = self.available_models_display();
         let before_routes = self.model_routes();
         self.refresh_catalogs(true).await?;
-        Ok(jcode_provider_core::summarize_model_catalog_refresh(
+        Ok(sench_coder_provider_core::summarize_model_catalog_refresh(
             before_models,
             self.available_models_display(),
             before_routes,
@@ -1837,7 +1837,7 @@ impl Provider for AnthropicProvider {
             max_tokens: self.max_tokens_for(&model),
             system: build_system_param_split(system_static, system_dynamic, is_oauth),
             messages: format_messages_with_identity(api_messages, is_oauth),
-            tools: jcode_provider_anthropic::request_tools(api_tools, server_tools),
+            tools: sench_coder_provider_anthropic::request_tools(api_tools, server_tools),
             metadata: if is_oauth {
                 Some(oauth_request_metadata(&self.oauth_session_id))
             } else {
@@ -1852,7 +1852,7 @@ impl Provider for AnthropicProvider {
 
         log_anthropic_canonical_input(&model, "anthropic_messages_split", &request, is_oauth, true);
 
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Anthropic transport: HTTPS SSE split stream (oauth={})",
             is_oauth
         ));
@@ -1970,14 +1970,14 @@ async fn stream_response(
     response_accepted: &mut bool,
     usage_label: Option<&str>,
 ) -> Result<()> {
-    use jcode_message_types::ConnectionPhase;
+    use sench_coder_message_types::ConnectionPhase;
     let requested_model_base = strip_1m_suffix(&request.model).to_ascii_lowercase();
     if std::env::var("JCODE_ANTHROPIC_DEBUG")
         .map(|v| v == "1")
         .unwrap_or(false)
         && let Ok(json) = serde_json::to_string_pretty(request)
     {
-        jcode_base::logging::info(&format!("Anthropic request payload:\n{}", json));
+        sench_coder_base::logging::info(&format!("Anthropic request payload:\n{}", json));
     }
 
     let _ = tx
@@ -1987,7 +1987,7 @@ async fn stream_response(
         .await;
 
     let connect_start = std::time::Instant::now();
-    let stream_idle_timeout = jcode_base::provider::stream_idle_timeout();
+    let stream_idle_timeout = sench_coder_base::provider::stream_idle_timeout();
     // Build request with appropriate auth headers
     let url = if is_oauth {
         API_URL_OAUTH
@@ -2064,13 +2064,13 @@ async fn stream_response(
         req = req.header("anthropic-beta", beta_header);
     }
 
-    let req = jcode_provider_core::request_compression::json_body(
+    let req = sench_coder_provider_core::request_compression::json_body(
         req,
         url,
         request,
-        jcode_base::provider::request_compression_mode(),
+        sench_coder_base::provider::request_compression_mode(),
     )?;
-    let response = jcode_provider_core::transport::send_with_initial_response_timeout(
+    let response = sench_coder_provider_core::transport::send_with_initial_response_timeout(
         req,
         stream_idle_timeout,
     )
@@ -2078,7 +2078,7 @@ async fn stream_response(
     .context("Failed to send request to Anthropic API")?;
 
     let connect_ms = connect_start.elapsed().as_millis();
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "HTTP connection established in {}ms (status={})",
         connect_ms,
         response.status()
@@ -2093,7 +2093,7 @@ async fn stream_response(
         let label = usage_label.map(str::to_owned);
         let quota_token = token.clone();
         tokio::task::spawn_blocking(move || {
-            jcode_base::usage::record_anthropic_response_limits(
+            sench_coder_base::usage::record_anthropic_response_limits(
                 &quota_token,
                 label.as_deref(),
                 &headers,
@@ -2102,9 +2102,9 @@ async fn stream_response(
     }
     if !response.status().is_success() {
         let status = response.status();
-        let retry_after = jcode_provider_core::retry_after::retry_after(response.headers());
-        let error_text = jcode_base::util::http_error_body(response, "HTTP error").await;
-        return Err(jcode_provider_core::retry_after::error_with_retry_after(
+        let retry_after = sench_coder_provider_core::retry_after::retry_after(response.headers());
+        let error_text = sench_coder_base::util::http_error_body(response, "HTTP error").await;
+        return Err(sench_coder_provider_core::retry_after::error_with_retry_after(
             format!("Anthropic API error ({}): {}", status, error_text),
             retry_after,
         ));
@@ -2120,7 +2120,7 @@ async fn stream_response(
     // Parse SSE stream
     let mut stream = response.bytes_stream();
     let mut buffer = String::new();
-    let mut utf8 = jcode_base::util::Utf8StreamDecoder::new();
+    let mut utf8 = sench_coder_base::util::Utf8StreamDecoder::new();
     let mut sse_state = SseStreamState {
         requested_model_base,
         ..SseStreamState::default()
@@ -2134,7 +2134,7 @@ async fn stream_response(
             Ok(Some(chunk_result)) => chunk_result.context("Error reading stream chunk")?,
             Ok(None) => break, // stream ended normally
             Err(_) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Anthropic SSE stream timed out (no data for {}s)",
                     stream_idle_timeout.as_secs()
                 ));
@@ -2200,7 +2200,7 @@ fn parse_sse_event(buffer: &mut String) -> Option<SseEvent> {
     for line in event_str.lines() {
         if let Some(rest) = line.strip_prefix("event: ") {
             event_type = rest.to_string();
-        } else if let Some(rest) = jcode_base::util::sse_data_line(line) {
+        } else if let Some(rest) = sench_coder_base::util::sse_data_line(line) {
             data = rest.to_string();
         }
     }
@@ -2271,7 +2271,7 @@ fn process_sse_event(
                         });
                     }
                     state.served_model = Some(served.to_string());
-                    jcode_base::logging::info(&format!("Anthropic served model={}", served));
+                    sench_coder_base::logging::info(&format!("Anthropic served model={}", served));
                     if std::env::var("JCODE_LOG_SERVED_MODEL").is_ok() {
                         eprintln!("[anthropic] served model={served}");
                     }
@@ -2286,7 +2286,7 @@ fn process_sse_event(
                         && served_base != state.requested_model_base
                     {
                         state.warned_model_substitution = true;
-                        jcode_base::logging::warn(&format!(
+                        sench_coder_base::logging::warn(&format!(
                             "Anthropic served a DIFFERENT model than requested: requested '{}', served '{}'. The requested model is likely unavailable and is being substituted server-side.",
                             state.requested_model_base, served_base
                         ));
@@ -2345,13 +2345,13 @@ fn process_sse_event(
                             }
                             native_web_search::ServerBlockStart::Complete(item) => {
                                 events.push(StreamEvent::ProviderNative {
-                                    provider: jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
+                                    provider: sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
                                         .to_string(),
                                     item,
                                 });
                             }
                             native_web_search::ServerBlockStart::Other => {
-                                jcode_base::logging::warn(
+                                sench_coder_base::logging::warn(
                                     "Anthropic stream sent an unrecognized content_block_start type; ignoring the block",
                                 );
                             }
@@ -2388,7 +2388,7 @@ fn process_sse_event(
         "content_block_stop" => {
             if let Some(block) = state.current_server_block.take() {
                 events.push(StreamEvent::ProviderNative {
-                    provider: jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
+                    provider: sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
                         .to_string(),
                     item: block.finish(),
                 });
@@ -2424,11 +2424,11 @@ fn process_sse_event(
             // downstream consumers (the TUI stall guard) need to see *some*
             // event to know the stream is alive (issue #451).
             events.push(StreamEvent::ConnectionPhase {
-                phase: jcode_message_types::ConnectionPhase::Streaming,
+                phase: sench_coder_message_types::ConnectionPhase::Streaming,
             });
         }
         "error" => {
-            jcode_base::logging::error(&format!("Anthropic stream error: {}", event.data));
+            sench_coder_base::logging::error(&format!("Anthropic stream error: {}", event.data));
             events.push(StreamEvent::Error {
                 message: event.data.clone(),
                 retry_after_secs: None,
@@ -2447,7 +2447,7 @@ fn process_sse_event(
 // ============================================================================
 
 fn build_system_param(system: &str, is_oauth: bool) -> Option<ApiSystem> {
-    jcode_provider_anthropic::build_system_param(system, is_oauth, is_cache_ttl_1h())
+    sench_coder_provider_anthropic::build_system_param(system, is_oauth, is_cache_ttl_1h())
 }
 
 fn build_system_param_split(
@@ -2455,7 +2455,7 @@ fn build_system_param_split(
     dynamic_part: &str,
     is_oauth: bool,
 ) -> Option<ApiSystem> {
-    jcode_provider_anthropic::build_system_param_split(
+    sench_coder_provider_anthropic::build_system_param_split(
         static_part,
         dynamic_part,
         is_oauth,
@@ -2464,12 +2464,12 @@ fn build_system_param_split(
 }
 
 fn format_messages_with_identity(messages: Vec<ApiMessage>, is_oauth: bool) -> Vec<ApiMessage> {
-    jcode_provider_anthropic::format_messages_with_identity(messages, is_oauth, is_cache_ttl_1h())
+    sench_coder_provider_anthropic::format_messages_with_identity(messages, is_oauth, is_cache_ttl_1h())
 }
 
 #[cfg(test)]
 fn add_message_cache_breakpoint(messages: &mut [ApiMessage]) {
-    jcode_provider_anthropic::add_message_cache_breakpoint(messages, is_cache_ttl_1h())
+    sench_coder_provider_anthropic::add_message_cache_breakpoint(messages, is_cache_ttl_1h())
 }
 
 mod sse_types;
@@ -2509,7 +2509,7 @@ mod sse_utf8_chunk_tests {
         let payload = "event: content_block_delta\ndata: {\"text\":\"你好世界\"}\n\n";
         let bytes = payload.as_bytes();
         let split = payload.find('你').unwrap() + 1; // inside the 3-byte char
-        let mut utf8 = jcode_base::util::Utf8StreamDecoder::new();
+        let mut utf8 = sench_coder_base::util::Utf8StreamDecoder::new();
         let mut buffer = String::new();
         for chunk in [
             &bytes[..split],

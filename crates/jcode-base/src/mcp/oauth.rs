@@ -165,7 +165,7 @@ fn private_directory(path: &Path) -> Result<()> {
             bail!("OAuth credential directory is not owned by the current user");
         }
     }
-    jcode_core::fs::set_directory_permissions_owner_only(path)
+    sench_coder_core::fs::set_directory_permissions_owner_only(path)
         .context("could not secure OAuth credential directory")
 }
 
@@ -184,7 +184,7 @@ fn secure_file(file: &File, _path: &Path) -> Result<()> {
         file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
     }
     #[cfg(not(unix))]
-    jcode_core::fs::set_permissions_owner_only(_path)?;
+    sench_coder_core::fs::set_permissions_owner_only(_path)?;
     Ok(())
 }
 
@@ -248,7 +248,7 @@ fn save_store_at(path: &Path, store: &Store) -> Result<()> {
     // The general storage writer keeps .bak copies. OAuth must not leave old
     // refresh tokens or logged-out credentials in such a backup.
     let mut temp = tempfile::NamedTempFile::new_in(parent)?;
-    jcode_core::fs::set_permissions_owner_only(temp.path())?;
+    sench_coder_core::fs::set_permissions_owner_only(temp.path())?;
     let bytes = serde_json::to_vec(store)?;
     if bytes.len() > MAX_JSON_BYTES {
         bail!("OAuth credential store is too large");

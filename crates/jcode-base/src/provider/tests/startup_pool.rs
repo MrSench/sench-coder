@@ -629,7 +629,7 @@ fn startup_pool_claude_default_distinguishes_api_only_auto_from_oauth_alias() {
                     assert_eq!(provider.model(), "claude-opus-4-6");
                     assert_eq!(
                         provider.active_resolved_credential(),
-                        Some(jcode_provider_core::ResolvedCredential::ApiKey)
+                        Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
                     );
                 }
             }

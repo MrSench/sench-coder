@@ -44,7 +44,7 @@ pub(super) fn completion_lane_plan(todos: &[TodoItem]) -> Option<String> {
                 .unwrap_or_default();
             lines.push(format!(
                 "{phase}{}: {completed}/{} completed",
-                jcode_swarm_core::truncate_detail(lane.group.as_deref().unwrap_or("Tasks"), 80),
+                sench_coder_swarm_core::truncate_detail(lane.group.as_deref().unwrap_or("Tasks"), 80),
                 lane.items.len()
             ));
             for &index in lane.items.iter().take(12) {
@@ -52,7 +52,7 @@ pub(super) fn completion_lane_plan(todos: &[TodoItem]) -> Option<String> {
                 lines.push(format!(
                     "- [{}] {}",
                     todo.status,
-                    jcode_swarm_core::truncate_detail(
+                    sench_coder_swarm_core::truncate_detail(
                         &todo.content.replace(['\n', '\r'], " "),
                         180
                     )

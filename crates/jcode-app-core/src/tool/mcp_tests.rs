@@ -270,11 +270,11 @@ fn mcp_call_allows_dynamic_argument_keys_in_provider_schemas() {
     );
 
     for spec in [
-        &jcode_schema_dialect::registry::OPENROUTER,
-        &jcode_schema_dialect::registry::OPENAI,
-        &jcode_schema_dialect::registry::ANTHROPIC,
+        &sench_coder_schema_dialect::registry::OPENROUTER,
+        &sench_coder_schema_dialect::registry::OPENAI,
+        &sench_coder_schema_dialect::registry::ANTHROPIC,
     ] {
-        let normalized = jcode_schema_dialect::dialect::apply(&schema, spec);
+        let normalized = sench_coder_schema_dialect::dialect::apply(&schema, spec);
         let arguments = &normalized["properties"]["arguments"];
         assert_eq!(arguments["type"], "object", "{}", spec.id);
         assert_eq!(arguments["additionalProperties"], true, "{}", spec.id);
@@ -290,8 +290,8 @@ fn mcp_call_allows_dynamic_argument_keys_in_provider_schemas() {
 fn mcp_call_dynamic_arguments_remain_ineligible_for_openai_strict_mode() {
     let tool = create_test_tool();
     let compatible =
-        jcode_provider_core::openai_schema::openai_compatible_schema(&tool.parameters_schema());
-    assert!(!jcode_provider_core::openai_schema::schema_supports_strict(
+        sench_coder_provider_core::openai_schema::openai_compatible_schema(&tool.parameters_schema());
+    assert!(!sench_coder_provider_core::openai_schema::schema_supports_strict(
         &compatible
     ));
     assert_eq!(
@@ -371,7 +371,7 @@ fn search_results_fit_the_budget_adaptively() {
     let (out, detailed) =
         fit_search_results(&medium, SEARCH_TOKEN_BUDGET).expect("serializable search results");
     assert_eq!(detailed, 10);
-    assert!(jcode_core::util::estimate_tokens(&out) <= SEARCH_TOKEN_BUDGET);
+    assert!(sench_coder_core::util::estimate_tokens(&out) <= SEARCH_TOKEN_BUDGET);
     assert!(!out.contains("more matches"));
 
     // Far over budget: leading matches keep detail, the rest are named.
@@ -381,7 +381,7 @@ fn search_results_fit_the_budget_adaptively() {
     assert!(detailed > 0 && detailed < 400, "{detailed}");
     assert!(out.contains(&format!("{} more matches", 400 - detailed)));
     assert!(out.contains("mcp__s__tool_399"));
-    assert!(jcode_core::util::estimate_tokens(&out) <= SEARCH_TOKEN_BUDGET + 2_000);
+    assert!(sench_coder_core::util::estimate_tokens(&out) <= SEARCH_TOKEN_BUDGET + 2_000);
 
     // Opting in returns everything.
     let (_, detailed) =

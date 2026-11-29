@@ -27,7 +27,7 @@ pub use catalog::{
     fetch_openai_api_key_model_catalog, fetch_openai_context_limits, fetch_openai_model_catalog,
 };
 use catalog_service::{ModelCatalogService, RuntimeModelUnavailability};
-use jcode_provider_core::{
+use sench_coder_provider_core::{
     ALL_CLAUDE_MODELS, ALL_OPENAI_MODELS, CHATGPT_WEB_MODEL, ModelCapabilities,
     OPENAI_API_ONLY_PRO_MODELS, context_limit_for_model_with_provider_and_cache,
     core_provider_for_model_with_hint, is_openai_api_only_pro_model, provider_key_from_hint,
@@ -644,7 +644,7 @@ pub(super) fn is_agent_model_for_failover(model: &str, provider: &str) -> bool {
     if provider == "bedrock" {
         return super::bedrock::BedrockProvider::model_supports_tools(model);
     }
-    let base = jcode_provider_core::model_id::slash_base(&normalized);
+    let base = sench_coder_provider_core::model_id::slash_base(&normalized);
     // These GPT specializations do not implement the normal agent tool API.
     if base
         .split('-')
@@ -674,9 +674,9 @@ pub fn provider_for_model_with_hint(
     let model = model.trim();
     if model.contains('@') {
         Some("openrouter")
-    } else if jcode_provider_core::model_id::matches_known_model(model, ALL_CLAUDE_MODELS) {
+    } else if sench_coder_provider_core::model_id::matches_known_model(model, ALL_CLAUDE_MODELS) {
         Some("claude")
-    } else if jcode_provider_core::model_id::matches_known_model(model, ALL_OPENAI_MODELS) {
+    } else if sench_coder_provider_core::model_id::matches_known_model(model, ALL_OPENAI_MODELS) {
         Some("openai")
     } else if crate::provider::bedrock::BedrockProvider::is_bedrock_model_id(model) {
         Some("bedrock")

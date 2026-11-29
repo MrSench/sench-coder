@@ -100,7 +100,7 @@ fn auto_update_disabled() -> bool {
 
 /// Fetch the latest bridge release JSON.
 pub(super) async fn fetch_latest_release() -> Result<serde_json::Value> {
-    let client = jcode_provider_core::shared_http_client();
+    let client = sench_coder_provider_core::shared_http_client();
     let mut request = client
         .get(GITHUB_API_LATEST)
         .header(reqwest::header::ACCEPT, "application/vnd.github+json");

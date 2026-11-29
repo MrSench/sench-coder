@@ -12,7 +12,7 @@ use super::*;
 /// intended: runtime tool deserialization remains the authority on which
 /// combination is actually valid.
 pub(super) fn anthropic_input_schema(schema: &Value) -> Value {
-    jcode_schema_dialect::normalize(schema, &jcode_schema_dialect::registry::ANTHROPIC)
+    sench_coder_schema_dialect::normalize(schema, &sench_coder_schema_dialect::registry::ANTHROPIC)
 }
 
 /// Convert tool definitions to Anthropic API format.

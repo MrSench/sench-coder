@@ -1,4 +1,4 @@
-use jcode_memory_types::{normalize_memory_search_text, normalize_search_text};
+use sench_coder_memory_types::{normalize_memory_search_text, normalize_search_text};
 
 // Original implementation retained as an independent semantic oracle and paired
 // benchmark baseline. Do not simplify this to call production normalization.

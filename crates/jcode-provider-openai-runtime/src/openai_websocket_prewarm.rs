@@ -194,7 +194,7 @@ impl PrewarmSlot {
             match result {
                 Ok(Ok(state)) => {
                     log_openai_stream_lifecycle(
-                        jcode_base::logging::LogLevel::Info,
+                        sench_coder_base::logging::LogLevel::Info,
                         "ws_prewarm_ready",
                         vec![
                             ("model", model),
@@ -209,7 +209,7 @@ impl PrewarmSlot {
                     // poison the foreground request's transport cooldown.
                     drop(tx);
                     log_openai_stream_lifecycle(
-                        jcode_base::logging::LogLevel::Info,
+                        sench_coder_base::logging::LogLevel::Info,
                         "ws_prewarm_unavailable",
                         vec![("model", model)],
                     );
@@ -255,7 +255,7 @@ impl PrewarmSlot {
                     )
             });
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             if state.is_some() {
                 "ws_prewarm_hit"
             } else {
@@ -628,7 +628,7 @@ mod tests {
     #[ignore = "uses configured OpenAI credentials and real model requests"]
     async fn live_openai_v2_prewarm_and_continuation() -> Result<()> {
         let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-        let creds = jcode_base::auth::codex::load_credentials()?;
+        let creds = sench_coder_base::auth::codex::load_credentials()?;
         let model =
             std::env::var("JCODE_OPENAI_LIVE_MODEL").unwrap_or_else(|_| "gpt-5.6-sol".to_string());
         let system = "Reply to each message with exactly OK. Do not use tools.";

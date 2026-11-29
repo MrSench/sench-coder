@@ -2,26 +2,26 @@
 //! persistent WebSocket), moved out of `jcode-base` so provider edits compile
 //! only this crate plus a binary relink instead of rebuilding the
 //! base -> app-core -> tui spine. The binary's composition root registers
-//! [`OpenAIProvider`] with `jcode_base::provider::external` at startup.
+//! [`OpenAIProvider`] with `sench_coder_base::provider::external` at startup.
 //!
-//! Model-catalog/account-availability state stays in `jcode_base::provider`
+//! Model-catalog/account-availability state stays in `sench_coder_base::provider`
 //! (it is shared vocabulary for routing), as does the pure request shaping in
-//! `jcode_base::provider::openai_request`.
+//! `sench_coder_base::provider::openai_request`.
 // Tests hold the std env/home serialization lock across awaits on purpose.
 #![cfg_attr(test, allow(clippy::await_holding_lock))]
 
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use futures::{FutureExt, SinkExt, StreamExt as FuturesStreamExt};
-use jcode_base::auth::codex::CodexCredentials;
-use jcode_base::auth::oauth;
-use jcode_base::provider::openai_request::{
+use sench_coder_base::auth::codex::CodexCredentials;
+use sench_coder_base::auth::oauth;
+use sench_coder_base::provider::openai_request::{
     build_responses_input, build_tools, insert_additional_tools,
 };
 #[cfg(test)]
-use jcode_message_types::TOOL_OUTPUT_MISSING_TEXT;
-use jcode_message_types::{Message as ChatMessage, StreamEvent, ToolDefinition};
-use jcode_provider_core::{EventStream, Provider};
+use sench_coder_message_types::TOOL_OUTPUT_MISSING_TEXT;
+use sench_coder_message_types::{Message as ChatMessage, StreamEvent, ToolDefinition};
+use sench_coder_provider_core::{EventStream, Provider};
 
 #[cfg(test)]
 const OPENAI_API_BASE: &str = "https://api.openai.com/v1";
@@ -50,7 +50,7 @@ mod openai_stream_diagnostics;
 
 const CHATGPT_API_BASE: &str = "https://chatgpt.com/backend-api/codex";
 const RESPONSES_PATH: &str = "responses";
-const DEFAULT_MODEL: &str = jcode_provider_core::DEFAULT_OPENAI_MODEL;
+const DEFAULT_MODEL: &str = sench_coder_provider_core::DEFAULT_OPENAI_MODEL;
 /// `originator` header for ChatGPT-login (Codex backend) requests.
 ///
 /// This used to be `codex_cli_rs` to look like the official Codex CLI. Live
@@ -62,7 +62,7 @@ const DEFAULT_MODEL: &str = jcode_provider_core::DEFAULT_OPENAI_MODEL;
 /// docs/ANTHROPIC_OAUTH_IDENTITY_PROBE_2026_11_05.md.
 const ORIGINATOR: &str = "jcode";
 
-pub(crate) const CHATGPT_WEB_MODEL: &str = jcode_provider_core::CHATGPT_WEB_MODEL;
+pub(crate) const CHATGPT_WEB_MODEL: &str = sench_coder_provider_core::CHATGPT_WEB_MODEL;
 
 use model_capabilities::{
     is_chatgpt_web_model, model_supports_additional_tools, model_supports_image_generation,
@@ -108,20 +108,20 @@ static WEBSOCKET_PERSISTENT_IDLE_RECONNECT_SECS: LazyLock<Option<u64>> = LazyLoc
     match std::env::var("JCODE_OPENAI_WS_IDLE_RECONNECT_SECS") {
         Ok(raw) => match raw.trim().parse::<u64>() {
             Ok(0) => {
-                jcode_base::logging::info(
+                sench_coder_base::logging::info(
                     "OpenAI persistent WS idle reconnect disabled (JCODE_OPENAI_WS_IDLE_RECONNECT_SECS=0); relying on healthcheck + max-age",
                 );
                 None
             }
             Ok(secs) => {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "OpenAI persistent WS idle reconnect threshold set to {}s (JCODE_OPENAI_WS_IDLE_RECONNECT_SECS)",
                     secs
                 ));
                 Some(secs)
             }
             Err(_) => {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Warning: invalid JCODE_OPENAI_WS_IDLE_RECONNECT_SECS '{}'; using default {}s",
                     raw, WEBSOCKET_PERSISTENT_IDLE_RECONNECT_SECS_DEFAULT
                 ));
@@ -160,7 +160,7 @@ impl OpenAITransportMode {
             "websocket" | "ws" | "wss" => Self::WebSocket,
             "https" | "http" | "sse" => Self::HTTPS,
             other => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Unknown JCODE_OPENAI_TRANSPORT '{}'; using auto. Use: auto, websocket, or https.",
                     other
                 ));
@@ -208,16 +208,16 @@ enum OpenAINativeCompactionMode {
     Off,
 }
 
-/// Shared dual-auth credential pin (see `jcode_provider_core::CredentialMode`).
+/// Shared dual-auth credential pin (see `sench_coder_provider_core::CredentialMode`).
 /// The OpenAI-specific alias is kept so existing call sites read naturally.
-pub(crate) use jcode_provider_core::CredentialMode as OpenAICredentialMode;
+pub(crate) use sench_coder_provider_core::CredentialMode as OpenAICredentialMode;
 
 /// Load Codex credentials for the given credential pin.
 pub(crate) fn load_credentials_for_mode(mode: OpenAICredentialMode) -> Result<CodexCredentials> {
     match mode {
-        OpenAICredentialMode::Auto => jcode_base::auth::codex::load_credentials(),
-        OpenAICredentialMode::OAuth => jcode_base::auth::codex::load_oauth_credentials(),
-        OpenAICredentialMode::ApiKey => jcode_base::auth::codex::load_api_key_credentials(),
+        OpenAICredentialMode::Auto => sench_coder_base::auth::codex::load_credentials(),
+        OpenAICredentialMode::OAuth => sench_coder_base::auth::codex::load_oauth_credentials(),
+        OpenAICredentialMode::ApiKey => sench_coder_base::auth::codex::load_api_key_credentials(),
     }
 }
 
@@ -228,7 +228,7 @@ impl OpenAINativeCompactionMode {
             "explicit" | "manual" => Self::Explicit,
             "off" | "disabled" | "none" => Self::Off,
             other => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Unknown OpenAI native compaction mode '{}'; using auto. Use: auto, explicit, or off.",
                     other
                 ));
@@ -256,7 +256,7 @@ impl OpenAITransport {
 }
 
 fn log_openai_stream_lifecycle(
-    level: jcode_base::logging::LogLevel,
+    level: sench_coder_base::logging::LogLevel,
     phase: &str,
     fields: Vec<(&str, String)>,
 ) {
@@ -269,7 +269,7 @@ fn log_openai_stream_lifecycle(
             .into_iter()
             .map(|(key, value)| (key.to_string(), value)),
     );
-    jcode_base::logging::event(level, "PROVIDER_STREAM_LIFECYCLE", owned);
+    sench_coder_base::logging::event(level, "PROVIDER_STREAM_LIFECYCLE", owned);
 }
 
 fn openai_request_model(request: &Value) -> String {
@@ -406,7 +406,7 @@ fn persistent_ws_idle_requires_reconnect(idle_for: Duration) -> bool {
 
 async fn emit_connection_phase(
     tx: &mpsc::Sender<Result<StreamEvent>>,
-    phase: jcode_message_types::ConnectionPhase,
+    phase: sench_coder_message_types::ConnectionPhase,
 ) {
     let _ = tx.send(Ok(StreamEvent::ConnectionPhase { phase })).await;
 }
@@ -459,7 +459,7 @@ async fn persistent_ws_healthcheck(
 ) -> Result<PersistentWsHealth, String> {
     let response_idle_for = state.last_response_completed_at.elapsed();
     if persistent_ws_idle_requires_reconnect(response_idle_for) {
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Persistent WS idle for {}s; reconnecting before reuse",
             response_idle_for.as_secs()
         ));
@@ -475,7 +475,7 @@ async fn persistent_ws_healthcheck(
     }
 
     if verbose {
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Persistent WS idle for {}ms; sending healthcheck ping before reuse",
             idle_for.as_millis()
         ));
@@ -506,7 +506,7 @@ async fn persistent_ws_healthcheck(
             Some(Ok(WsMessage::Pong(payload))) if payload == ping_payload => {
                 state.last_activity_at = Instant::now();
                 if verbose {
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Persistent WS healthcheck pong after {}ms",
                         started_at.elapsed().as_millis()
                     ));
@@ -602,7 +602,7 @@ fn spawn_persistent_ws_keepalive_with_interval(
                 >= Duration::from_secs(WEBSOCKET_PERSISTENT_MAX_AGE_SECS)
             {
                 log_openai_stream_lifecycle(
-                    jcode_base::logging::LogLevel::Info,
+                    sench_coder_base::logging::LogLevel::Info,
                     "persistent_state_reset",
                     vec![
                         ("model", model.clone()),
@@ -616,12 +616,12 @@ fn spawn_persistent_ws_keepalive_with_interval(
 
             let response_idle_for = state.last_response_completed_at.elapsed();
             if persistent_ws_idle_requires_reconnect(response_idle_for) {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Persistent WS idle for {}s; stopping background keepalive",
                     response_idle_for.as_secs()
                 ));
                 log_openai_stream_lifecycle(
-                    jcode_base::logging::LogLevel::Info,
+                    sench_coder_base::logging::LogLevel::Info,
                     "persistent_state_reset",
                     vec![
                         ("model", model.clone()),
@@ -646,12 +646,12 @@ fn spawn_persistent_ws_keepalive_with_interval(
                     reset_reason,
                     detail,
                 }) => {
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Persistent WS background keepalive requested reconnect: {}",
                         detail
                     ));
                     log_openai_stream_lifecycle(
-                        jcode_base::logging::LogLevel::Info,
+                        sench_coder_base::logging::LogLevel::Info,
                         "persistent_state_reset",
                         vec![
                             ("model", model.clone()),
@@ -664,12 +664,12 @@ fn spawn_persistent_ws_keepalive_with_interval(
                     return;
                 }
                 Err(error) => {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Persistent WS background keepalive failed: {}",
                         error
                     ));
                     log_openai_stream_lifecycle(
-                        jcode_base::logging::LogLevel::Warn,
+                        sench_coder_base::logging::LogLevel::Warn,
                         "persistent_state_reset",
                         vec![
                             ("model", model.clone()),
@@ -739,7 +739,7 @@ impl OpenAIProvider {
         model_id: &str,
         configured: Option<&'a str>,
     ) -> Option<&'a str> {
-        jcode_base::provider::openai::effective_prompt_cache_retention(model_id, configured)
+        sench_coder_base::provider::openai::effective_prompt_cache_retention(model_id, configured)
     }
 
     pub fn new(credentials: CodexCredentials) -> Self {
@@ -766,7 +766,7 @@ impl OpenAIProvider {
         let credential_mode = if browser_only {
             OpenAICredentialMode::Auto
         } else {
-            OpenAICredentialMode::from_runtime_env(jcode_provider_core::DualAuthProvider::OpenAI)
+            OpenAICredentialMode::from_runtime_env(sench_coder_provider_core::DualAuthProvider::OpenAI)
         };
         let credentials = if browser_only {
             credentials
@@ -790,11 +790,11 @@ impl OpenAIProvider {
                 .to_string()
         };
         if !is_chatgpt_web_model(&model)
-            && !jcode_base::provider::known_openai_model_ids_for_scope(&catalog_scope)
+            && !sench_coder_base::provider::known_openai_model_ids_for_scope(&catalog_scope)
                 .iter()
                 .any(|known| known == &model)
         {
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Warning: '{}' is not supported; falling back to '{}'",
                 model, DEFAULT_MODEL
             ));
@@ -806,49 +806,49 @@ impl OpenAIProvider {
             .map(|v| v.trim().to_string())
             .filter(|v| !v.is_empty());
         let prompt_cache_retention =
-            jcode_base::provider::openai::prompt_cache_retention_from_env();
+            sench_coder_base::provider::openai::prompt_cache_retention_from_env();
         if prompt_cache_retention.is_none()
             && let Ok(raw) = std::env::var("JCODE_OPENAI_PROMPT_CACHE_RETENTION")
             && !raw.trim().is_empty()
         {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Unsupported JCODE_OPENAI_PROMPT_CACHE_RETENTION '{}'; expected 'in_memory' or '24h'",
                 raw.trim()
             ));
         }
         let max_output_tokens = Self::load_max_output_tokens();
-        let reasoning_effort = jcode_base::config::config()
+        let reasoning_effort = sench_coder_base::config::config()
             .provider
             .openai_reasoning_effort
             .as_deref()
             .and_then(Self::normalize_reasoning_effort);
         let service_tier = Self::load_service_tier(
-            jcode_base::config::config()
+            sench_coder_base::config::config()
                 .provider
                 .openai_service_tier
                 .as_deref(),
         );
         let transport_mode = OpenAITransportMode::from_config(
-            jcode_base::config::config()
+            sench_coder_base::config::config()
                 .provider
                 .openai_transport
                 .as_deref(),
         );
         let native_compaction_mode = OpenAINativeCompactionMode::from_config(
-            &jcode_base::config::config()
+            &sench_coder_base::config::config()
                 .provider
                 .openai_native_compaction_mode,
         );
-        let native_compaction_threshold_tokens = jcode_base::config::config()
+        let native_compaction_threshold_tokens = sench_coder_base::config::config()
             .provider
             .openai_native_compaction_threshold_tokens
             .max(1000);
         let model_reasoning_efforts =
-            jcode_base::provider::cached_openai_reasoning_efforts_for_scope(&catalog_scope)
+            sench_coder_base::provider::cached_openai_reasoning_efforts_for_scope(&catalog_scope)
                 .unwrap_or_default();
 
         let provider = Self {
-            client: jcode_provider_core::shared_http_client(),
+            client: sench_coder_provider_core::shared_http_client(),
             credentials: Arc::new(RwLock::new(credentials)),
             credential_mode: Arc::new(RwLock::new(credential_mode)),
             oauth_account: StdRwLock::new(None),
@@ -860,7 +860,7 @@ impl OpenAIProvider {
             reasoning_effort: Arc::new(StdRwLock::new(reasoning_effort)),
             model_reasoning_efforts: Arc::new(StdRwLock::new(model_reasoning_efforts)),
             model_service_tiers: Arc::new(StdRwLock::new(
-                jcode_base::provider::cached_openai_service_tiers_for_scope(&catalog_scope)
+                sench_coder_base::provider::cached_openai_service_tiers_for_scope(&catalog_scope)
                     .unwrap_or_default(),
             )),
             service_tier: Arc::new(StdRwLock::new(service_tier)),
@@ -886,7 +886,7 @@ impl OpenAIProvider {
     fn load_selected_credentials(&self, mode: OpenAICredentialMode) -> Result<CodexCredentials> {
         match (mode, self.oauth_account_label()) {
             (OpenAICredentialMode::Auto | OpenAICredentialMode::OAuth, Some(label)) => {
-                jcode_base::auth::codex::load_credentials_for_account(&label)
+                sench_coder_base::auth::codex::load_credentials_for_account(&label)
             }
             _ => load_credentials_for_mode(mode),
         }
@@ -894,7 +894,7 @@ impl OpenAIProvider {
 
     fn refresh_account_label(&self) -> Option<String> {
         self.oauth_account_label()
-            .or_else(jcode_base::auth::codex::active_account_label)
+            .or_else(sench_coder_base::auth::codex::active_account_label)
     }
 
     pub(crate) fn reload_credentials_now(&self) {
@@ -912,7 +912,7 @@ impl OpenAIProvider {
                     self.reload_cached_reasoning_efforts();
                 }
                 Err(_) => {
-                    jcode_base::logging::info(
+                    sench_coder_base::logging::info(
                         "OpenAI credentials were updated on disk, but the in-memory credential lock was busy; async refresh will retry",
                     );
                 }
@@ -951,20 +951,20 @@ impl OpenAIProvider {
         // Keep the runtime provider identity in sync with the explicit credential
         // choice so UI surfaces report the auth method requests will actually use.
         // `Auto` leaves the existing identity untouched.
-        if let Some(route) = mode.auth_route(jcode_provider_core::DualAuthProvider::OpenAI) {
-            jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", route.runtime_provider_key());
+        if let Some(route) = mode.auth_route(sench_coder_provider_core::DualAuthProvider::OpenAI) {
+            sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", route.runtime_provider_key());
         }
         // Drop any cached auth snapshot so surfaces that still consult the cheap
         // cached probe (auto-mode resolution, usage availability, account labels)
         // re-derive from the new credential choice on their next read instead of
         // lingering on a snapshot taken before the switch.
-        jcode_base::auth::AuthStatus::invalidate_cached_status();
+        sench_coder_base::auth::AuthStatus::invalidate_cached_status();
         Ok(())
     }
 
     fn reload_cached_reasoning_efforts(&self) {
         let tiers =
-            jcode_base::provider::cached_openai_service_tiers_for_scope(&self.catalog_scope())
+            sench_coder_base::provider::cached_openai_service_tiers_for_scope(&self.catalog_scope())
                 .unwrap_or_default();
         *self
             .model_service_tiers
@@ -972,7 +972,7 @@ impl OpenAIProvider {
             .unwrap_or_else(|p| p.into_inner()) = tiers;
         self.warn_unsupported_service_tier();
         let cached =
-            jcode_base::provider::cached_openai_reasoning_efforts_for_scope(&self.catalog_scope())
+            sench_coder_base::provider::cached_openai_reasoning_efforts_for_scope(&self.catalog_scope())
                 .unwrap_or_default();
         match self.model_reasoning_efforts.write() {
             Ok(mut efforts) => *efforts = cached,
@@ -985,19 +985,19 @@ impl OpenAIProvider {
         if tier == "flex" {
             return true;
         }
-        let model = jcode_provider_core::model_id::canonical(model);
+        let model = sench_coder_provider_core::model_id::canonical(model);
         let tiers = self
             .model_service_tiers
             .read()
             .unwrap_or_else(|p| p.into_inner());
         if let Some(advertised) = tiers
             .get(&model)
-            .or_else(|| tiers.get(jcode_provider_core::model_id::slash_base(&model)))
+            .or_else(|| tiers.get(sench_coder_provider_core::model_id::slash_base(&model)))
         {
             return advertised.iter().any(|id| id == tier);
         }
         tier != "ultrafast"
-            || jcode_provider_core::service_tier::openai_model_supports_ultrafast(&model)
+            || sench_coder_provider_core::service_tier::openai_model_supports_ultrafast(&model)
     }
 
     fn effective_service_tier(&self, model: &str) -> Option<String> {
@@ -1016,7 +1016,7 @@ impl OpenAIProvider {
             .unwrap_or_else(|p| p.into_inner())
             .clone();
         if let Some(tier) = stored.filter(|tier| !self.supports_service_tier(&model, tier)) {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "OpenAI model '{model}' does not advertise configured service tier '{tier}'; omitting it from requests (configuration unchanged)"
             ));
         }
@@ -1033,7 +1033,7 @@ impl OpenAIProvider {
         self.prewarm.clear();
         if let Ok(mut persistent_ws) = self.persistent_ws.try_lock() {
             if persistent_ws.is_some() {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Clearing persistent OpenAI WS state: {}",
                     reason
                 ));
@@ -1046,7 +1046,7 @@ impl OpenAIProvider {
         self.prewarm.clear();
         let mut persistent_ws = self.persistent_ws.lock().await;
         if persistent_ws.is_some() {
-            jcode_base::logging::info(&format!("Clearing persistent OpenAI WS state: {}", reason));
+            sench_coder_base::logging::info(&format!("Clearing persistent OpenAI WS state: {}", reason));
         }
         *persistent_ws = None;
     }
@@ -1061,14 +1061,14 @@ impl OpenAIProvider {
     /// credential's own catalog instead of one shared per-account slot.
     pub(crate) fn catalog_scope_for(credentials: &CodexCredentials) -> String {
         if Self::is_chatgpt_mode(credentials)
-            && let Ok(accounts) = jcode_base::auth::codex::list_accounts()
+            && let Ok(accounts) = sench_coder_base::auth::codex::list_accounts()
             && let Some(label) =
-                jcode_base::auth::codex::account_label_for_credentials(&accounts, credentials)
+                sench_coder_base::auth::codex::account_label_for_credentials(&accounts, credentials)
         {
             return label;
         }
         // Unmatched legacy OAuth credentials retain the existing account fallback.
-        jcode_base::provider::openai_catalog_scope_for_credential(
+        sench_coder_base::provider::openai_catalog_scope_for_credential(
             Self::is_chatgpt_mode(credentials),
             &credentials.access_token,
         )
@@ -1090,7 +1090,7 @@ impl OpenAIProvider {
             // Writers hold this lock only briefly (token refresh / mode swap).
             // Fall back to the account scope rather than blocking.
             Err(_) => self.oauth_account_label().unwrap_or_else(|| {
-                jcode_base::provider::openai_catalog_scope_for_credential(true, "")
+                sench_coder_base::provider::openai_catalog_scope_for_credential(true, "")
             }),
         }
     }
@@ -1129,7 +1129,7 @@ impl OpenAIProvider {
                 Some(value)
             }
             other => {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Warning: Ignoring unsupported OpenAI reasoning effort '{}'; expected none|minimal|low|medium|high|xhigh|max.",
                     other
                 ));
@@ -1144,7 +1144,7 @@ impl OpenAIProvider {
     /// when they want deeper reasoning. Every other model keeps the model's
     /// own API-side default (no forced effort).
     fn default_reasoning_effort_for_model(model: &str) -> Option<String> {
-        let key = jcode_provider_core::model_id::canonical(model);
+        let key = sench_coder_provider_core::model_id::canonical(model);
         if key.starts_with("gpt-5.6-sol") {
             Some("low".to_string())
         } else {
@@ -1161,12 +1161,12 @@ impl OpenAIProvider {
         let Some(current) = current else {
             return;
         };
-        if jcode_base::prompt::is_swarm_effort(&current)
+        if sench_coder_base::prompt::is_swarm_effort(&current)
             || self.available_efforts().contains(&current.as_str())
         {
             return;
         }
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Clearing OpenAI reasoning effort '{}' because model '{}' does not advertise it",
             current,
             self.model()
@@ -1181,7 +1181,7 @@ impl OpenAIProvider {
     fn api_reasoning_effort(&self, effort: Option<&str>) -> Option<String> {
         self.api_reasoning_effort_with_swarm_root(
             effort,
-            effort.and_then(jcode_base::prompt::swarm_root_reasoning_effort),
+            effort.and_then(sench_coder_base::prompt::swarm_root_reasoning_effort),
         )
     }
 
@@ -1191,12 +1191,12 @@ impl OpenAIProvider {
         swarm_root: Option<&str>,
     ) -> Option<String> {
         let effort = effort?;
-        if !jcode_base::prompt::is_swarm_effort(effort) {
+        if !sench_coder_base::prompt::is_swarm_effort(effort) {
             return Some(effort.to_string());
         }
         let resolved = swarm_root.unwrap_or("max");
         let available = self.available_efforts();
-        let ladder = jcode_provider_core::OPENAI_SELECTABLE_EFFORTS;
+        let ladder = sench_coder_provider_core::OPENAI_SELECTABLE_EFFORTS;
         let requested = ladder.iter().position(|e| *e == resolved)?;
         // Preserve the old strongest-advertised mapping for max. For lower
         // configured levels prefer the closest supported level at or below it,
@@ -1207,7 +1207,7 @@ impl OpenAIProvider {
             .find(|candidate| available.contains(candidate))
             .or_else(|| {
                 ladder.iter().find(|candidate| {
-                    !jcode_base::prompt::is_swarm_effort(candidate) && available.contains(candidate)
+                    !sench_coder_base::prompt::is_swarm_effort(candidate) && available.contains(candidate)
                 })
             })
             .map(|effort| (*effort).to_string())
@@ -1239,7 +1239,7 @@ impl OpenAIProvider {
             Ok(0) => None,
             Ok(value) => Some(value),
             Err(_) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Invalid JCODE_OPENAI_MAX_OUTPUT_TOKENS='{}'; using default {}",
                     raw, DEFAULT_MAX_OUTPUT_TOKENS
                 ));
@@ -1271,7 +1271,7 @@ impl OpenAIProvider {
         match Self::normalize_service_tier(raw) {
             Ok(value) => value,
             Err(err) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "{}; ignoring configured service tier override",
                     err
                 ));
@@ -1285,11 +1285,11 @@ impl OpenAIProvider {
         let parsed = Self::parse_max_output_tokens(raw.as_deref());
         if raw.is_some() {
             match parsed {
-                Some(value) => jcode_base::logging::info(&format!(
+                Some(value) => sench_coder_base::logging::info(&format!(
                     "OpenAI max_output_tokens configured to {}",
                     value
                 )),
-                None => jcode_base::logging::info(
+                None => sench_coder_base::logging::info(
                     "OpenAI max_output_tokens disabled (JCODE_OPENAI_MAX_OUTPUT_TOKENS=0)",
                 ),
             }
@@ -1320,7 +1320,7 @@ impl OpenAIProvider {
     /// A `/responses` suffix is not expected here (it is appended by callers),
     /// so a trailing `/responses` is trimmed to avoid `.../responses/responses`.
     pub(crate) fn resolve_api_base() -> String {
-        jcode_base::provider::openai::resolve_api_base()
+        sench_coder_base::provider::openai::resolve_api_base()
     }
 
     fn responses_ws_url(credentials: &CodexCredentials) -> String {
@@ -1336,21 +1336,21 @@ impl OpenAIProvider {
     async fn model_id(&self) -> String {
         let current = self.model.read().await.clone();
         let scope = self.catalog_scope_async().await;
-        let availability = jcode_base::provider::model_availability_for_scope(&scope, &current);
+        let availability = sench_coder_base::provider::model_availability_for_scope(&scope, &current);
 
         match availability.state {
-            jcode_base::provider::AccountModelAvailabilityState::Unavailable => {
+            sench_coder_base::provider::AccountModelAvailabilityState::Unavailable => {
                 if let Some(detail) = availability.reason {
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Model '{}' currently unavailable ({}); selecting fallback",
                         current, detail
                     ));
                 }
                 if let Some(fallback) =
-                    jcode_base::provider::get_best_available_openai_model_for_scope(&scope)
+                    sench_coder_base::provider::get_best_available_openai_model_for_scope(&scope)
                     && fallback != current
                 {
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Model '{}' not available for account; falling back to '{}'",
                         current, fallback
                     ));
@@ -1365,9 +1365,9 @@ impl OpenAIProvider {
                     return fallback;
                 }
             }
-            jcode_base::provider::AccountModelAvailabilityState::Unknown => {
-                if jcode_base::provider::should_refresh_openai_model_catalog_for_scope(&scope)
-                    && jcode_base::provider::begin_openai_model_catalog_refresh_for_scope(&scope)
+            sench_coder_base::provider::AccountModelAvailabilityState::Unknown => {
+                if sench_coder_base::provider::should_refresh_openai_model_catalog_for_scope(&scope)
+                    && sench_coder_base::provider::begin_openai_model_catalog_refresh_for_scope(&scope)
                 {
                     let is_chatgpt_mode = {
                         let creds = self.credentials.read().await;
@@ -1386,7 +1386,7 @@ impl OpenAIProvider {
                             Err(_) if self.oauth_account_label().is_some() => String::new(),
                             Err(_) => self.credentials.read().await.access_token.clone(),
                         };
-                    jcode_base::provider::refresh_openai_model_catalog_in_background_for_scope(
+                    sench_coder_base::provider::refresh_openai_model_catalog_in_background_for_scope(
                         token,
                         is_chatgpt_mode,
                         "openai-request-setup",
@@ -1394,7 +1394,7 @@ impl OpenAIProvider {
                     );
                 }
             }
-            jcode_base::provider::AccountModelAvailabilityState::Available => {}
+            sench_coder_base::provider::AccountModelAvailabilityState::Available => {}
         }
 
         current.strip_suffix("[1m]").unwrap_or(&current).to_string()

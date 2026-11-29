@@ -225,7 +225,7 @@ fn wrapped_copy_rows_match_visible_content_at_reported_widths() {
 /// the whole transcript per chunk.
 #[test]
 fn matching_suffix_len_detects_prepended_history() {
-    use jcode_tui_messages::MessageBoundary;
+    use sench_coder_tui_messages::MessageBoundary;
 
     let old: Vec<DisplayMessage> = (0..4)
         .map(|i| DisplayMessage::system(format!("msg {i}")))

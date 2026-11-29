@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-pub use jcode_overnight_core::{
+pub use sench_coder_overnight_core::{
     GitSnapshot, OVERNIGHT_VERSION, OvernightCommand, OvernightDuration, OvernightEvent,
     OvernightManifest, OvernightPreflight, OvernightProgressCard, OvernightRunStatus,
     OvernightTaskCard, OvernightTaskCardAfter, OvernightTaskCardBefore, OvernightTaskCardSummary,

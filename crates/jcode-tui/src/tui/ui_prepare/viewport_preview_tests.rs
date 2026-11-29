@@ -13,7 +13,7 @@ fn message(role: &str, content: String) -> DisplayMessage {
 
 #[test]
 fn jarvis_detail_wraps_at_narrow_width_without_losing_sections() {
-    let voice = DisplayMessage::jarvis_user(jcode_tui_messages::jarvis::jarvis_final_payload(
+    let voice = DisplayMessage::jarvis_user(sench_coder_tui_messages::jarvis::jarvis_final_payload(
         "first line\na longer second line with \"quotes\"",
     ));
     let detail = voice.user_row_text(true).into_owned();
@@ -169,8 +169,8 @@ fn viewport_preview_detects_overflow_after_wrapping() {
 #[ignore = "manual cold preview latency measurement"]
 fn viewport_preview_cold_benchmark() {
     fn cold() {
-        jcode_tui_messages::clear_message_cache();
-        jcode_tui_markdown::clear_highlight_cache();
+        sench_coder_tui_messages::clear_message_cache();
+        sench_coder_tui_markdown::clear_highlight_cache();
         *assistant_aux_cache().lock().unwrap() = AssistantAuxCacheState::default();
     }
     let messages = transcript(150);

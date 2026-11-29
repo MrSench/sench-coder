@@ -3,7 +3,7 @@
 //! Config is loaded from `~/.jcode/config.toml` (or `$JCODE_HOME/config.toml`)
 //! Environment variables override config file settings.
 
-pub use jcode_config_types::{
+pub use sench_coder_config_types::{
     AgentsConfig, AmbientConfig, AuthConfig, AutoJudgeConfig, AutoReviewConfig, CompactionConfig,
     CompactionMode, CrossProviderFailoverMode, CustomWebSearchConfig, CustomWebSearchMethod,
     DiagramDisplayMode, DiagramPanePosition, DiffDisplayMode, DisplayConfig, FeatureConfig,
@@ -989,7 +989,7 @@ impl ToolConfig {
 
 fn normalize_tool_name(name: &str) -> String {
     let trimmed = name.trim().trim_matches('"');
-    jcode_tool_types::resolve_tool_name(trimmed).to_string()
+    sench_coder_tool_types::resolve_tool_name(trimmed).to_string()
 }
 
 /// `jcode companion` features. Each toggle is read when the companion starts,

@@ -12,17 +12,17 @@ pub struct SessionTelemetry {
     /// Normalized prompt size for one provider request, excluding output.
     pub context_tokens: u64,
     pub context_limit: Option<usize>,
-    pub compaction: Option<std::sync::Arc<jcode_session_types::StoredCompactionState>>,
+    pub compaction: Option<std::sync::Arc<sench_coder_session_types::StoredCompactionState>>,
     #[serde(default)]
     pub route_api_method: Option<String>,
     #[serde(default)]
     pub serving_provider: Option<String>,
     #[serde(default)]
-    pub credential: Option<jcode_provider_core::ResolvedCredential>,
+    pub credential: Option<sench_coder_provider_core::ResolvedCredential>,
     #[serde(default)]
     pub account_label: Option<String>,
     #[serde(default)]
-    pub account_usage: Option<jcode_protocol::AccountUsageSnapshot>,
+    pub account_usage: Option<sench_coder_protocol::AccountUsageSnapshot>,
 }
 
 fn path(session_id: &str) -> Option<std::path::PathBuf> {
@@ -45,7 +45,7 @@ pub fn save_context(
     context_tokens: u64,
     context_limit: Option<usize>,
     serving_provider: &str,
-    credential: Option<jcode_provider_core::ResolvedCredential>,
+    credential: Option<sench_coder_provider_core::ResolvedCredential>,
     account_label: Option<String>,
 ) {
     let Some(path) = path(&session.id) else {
@@ -53,7 +53,7 @@ pub fn save_context(
     };
     let account_usage = if matches!(
         credential,
-        Some(jcode_provider_core::ResolvedCredential::Oauth)
+        Some(sench_coder_provider_core::ResolvedCredential::Oauth)
     ) {
         let provider = match serving_provider.to_ascii_lowercase().as_str() {
             "openai" => Some(crate::usage::MultiAccountProviderKind::OpenAI),
@@ -65,7 +65,7 @@ pub fn save_context(
             .and_then(|(provider, label)| {
                 crate::usage::cached_account_usage_snapshot(provider, label)
                     .filter(|usage| usage.label == label)
-                    .map(|usage| jcode_protocol::AccountUsageSnapshot {
+                    .map(|usage| sench_coder_protocol::AccountUsageSnapshot {
                         additional_windows: usage.additional_windows,
                         label: usage.label,
                         email: None,
@@ -162,7 +162,7 @@ mod tests {
             1234,
             Some(200_000),
             "OpenAI",
-            Some(jcode_provider_core::ResolvedCredential::Oauth),
+            Some(sench_coder_provider_core::ResolvedCredential::Oauth),
             Some("account-a".into()),
         );
         let saved = load_context(&session).unwrap();

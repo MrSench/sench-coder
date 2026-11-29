@@ -1,6 +1,6 @@
 //! Lets the iOS app message sessions that are running in this daemon.
 //!
-//! `jcode_base::mobile_runner` owns the account API side (presence report,
+//! `sench_coder_base::mobile_runner` owns the account API side (presence report,
 //! claim, completion). This module is the daemon side: which sessions are
 //! live, and how a phone message enters one. A message is handled like a
 //! prompt typed in the session's own window: it starts a turn when the
@@ -14,7 +14,7 @@ use super::{SessionAgents, SessionInterruptQueues};
 use crate::mobile_runner::{LiveSession, LocalSessionHost};
 use crate::protocol::ServerEvent;
 use anyhow::Result;
-use jcode_agent_runtime::SoftInterruptSource;
+use sench_coder_agent_runtime::SoftInterruptSource;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;

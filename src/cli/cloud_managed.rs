@@ -556,8 +556,8 @@ pub(crate) fn prepare_script(home: &str) -> Result<String> {
 pub(crate) fn prepare_script_with_candidate(home: &str, candidate: Option<&str>) -> Result<String> {
     let override_tag = std::env::var("JCODE_CLOUD_RELEASE").ok();
     let target = release_target(
-        jcode_build_meta::is_release_build(),
-        jcode_build_meta::semver(),
+        sench_coder_build_meta::is_release_build(),
+        sench_coder_build_meta::semver(),
         override_tag.as_deref(),
     )?;
     Ok(prepare_script_for_paths_with_candidate(
@@ -593,8 +593,8 @@ fn prepare_script_for_paths_with_candidate(
     let want = shell_quote(target.unwrap_or(""));
     let capability_schema = shell_quote(&format!(
         "handoff-capabilities-v1:{}:{}",
-        jcode_build_meta::VERSION,
-        jcode_build_meta::GIT_HASH,
+        sench_coder_build_meta::VERSION,
+        sench_coder_build_meta::GIT_HASH,
     ));
     format!(
         r#"set -eu

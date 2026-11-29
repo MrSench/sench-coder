@@ -2,7 +2,7 @@
 use super::{Tool, ToolContext, ToolOutput};
 use anyhow::{Context, Result, anyhow, bail};
 use async_trait::async_trait;
-use jcode_applet_types::{
+use sench_coder_applet_types::{
     Anchor, AssetDecl, Document, Instance, Lifetime, PatchOp, Placement, Scope, View,
     agent::{self, AgentApplets},
 };
@@ -49,7 +49,7 @@ fn cap(mut s: String, max: usize) -> String {
 pub fn format_action_message(
     instance: &str,
     title: &str,
-    action: &jcode_applet_types::Action,
+    action: &sench_coder_applet_types::Action,
     state: &Value,
     source_key: Option<&str>,
 ) -> String {

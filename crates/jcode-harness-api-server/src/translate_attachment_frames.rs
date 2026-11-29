@@ -2,10 +2,10 @@ use super::*;
 
 impl BridgeState {
     /// Tool identity of a daemon `tool` history row, if it carries one.
-    pub(super) fn history_tool(message: &Value) -> Option<jcode_harness_api::HistoryTool> {
+    pub(super) fn history_tool(message: &Value) -> Option<sench_coder_harness_api::HistoryTool> {
         let data = &message["tool_data"];
         let id = data["id"].as_str().filter(|id| !id.is_empty())?;
-        (message["role"] == "tool").then(|| jcode_harness_api::HistoryTool {
+        (message["role"] == "tool").then(|| sench_coder_harness_api::HistoryTool {
             id: id.to_string(),
             name: data["name"].as_str().unwrap_or("").to_string(),
             input: data["input"].clone(),
@@ -49,7 +49,7 @@ impl BridgeState {
         }
         // Missing means empty; malformed must not clear a valid snapshot.
         let snapshot = if snapshot.is_null() {
-            jcode_harness_api::jcode_applet_types::AgentApplets::default()
+            sench_coder_harness_api::sench_coder_applet_types::AgentApplets::default()
         } else {
             serde_json::from_value(snapshot.clone()).ok()?
         };
@@ -66,7 +66,7 @@ impl BridgeState {
         // Missing history state means empty: native history omits empty panels.
         // Malformed snapshots must not clear a previously valid document.
         let snapshot = if snapshot.is_null() {
-            jcode_harness_api::SidePanelSnapshot::default()
+            sench_coder_harness_api::SidePanelSnapshot::default()
         } else {
             serde_json::from_value(snapshot.clone()).ok()?
         };

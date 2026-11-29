@@ -279,7 +279,7 @@ impl FrameBuffer {
 /// Enable visual debugging
 pub fn enable() {
     VISUAL_DEBUG_ENABLED.store(true, Ordering::SeqCst);
-    jcode_logging::info("Visual debugging enabled");
+    sench_coder_logging::info("Visual debugging enabled");
 }
 
 /// Disable visual debugging
@@ -473,7 +473,7 @@ fn normalize_string(s: &str) -> String {
         match Regex::new(pattern) {
             Ok(regex) => Some(regex),
             Err(err) => {
-                jcode_logging::warn(&format!(
+                sench_coder_logging::warn(&format!(
                     "visual_debug: failed to compile normalization regex: {}",
                     err
                 ));

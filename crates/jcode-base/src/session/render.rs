@@ -11,8 +11,8 @@ mod prompt_count_tests;
 
 use super::{Session, StoredDisplayRole};
 use crate::message::{ContentBlock, Role, ToolCall};
-use jcode_config_types::ReasoningDisplayMode;
-pub use jcode_session_types::{
+use sench_coder_config_types::ReasoningDisplayMode;
+pub use sench_coder_session_types::{
     RenderedCompactedHistoryInfo, RenderedImage, RenderedImageAnchor, RenderedImageSource,
     RenderedMessage,
 };
@@ -51,7 +51,7 @@ fn format_reasoning_markup(text: &str) -> String {
     }
     let mut out = String::new();
     for line in text.split('\n') {
-        out.push_str(&jcode_render_core::reasoning_line_markup(line));
+        out.push_str(&sench_coder_render_core::reasoning_line_markup(line));
     }
     // Blank line terminates the reasoning block.
     out.push('\n');
@@ -642,7 +642,7 @@ pub fn render_messages_and_images_with_compacted_history(
                     }
                 }
                 ContentBlock::ProviderNative { provider, item } => {
-                    use jcode_message_types::provider_native::provider_native_display;
+                    use sench_coder_message_types::provider_native::provider_native_display;
                     let Some(display) = provider_native_display(provider, item) else {
                         continue;
                     };

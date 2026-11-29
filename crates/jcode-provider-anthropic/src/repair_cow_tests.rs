@@ -231,7 +231,7 @@ fn legacy_hoist(messages: &[Message]) -> Vec<Message> {
     if late.is_empty() {
         return messages.to_vec();
     }
-    jcode_logging::warn(&format!(
+    sench_coder_logging::warn(&format!(
         "[anthropic] Moved {} late tool_result block(s) up to directly follow their tool_use",
         late.len()
     ));
@@ -301,7 +301,7 @@ fn legacy_dedupe_uses(messages: &[Message]) -> Vec<Message> {
             msg
         })
         .collect();
-    jcode_logging::warn(&format!(
+    sench_coder_logging::warn(&format!(
         "[anthropic] Dropped {dropped} repeated tool_use block(s); each tool_use id may appear only once"
     ));
     out
@@ -375,7 +375,7 @@ fn legacy_dedupe_results(messages: &[Message]) -> Vec<Message> {
         .collect();
 
     if dropped.get() > 0 {
-        jcode_logging::warn(&format!(
+        sench_coder_logging::warn(&format!(
             "[anthropic] Dropped {} duplicate tool_result block(s); each tool_use_id may be \
              answered only once",
             dropped.get()

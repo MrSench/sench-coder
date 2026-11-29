@@ -310,7 +310,7 @@ fn subcall_level_accept_large_output_is_forwarded_into_parameters() {
     });
     let out = super::normalize_batch_input(input);
     assert_eq!(
-        out["tool_calls"][0]["parameters"][jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY],
+        out["tool_calls"][0]["parameters"][sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY],
         serde_json::json!(true),
         "flag beside `tool` must reach the sub-call parameters"
     );
@@ -329,7 +329,7 @@ fn subcall_level_accept_large_output_does_not_override_an_explicit_value() {
     });
     let out = super::normalize_batch_input(input);
     assert_eq!(
-        out["tool_calls"][0]["parameters"][jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY],
+        out["tool_calls"][0]["parameters"][sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY],
         serde_json::json!(false),
         "explicit per-subcall value must win"
     );

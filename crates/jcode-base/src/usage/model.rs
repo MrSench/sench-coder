@@ -238,7 +238,7 @@ pub struct OpenAIUsageData {
     pub seven_day: Option<OpenAIUsageWindow>,
     pub spark: Option<OpenAIUsageWindow>,
     pub hard_limit_reached: bool,
-    pub openai_reset_credits: Option<jcode_usage_types::OpenAiResetCredits>,
+    pub openai_reset_credits: Option<sench_coder_usage_types::OpenAiResetCredits>,
     pub fetched_at: Option<Instant>,
     pub last_error: Option<String>,
 }
@@ -398,7 +398,7 @@ impl MultiAccountProviderKind {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct AccountUsageSnapshot {
-    pub additional_windows: Vec<jcode_protocol::AccountUsageWindow>,
+    pub additional_windows: Vec<sench_coder_protocol::AccountUsageWindow>,
     pub label: String,
     pub email: Option<String>,
     pub exhausted: bool,

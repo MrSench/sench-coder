@@ -34,7 +34,7 @@ use tokio::sync::mpsc;
 use tokio::time::{Instant, interval_at};
 use uuid::Uuid;
 
-use jcode_message_types::StreamEvent;
+use sench_coder_message_types::StreamEvent;
 
 const AGENT_HOST: &str = "agentn.global.api5.cursor.sh";
 const AGENT_PATH: &str = "/agent.v1.AgentService/Run";
@@ -70,7 +70,7 @@ fn valid_cli_build_id(value: &str) -> bool {
 }
 
 fn installed_cli_build_id() -> Option<String> {
-    let shim = jcode_base::storage::user_home_path(".local/bin/cursor-agent").ok()?;
+    let shim = sench_coder_base::storage::user_home_path(".local/bin/cursor-agent").ok()?;
     let resolved = std::fs::canonicalize(shim).ok()?;
     let mut components = resolved.components();
     while let Some(component) = components.next() {
@@ -129,10 +129,10 @@ fn normalize_agent_host(raw: &str) -> Option<String> {
 /// "This region is not yet available for your team" (issue #637), so reuse the
 /// CLI's cached value when it is present.
 fn agent_host_from_cursor_cli_config() -> Option<String> {
-    let path = match jcode_base::storage::user_home_path(".cursor/cli-config.json") {
+    let path = match sench_coder_base::storage::user_home_path(".cursor/cli-config.json") {
         Ok(path) => path,
         Err(err) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Cursor: cannot locate ~/.cursor/cli-config.json ({err}); \
                  falling back to the global agent host"
             ));
@@ -147,7 +147,7 @@ fn agent_host_from_cursor_cli_config() -> Option<String> {
         Ok(raw) => raw,
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return None,
         Err(err) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Cursor: cannot read {} ({err}); falling back to the global agent host",
                 path.display()
             ));
@@ -157,7 +157,7 @@ fn agent_host_from_cursor_cli_config() -> Option<String> {
     let value: serde_json::Value = match serde_json::from_str(&raw) {
         Ok(value) => value,
         Err(err) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Cursor: {} is not valid JSON ({err}); falling back to the global agent host",
                 path.display()
             ));
@@ -168,7 +168,7 @@ fn agent_host_from_cursor_cli_config() -> Option<String> {
         .get("serverConfigCache")
         .and_then(|cache| cache.get("agentUrlConfig"))
     else {
-        jcode_base::logging::warn(&format!(
+        sench_coder_base::logging::warn(&format!(
             "Cursor: {} has no serverConfigCache.agentUrlConfig; \
              falling back to the global agent host. Running `cursor-agent status` \
              usually repopulates it.",
@@ -181,14 +181,14 @@ fn agent_host_from_cursor_cli_config() -> Option<String> {
         .and_then(|v| v.as_str())
         .or_else(|| url_config.get("agentUrl").and_then(|v| v.as_str()));
     let Some(host) = candidate.and_then(normalize_agent_host) else {
-        jcode_base::logging::warn(&format!(
+        sench_coder_base::logging::warn(&format!(
             "Cursor: {} has no usable agentnUrl/agentUrl host (found {candidate:?}); \
              falling back to the global agent host",
             path.display()
         ));
         return None;
     };
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "Cursor: using regional agent host {host} from {}",
         path.display()
     ));
@@ -249,7 +249,7 @@ fn field_str(field: u64, s: &str) -> Vec<u8> {
 pub(crate) fn routed_prompt(
     prompt: &str,
     system: &str,
-    tools: &[jcode_message_types::ToolDefinition],
+    tools: &[sench_coder_message_types::ToolDefinition],
 ) -> String {
     let mut sections = Vec::with_capacity(3);
     if !system.trim().is_empty() {
@@ -483,7 +483,7 @@ fn build_run_frames(
     prompt: &str,
     model: &ResolvedModel,
     _cwd: &str,
-    tools: &[jcode_message_types::ToolDefinition],
+    tools: &[sench_coder_message_types::ToolDefinition],
     request_id: &str,
 ) -> Vec<Vec<u8>> {
     let fast = model.fast;
@@ -729,7 +729,7 @@ pub(crate) fn parse_tool_request_id(request_id: &str) -> (u32, &str) {
 pub(crate) fn resolve_native_tool_name(
     advertised_name: &str,
     auxiliary_name: &str,
-    tools: &[jcode_message_types::ToolDefinition],
+    tools: &[sench_coder_message_types::ToolDefinition],
 ) -> String {
     let candidates = [auxiliary_name, advertised_name];
     let aliases = crate::wire::mcp_wire_aliases(tools);
@@ -763,9 +763,9 @@ pub async fn run_agent_turn(
     model_catalog: &[String],
     logical_session_id: Option<&str>,
     stream_uuid: &str,
-    tools: &[jcode_message_types::ToolDefinition],
+    tools: &[sench_coder_message_types::ToolDefinition],
     system: &str,
-    tool_result_rx: &mut mpsc::Receiver<jcode_provider_core::NativeToolResult>,
+    tool_result_rx: &mut mpsc::Receiver<sench_coder_provider_core::NativeToolResult>,
     tx: mpsc::Sender<Result<StreamEvent>>,
 ) -> Result<()> {
     use h2::client;
@@ -1007,7 +1007,7 @@ pub async fn run_agent_turn(
                 } else {
                     tool_res.result.output.unwrap_or_default()
                 };
-                let redacted = jcode_base::message::redact_secrets(&raw_content);
+                let redacted = sench_coder_base::message::redact_secrets(&raw_content);
                 let mcp_res_bytes = crate::wire::encode_mcp_success_result(
                     id_u32,
                     exec_id,
@@ -1423,7 +1423,7 @@ pub async fn run_agent_turn(
                         // An unanswered exec request stalls AgentService with
                         // heartbeat-only frames. Make that visible instead of
                         // silently waiting out the idle timeout.
-                        jcode_base::logging::warn(&format!(
+                        sench_coder_base::logging::warn(&format!(
                             "Cursor agent sent unsupported exec request field {field}; the turn may stall"
                         ));
                         stream_debug(format_args!("unsupported exec field={field}"));
@@ -1732,25 +1732,25 @@ mod tests {
     fn agent_host_normalizes_env_overrides() {
         // Serialized against other env-mutating tests in this module by the
         // shared lock in jcode-base.
-        let _guard = jcode_base::storage::lock_test_env();
+        let _guard = sench_coder_base::storage::lock_test_env();
         let prev = std::env::var_os("JCODE_CURSOR_AGENT_HOST");
 
-        jcode_base::env::set_var(
+        sench_coder_base::env::set_var(
             "JCODE_CURSOR_AGENT_HOST",
             "https://agentn.us.api5.cursor.sh/agent.v1.AgentService/Run",
         );
         assert_eq!(agent_host(), "agentn.us.api5.cursor.sh");
 
-        jcode_base::env::set_var("JCODE_CURSOR_AGENT_HOST", "agentn.eu.api5.cursor.sh:443");
+        sench_coder_base::env::set_var("JCODE_CURSOR_AGENT_HOST", "agentn.eu.api5.cursor.sh:443");
         assert_eq!(agent_host(), "agentn.eu.api5.cursor.sh");
 
         // A blank override must not win; it falls through to the next source.
-        jcode_base::env::set_var("JCODE_CURSOR_AGENT_HOST", "   ");
+        sench_coder_base::env::set_var("JCODE_CURSOR_AGENT_HOST", "   ");
         assert_ne!(agent_host(), "   ");
 
         match prev {
-            Some(value) => jcode_base::env::set_var("JCODE_CURSOR_AGENT_HOST", value),
-            None => jcode_base::env::remove_var("JCODE_CURSOR_AGENT_HOST"),
+            Some(value) => sench_coder_base::env::set_var("JCODE_CURSOR_AGENT_HOST", value),
+            None => sench_coder_base::env::remove_var("JCODE_CURSOR_AGENT_HOST"),
         }
     }
 
@@ -1793,7 +1793,7 @@ mod tests {
 
     #[test]
     fn frame0_advertises_mcp_tools() {
-        let tool = jcode_message_types::ToolDefinition {
+        let tool = sench_coder_message_types::ToolDefinition {
             name: "read_file".to_string(),
             description: "Read a file".to_string(),
             input_schema: serde_json::json!({"type": "object", "properties": {"path": {"type": "string"}}}),
@@ -1815,13 +1815,13 @@ mod tests {
     #[test]
     fn routed_prompt_uses_the_same_collision_safe_aliases_as_wire_tools() {
         let tools = vec![
-            jcode_message_types::ToolDefinition {
+            sench_coder_message_types::ToolDefinition {
                 name: "mcp__server-a__tool.name".to_string(),
                 description: "First".to_string(),
                 input_schema: serde_json::json!({"type": "object"}),
                 defer_loading: false,
             },
-            jcode_message_types::ToolDefinition {
+            sench_coder_message_types::ToolDefinition {
                 name: "mcp__server_a__tool_name".to_string(),
                 description: "Second".to_string(),
                 input_schema: serde_json::json!({"type": "object"}),

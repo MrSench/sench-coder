@@ -7,10 +7,10 @@ fn test_prepare_messages_renders_reasoning_role_dim_italic_without_sentinel() {
 
     // A collapsing reasoning message carries sentinel-wrapped dim/italic markup.
     let mut content = String::new();
-    content.push_str(&jcode_tui_markdown::reasoning_line_markup(
+    content.push_str(&sench_coder_tui_markdown::reasoning_line_markup(
         "weighing the options",
     ));
-    content.push_str(&jcode_tui_markdown::reasoning_line_markup(
+    content.push_str(&sench_coder_tui_markdown::reasoning_line_markup(
         "▸ thought for 3s",
     ));
 
@@ -35,7 +35,7 @@ fn test_prepare_messages_renders_reasoning_role_dim_italic_without_sentinel() {
         .expect("reasoning body line present");
     let rendered: String = body.spans.iter().map(|s| s.content.as_ref()).collect();
     assert!(
-        !rendered.contains(jcode_tui_markdown::REASONING_SENTINEL),
+        !rendered.contains(sench_coder_tui_markdown::REASONING_SENTINEL),
         "sentinel must be stripped from visible reasoning: {rendered:?}"
     );
     let span = body
@@ -69,7 +69,7 @@ fn test_prepare_messages_renders_anchored_reasoning_message_in_flow() {
     // Anchored reasoning traces are ordinary display messages in the body:
     // they render dim+italic (sentinel stripped) between surrounding entries.
     let mut trace = String::new();
-    trace.push_str(&jcode_tui_markdown::reasoning_line_markup(
+    trace.push_str(&sench_coder_tui_markdown::reasoning_line_markup(
         "anchored thinking",
     ));
 
@@ -103,7 +103,7 @@ fn test_prepare_messages_renders_anchored_reasoning_message_in_flow() {
     );
     // Sentinel is stripped from the visible reasoning text.
     assert!(
-        !joined[reasoning_idx].contains(jcode_tui_markdown::REASONING_SENTINEL),
+        !joined[reasoning_idx].contains(sench_coder_tui_markdown::REASONING_SENTINEL),
         "sentinel must be stripped: {:?}",
         joined[reasoning_idx]
     );

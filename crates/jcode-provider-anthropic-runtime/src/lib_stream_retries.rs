@@ -36,21 +36,21 @@ pub(super) async fn run_stream_with_retries(
     for attempt in 0..TRANSPORT_MAX_RETRIES {
         if attempt > 0 {
             // Exponential backoff with jitter: ~1s, ~2s, ~4s
-            let delay = jcode_provider_core::retry_after::retry_delay(
+            let delay = sench_coder_provider_core::retry_after::retry_delay(
                 attempt,
                 RETRY_BASE_DELAY_MS,
                 next_retry_delay.take(),
             );
             let _ = tx
                 .send(Ok(StreamEvent::ConnectionPhase {
-                    phase: jcode_message_types::ConnectionPhase::Retrying {
+                    phase: sench_coder_message_types::ConnectionPhase::Retrying {
                         attempt: attempt + 1,
                         max: retry_max,
                     },
                 }))
                 .await;
             tokio::time::sleep(delay).await;
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Retrying Anthropic API request (attempt {}/{})",
                 attempt + 1,
                 retry_max
@@ -61,7 +61,7 @@ pub(super) async fn run_stream_with_retries(
         // mid-stream transport fault can roll the partial output back on the
         // consumer before the retry replays the response from the top.
         let (attempt_tx, attempt_guard) =
-            jcode_provider_core::attempt_tracker::track_attempt_output(tx.clone());
+            sench_coder_provider_core::attempt_tracker::track_attempt_output(tx.clone());
 
         // Retries use a fresh unpooled client: the fault that broke attempt N
         // (e.g. TLS BadRecordMac from a corrupting middlebox) may also have
@@ -71,7 +71,7 @@ pub(super) async fn run_stream_with_retries(
         let attempt_client = if attempt == 0 {
             client.clone()
         } else {
-            jcode_provider_core::fresh_transport_client()
+            sench_coder_provider_core::fresh_transport_client()
         };
 
         let mut response_accepted = false;
@@ -104,19 +104,19 @@ pub(super) async fn run_stream_with_retries(
                 // OAuth auth failures: force refresh and retry once immediately.
                 if is_oauth && is_oauth_auth_error(&error_str) && !attempted_forced_refresh {
                     attempted_forced_refresh = true;
-                    jcode_base::logging::info(
+                    sench_coder_base::logging::info(
                         "Anthropic OAuth authentication failed, forcing token refresh...",
                     );
                     let _ = tx
                         .send(Ok(StreamEvent::ConnectionPhase {
-                            phase: jcode_message_types::ConnectionPhase::Authenticating,
+                            phase: sench_coder_message_types::ConnectionPhase::Authenticating,
                         }))
                         .await;
                     match force_refresh_oauth_token(Arc::clone(&credentials), &oauth_account_label)
                         .await
                     {
                         Ok(refreshed_token) => {
-                            jcode_base::logging::info(
+                            sench_coder_base::logging::info(
                                 "Forced OAuth token refresh succeeded, retrying request.",
                             );
                             token = refreshed_token;
@@ -149,7 +149,7 @@ pub(super) async fn run_stream_with_retries(
                     && !saw_output
                     && let Some(fallback) = anthropic_fallback_model(&tried_models, &error_str)
                 {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Anthropic model '{}' is not available ({}); retrying with fallback '{}'",
                         model_name, e, fallback
                     ));
@@ -183,7 +183,7 @@ pub(super) async fn run_stream_with_retries(
                     && let Some(fallback) =
                         AnthropicProvider::best_available_opus_model(&model_name)
                 {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Anthropic Fable weekly quota is exhausted ({}); retrying with '{}'",
                         e, fallback
                     ));
@@ -223,7 +223,7 @@ pub(super) async fn run_stream_with_retries(
                         is_oauth,
                     )
                 {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Anthropic model '{}' rejected the reasoning request ({}); retrying with compatible reasoning fields",
                         model_name, e
                     ));
@@ -237,8 +237,8 @@ pub(super) async fn run_stream_with_retries(
                     && !saw_output
                     && is_account_limit_error(&error_str)
                     && oauth_account_label.as_deref().is_some_and(|label| {
-                        jcode_base::usage::account_known_exhausted(
-                            jcode_base::usage::MultiAccountProviderKind::Anthropic,
+                        sench_coder_base::usage::account_known_exhausted(
+                            sench_coder_base::usage::MultiAccountProviderKind::Anthropic,
                             label,
                         )
                     })
@@ -251,15 +251,15 @@ pub(super) async fn run_stream_with_retries(
                         .await
                         .is_err()
                     {
-                        jcode_base::logging::debug("Anthropic exhaustion event receiver closed");
+                        sench_coder_base::logging::debug("Anthropic exhaustion event receiver closed");
                     }
                     return;
                 }
                 if !saw_output
-                    && jcode_provider_core::failover::is_definitive_usage_exhaustion(&error_str)
+                    && sench_coder_provider_core::failover::is_definitive_usage_exhaustion(&error_str)
                 {
                     if tx.send(Err(e)).await.is_err() {
-                        jcode_base::logging::debug("Anthropic exhaustion event receiver closed");
+                        sench_coder_base::logging::debug("Anthropic exhaustion event receiver closed");
                     }
                     return;
                 }
@@ -267,8 +267,8 @@ pub(super) async fn run_stream_with_retries(
                 let retry_recoverable_limit =
                     error_classification::should_retry_recoverable_rate_limit(
                         &error_str,
-                        jcode_provider_core::retry_after::retry_after_from_error(&e),
-                        jcode_base::config::Config::load()
+                        sench_coder_provider_core::retry_after::retry_after_from_error(&e),
+                        sench_coder_base::config::Config::load()
                             .provider
                             .anthropic_retry_recoverable_rate_limits,
                     );
@@ -285,7 +285,7 @@ pub(super) async fn run_stream_with_retries(
                     && !saw_output
                     && !response_accepted
                     && (is_account_limit_error(&error_str) || is_oauth_auth_error(&error_str))
-                    && jcode_base::provider::has_alternate_account_in_pool("claude")
+                    && sench_coder_base::provider::has_alternate_account_in_pool("claude")
                     && !retry_recoverable_limit
                 {
                     let _ = tx.send(Err(e)).await;
@@ -297,10 +297,10 @@ pub(super) async fn run_stream_with_retries(
                 // rejects them, so resend with plain-text summaries instead of
                 // bricking the session.
                 if !saw_output
-                    && jcode_provider_anthropic::is_invalid_native_replay_error(&error_str)
-                    && jcode_provider_anthropic::downgrade_native_replay(&mut request.messages)
+                    && sench_coder_provider_anthropic::is_invalid_native_replay_error(&error_str)
+                    && sench_coder_provider_anthropic::downgrade_native_replay(&mut request.messages)
                 {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Anthropic rejected replayed server tool blocks; retrying with text summaries: {}",
                         e
                     ));
@@ -313,7 +313,7 @@ pub(super) async fn run_stream_with_retries(
                     .get_or_insert_with(std::time::Instant::now)
                     .elapsed();
                 let is_transport_fault =
-                    jcode_provider_core::is_transient_transport_error(&error_str);
+                    sench_coder_provider_core::is_transient_transport_error(&error_str);
                 if should_retry_transient(&error_str, attempt, since_first_failure) {
                     if is_transport_fault {
                         retry_max = TRANSPORT_MAX_RETRIES;
@@ -323,7 +323,7 @@ pub(super) async fn run_stream_with_retries(
                         // the consumer. Tell it to discard the partial attempt
                         // so the retried response replays cleanly instead of
                         // duplicating.
-                        jcode_base::logging::warn(&format!(
+                        sench_coder_base::logging::warn(&format!(
                             "Transient error after partial output; rolling back partial attempt and retrying: {}",
                             e
                         ));
@@ -334,9 +334,9 @@ pub(super) async fn run_stream_with_retries(
                             }))
                             .await;
                     } else {
-                        jcode_base::logging::info(&format!("Transient error, will retry: {}", e));
+                        sench_coder_base::logging::info(&format!("Transient error, will retry: {}", e));
                     }
-                    next_retry_delay = jcode_provider_core::retry_after::retry_after_from_error(&e);
+                    next_retry_delay = sench_coder_provider_core::retry_after::retry_after_from_error(&e);
                     last_error = Some(e);
                     continue;
                 }

@@ -133,7 +133,7 @@ pub fn draw(frame: &mut Frame, app: &dyn TuiState) {
     // epoch here so the memo is scoped to exactly this frame.
     app.advance_command_suggestions_epoch();
     crate::tui::mermaid::begin_terminal_image_frame();
-    match jcode_tui_style::catch_recoverable_panic(|| {
+    match sench_coder_tui_style::catch_recoverable_panic(|| {
         crate::tui::markdown::with_deferred_mermaid_render_context(|| draw_inner(frame, app))
     }) {
         Ok(()) => layout_support::draw_side_panel_restore(frame, app),
@@ -143,7 +143,7 @@ pub fn draw(frame: &mut Frame, app: &dyn TuiState) {
     // follows the same policy. User-configured colors remain exact.
     // Attribute explicit palette overrides before light-theme contrast repair
     // can make distinct muted source grays converge to the same rendered ink.
-    jcode_tui_style::adapt_buffer_for_display(frame.buffer_mut());
+    sench_coder_tui_style::adapt_buffer_for_display(frame.buffer_mut());
     adapt_buffer_for_emoji_preference(frame.buffer_mut());
     // Classic Kitty placements must follow all text writes. Unlike Unicode
     // placeholders they survive scrolling, so finalize even an image-free frame.
@@ -192,7 +192,7 @@ pub(crate) fn link_target_from_screen_with_state(
                 ),
                 _ => return None,
             };
-            jcode_tui_markdown::markdown_link_target(
+            sench_coder_tui_markdown::markdown_link_target(
                 source,
                 section.prepared.wrapped_lines.get(start..end)?,
                 local - start,
@@ -204,7 +204,7 @@ pub(crate) fn link_target_from_screen_with_state(
             ..
         } if point.pane == crate::tui::CopySelectionPane::SidePane => {
             app.side_panel().focused_page().and_then(|page| {
-                jcode_tui_markdown::markdown_link_target(
+                sench_coder_tui_markdown::markdown_link_target(
                     &page.content,
                     lines,
                     point.abs_line,

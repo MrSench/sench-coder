@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn runtime_commands_revalidate_a_missing_hello_capability_without_retrying() {
-    use jcode_harness_api::RuntimeCommand;
+    use sench_coder_harness_api::RuntimeCommand;
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
@@ -47,7 +47,7 @@ fn runtime_commands_revalidate_a_missing_hello_capability_without_retrying() {
 
 #[test]
 fn runtime_commands_preserve_an_old_bridge_rejection_without_retrying() {
-    use jcode_harness_api::{ErrorCode, RuntimeCommand};
+    use sench_coder_harness_api::{ErrorCode, RuntimeCommand};
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
@@ -71,7 +71,7 @@ fn runtime_commands_preserve_an_old_bridge_rejection_without_retrying() {
         .unwrap_err();
     assert_eq!(
         error.kind,
-        jcode_sdk::ErrorKind::Harness(ErrorCode::UnknownRequest)
+        sench_coder_sdk::ErrorKind::Harness(ErrorCode::UnknownRequest)
     );
     assert!(error.message.contains("jcode server reload"));
     assert_eq!(count.load(Ordering::SeqCst), 1);
@@ -85,7 +85,7 @@ fn ga_runtime_and_file_methods_map_requests_and_typed_replies() {
     let seen = std::sync::Arc::clone(&requests);
     let routes = vec![
         ModelRouteInfo {
-            usage: Some(jcode_sdk::ModelUsage {
+            usage: Some(sench_coder_sdk::ModelUsage {
                 count: 7,
                 last_used_unix_secs: Some(100),
                 tracking_started_unix_secs: Some(10),

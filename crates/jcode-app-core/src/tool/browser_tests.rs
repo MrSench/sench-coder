@@ -301,7 +301,7 @@ fn interactables_maps_to_bridge_action() {
 
 #[test]
 fn model_definition_size_budget() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _disabled = HandoffEnvGuard::set("JCODE_BROWSER_HANDOFF_DISABLED", "1");
     let tool = BrowserTool::new();
     let definition = json!({
@@ -403,7 +403,7 @@ fn resolve_provider_rejects_unknown_browser() {
 
 #[test]
 fn explicit_browser_request_refuses_a_different_connected_browser() {
-    let status = jcode_base::browser::BrowserStatus {
+    let status = sench_coder_base::browser::BrowserStatus {
         backend: "firefox_agent_bridge",
         browser: "chrome",
         detected_via: "requested explicitly",
@@ -424,7 +424,7 @@ fn explicit_browser_request_refuses_a_different_connected_browser() {
     // Auto mode drives whichever browser owns the bridge.
     assert!(ready_in_requested_browser(&status, BrowserKind::Chrome, false).is_ok());
     // Chromium-family browsers share one extension build.
-    let edge = jcode_base::browser::BrowserStatus {
+    let edge = sench_coder_base::browser::BrowserStatus {
         connected_browser: Some("edge".into()),
         ..status
     };
@@ -493,15 +493,15 @@ fn hidden_dom_helpers_remain_compatible_with_existing_callers() {
 async fn readiness_does_not_trust_a_stale_setup_marker() {
     use std::os::unix::fs::PermissionsExt;
 
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let prev_home = std::env::var_os("JCODE_HOME");
     let prev_autolaunch = std::env::var_os("JCODE_BROWSER_AUTOLAUNCH");
     let temp = tempfile::TempDir::new().expect("create temp dir");
-    jcode_base::env::set_var("JCODE_HOME", temp.path());
+    sench_coder_base::env::set_var("JCODE_HOME", temp.path());
     let prev_auto_update = std::env::var_os("JCODE_BROWSER_AUTO_UPDATE");
     // Keep the test hermetic: never launch a real Firefox or query GitHub.
-    jcode_base::env::set_var("JCODE_BROWSER_AUTOLAUNCH", "0");
-    jcode_base::env::set_var("JCODE_BROWSER_AUTO_UPDATE", "0");
+    sench_coder_base::env::set_var("JCODE_BROWSER_AUTOLAUNCH", "0");
+    sench_coder_base::env::set_var("JCODE_BROWSER_AUTO_UPDATE", "0");
 
     let browser_dir = temp.path().join("browser");
     std::fs::create_dir_all(&browser_dir).expect("create browser dir");
@@ -516,7 +516,7 @@ async fn readiness_does_not_trust_a_stale_setup_marker() {
     std::fs::write(browser_dir.join(".setup-complete"), "complete").expect("write setup marker");
 
     // Pin the target so the test does not depend on this machine's browsers.
-    let target = jcode_base::browser::resolve_target_browser(Some("firefox")).expect("firefox");
+    let target = sench_coder_base::browser::resolve_target_browser(Some("firefox")).expect("firefox");
     let error = ensure_firefox_ready(&target, false)
         .await
         .expect_err("stale setup marker must not bypass live readiness");
@@ -529,18 +529,18 @@ async fn readiness_does_not_trust_a_stale_setup_marker() {
     assert!(message.contains("capability discovery"), "{message}");
 
     if let Some(prev_home) = prev_home {
-        jcode_base::env::set_var("JCODE_HOME", prev_home);
+        sench_coder_base::env::set_var("JCODE_HOME", prev_home);
     } else {
-        jcode_base::env::remove_var("JCODE_HOME");
+        sench_coder_base::env::remove_var("JCODE_HOME");
     }
     if let Some(prev_autolaunch) = prev_autolaunch {
-        jcode_base::env::set_var("JCODE_BROWSER_AUTOLAUNCH", prev_autolaunch);
+        sench_coder_base::env::set_var("JCODE_BROWSER_AUTOLAUNCH", prev_autolaunch);
     } else {
-        jcode_base::env::remove_var("JCODE_BROWSER_AUTOLAUNCH");
+        sench_coder_base::env::remove_var("JCODE_BROWSER_AUTOLAUNCH");
     }
     match prev_auto_update {
-        Some(v) => jcode_base::env::set_var("JCODE_BROWSER_AUTO_UPDATE", v),
-        None => jcode_base::env::remove_var("JCODE_BROWSER_AUTO_UPDATE"),
+        Some(v) => sench_coder_base::env::set_var("JCODE_BROWSER_AUTO_UPDATE", v),
+        None => sench_coder_base::env::remove_var("JCODE_BROWSER_AUTO_UPDATE"),
     }
 }
 
@@ -560,7 +560,7 @@ pub(super) struct HandoffEnvGuard(&'static str, Option<std::ffi::OsString>);
 impl HandoffEnvGuard {
     pub(super) fn set(key: &'static str, value: &str) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::set_var(key, value);
+        sench_coder_base::env::set_var(key, value);
         Self(key, previous)
     }
 }
@@ -568,15 +568,15 @@ impl HandoffEnvGuard {
 impl Drop for HandoffEnvGuard {
     fn drop(&mut self) {
         match &self.1 {
-            Some(value) => jcode_base::env::set_var(self.0, value),
-            None => jcode_base::env::remove_var(self.0),
+            Some(value) => sench_coder_base::env::set_var(self.0, value),
+            None => sench_coder_base::env::remove_var(self.0),
         }
     }
 }
 
 #[test]
 fn handoff_schema_keeps_eval_primary_and_bounds_inputs() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _enabled = HandoffEnvGuard::set("JCODE_BROWSER_HANDOFF", "1");
     let _disabled = HandoffEnvGuard::set("JCODE_BROWSER_HANDOFF_DISABLED", "0");
     let tool = BrowserTool::new();
@@ -601,13 +601,13 @@ async fn handoff_disabled_switch_removes_schema_and_rejects_execution_before_pro
     impl Drop for RestoreEnv {
         fn drop(&mut self) {
             match &self.0 {
-                Some(value) => jcode_base::env::set_var(KEY, value),
-                None => jcode_base::env::remove_var(KEY),
+                Some(value) => sench_coder_base::env::set_var(KEY, value),
+                None => sench_coder_base::env::remove_var(KEY),
             }
         }
     }
 
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _restore = RestoreEnv(std::env::var_os(KEY));
     let _enabled = HandoffEnvGuard::set("JCODE_BROWSER_HANDOFF", "1");
     let tool = BrowserTool::new();
@@ -618,10 +618,10 @@ async fn handoff_disabled_switch_removes_schema_and_rejects_execution_before_pro
         ("true", Some("0")),
         ("1", Some("1")),
     ] {
-        jcode_base::env::set_var("JCODE_BROWSER_HANDOFF", enabled);
+        sench_coder_base::env::set_var("JCODE_BROWSER_HANDOFF", enabled);
         match value {
-            Some(value) => jcode_base::env::set_var(KEY, value),
-            None => jcode_base::env::remove_var(KEY),
+            Some(value) => sench_coder_base::env::set_var(KEY, value),
+            None => sench_coder_base::env::remove_var(KEY),
         }
         let disabled = value == Some("1") || matches!(enabled, "0" | "false");
         assert_eq!(browser_handoff_disabled(), disabled);

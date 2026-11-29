@@ -5,7 +5,7 @@
 //! clouds) live in one small, testable place.
 
 use anyhow::{Context, Result};
-use jcode_provider_openrouter::{ModelInfo, ModelPricing};
+use sench_coder_provider_openrouter::{ModelInfo, ModelPricing};
 use serde_json::Value;
 
 pub(crate) fn parse_openai_compatible_models_response(raw_body: &str) -> Result<Vec<ModelInfo>> {

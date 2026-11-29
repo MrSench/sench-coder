@@ -13,7 +13,7 @@
 use crate::agent::Agent;
 use crate::protocol::ServerEvent;
 use crate::provider::RouteSelection;
-use jcode_provider_core::FailoverDecision;
+use sench_coder_provider_core::FailoverDecision;
 use std::sync::Arc;
 use tokio::sync::{Mutex, mpsc};
 
@@ -26,7 +26,7 @@ fn error_wants_failover(error: &str) -> bool {
         return true;
     }
     matches!(
-        jcode_provider_core::classify_failover_error_message(error),
+        sench_coder_provider_core::classify_failover_error_message(error),
         FailoverDecision::RetryAndMarkUnavailable
     )
 }
@@ -84,9 +84,9 @@ pub(super) fn pick_failover_target(agent: &Agent, error: &str) -> Option<Failove
 
     // Otherwise use the same shared ranking the TUI uses.
     let current_api_method = agent.session_route_api_method().unwrap_or_default();
-    let source_key = jcode_provider_core::route_pool_key(&current_api_method);
+    let source_key = sench_coder_provider_core::route_pool_key(&current_api_method);
     let pool = crate::auth::account_pool::AccountPool::load();
-    let ranked = jcode_provider_core::rank_fallback_routes(
+    let ranked = sench_coder_provider_core::rank_fallback_routes(
         &routes,
         &agent.provider_model(),
         &agent.provider_name(),
@@ -102,7 +102,7 @@ pub(super) fn pick_failover_target(agent: &Agent, error: &str) -> Option<Failove
         .find(|route| {
             let spec = RouteSelection::from_model_route(route).routed_model_spec();
             crate::provider::MultiProvider::is_failover_route_pool_approved(&spec)
-                && jcode_provider_core::route_pool_key(&route.api_method) != source_key
+                && sench_coder_provider_core::route_pool_key(&route.api_method) != source_key
         })
         .map(|route| {
             let selection = RouteSelection::from_model_route(route);
@@ -366,7 +366,7 @@ mod tests {
             "The usage limit has been reached (usage_limit_reached)"
         ));
         assert!(error_wants_failover("HTTP 429 Too Many Requests"));
-        let prompt = jcode_provider_core::ProviderFailoverPrompt {
+        let prompt = sench_coder_provider_core::ProviderFailoverPrompt {
             from_provider: "openai".into(),
             from_label: "OpenAI (a)".into(),
             to_provider: "openai".into(),
@@ -426,8 +426,8 @@ mod tests {
                 "claude-opus-5-5".into()
             }
         }
-        fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-            Some(jcode_provider_core::ResolvedCredential::ApiKey)
+        fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+            Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
         }
         fn set_model(&self, model: &str) -> anyhow::Result<()> {
             *self.on_openai.lock().unwrap() = model.starts_with("openai-api:");

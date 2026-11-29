@@ -268,7 +268,7 @@ async fn automatic_failover_revalidates_after_waiting_for_agent_lock() {
     let initial_model = provider.model();
     let selection = crate::provider::RouteSelection {
         model: "gpt-6.1-sol".to_string(),
-        runtime_key: jcode_provider_core::RuntimeKey::OpenAIOAuth,
+        runtime_key: sench_coder_provider_core::RuntimeKey::OpenAIOAuth,
         api_method: "openai-oauth@nonexistent-failover-test-account".to_string(),
         provider_label: "OpenAI".to_string(),
         detail: String::new(),
@@ -325,8 +325,8 @@ async fn automatic_failover_source_respects_current_api_pool_membership() {
         fn name(&self) -> &str {
             "OpenAI"
         }
-        fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-            Some(jcode_provider_core::ResolvedCredential::ApiKey)
+        fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+            Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
         }
         fn fork(&self) -> Arc<dyn Provider> {
             Arc::new(Self)

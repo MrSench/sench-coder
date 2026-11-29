@@ -1,1 +1,1 @@
-pub use jcode_core::stdin_detect::*;
+pub use sench_coder_core::stdin_detect::*;

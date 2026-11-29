@@ -419,7 +419,7 @@ impl MultiProvider {
         }
         let explicit = explicit_model_provider_prefix(model).is_some()
             || model.split_once(':').is_some_and(|(method, _)| {
-                jcode_provider_core::oauth_account_label(method).is_some()
+                sench_coder_provider_core::oauth_account_label(method).is_some()
             })
             || Self::openai_compatible_model_prefix(model).is_some();
         // Never resolve the active provider name as a config hint: an unused
@@ -443,7 +443,7 @@ impl MultiProvider {
                 .and_then(|id| crate::provider_catalog::openai_compatible_profile_by_id(&id))
                 .is_some_and(|profile| pool.is_member(profile.id, false));
         }
-        if self.active_resolved_credential() != Some(jcode_provider_core::ResolvedCredential::Oauth)
+        if self.active_resolved_credential() != Some(sench_coder_provider_core::ResolvedCredential::Oauth)
         {
             return false;
         }
@@ -526,7 +526,7 @@ impl MultiProvider {
             .model_routes()
             .into_iter()
             .filter_map(|route| {
-                let spec = jcode_provider_core::RouteSelection::from_model_route(&route)
+                let spec = sench_coder_provider_core::RouteSelection::from_model_route(&route)
                     .routed_model_spec();
                 let approved = route.available && Self::is_failover_route_pool_approved(&spec);
                 let (method, _) = spec.split_once(':')?;
@@ -582,7 +582,7 @@ impl MultiProvider {
                 .map(|(_, _, bare)| bare)
                 .or_else(|| {
                     model.split_once(':').and_then(|(method, bare)| {
-                        jcode_provider_core::oauth_account_label(method).map(|_| bare)
+                        sench_coder_provider_core::oauth_account_label(method).map(|_| bare)
                     })
                 })
                 .unwrap_or(model)
@@ -614,7 +614,7 @@ impl MultiProvider {
                     (
                         configured_model != Some(model.as_str()),
                         provider_preferred.as_deref() != Some(model.as_str()),
-                        jcode_provider_core::model_generation_rank(model),
+                        sench_coder_provider_core::model_generation_rank(model),
                     )
                 });
                 for (_, _, spec, _) in candidates {

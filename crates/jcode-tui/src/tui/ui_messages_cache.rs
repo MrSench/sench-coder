@@ -1,6 +1,6 @@
 use super::*;
 
-pub(super) use jcode_tui_messages::{centered_wrap_width, left_pad_lines_for_centered_mode};
+pub(super) use sench_coder_tui_messages::{centered_wrap_width, left_pad_lines_for_centered_mode};
 
 pub(crate) fn get_cached_message_lines<F>(
     msg: &DisplayMessage,
@@ -33,11 +33,11 @@ where
     if msg.title.as_deref() == Some("Todo completion") && msg.content.contains("\"completed_at\"") {
         return project(&render(msg, width, diff_mode));
     }
-    jcode_tui_messages::project_cached_message_lines(
+    sench_coder_tui_messages::project_cached_message_lines(
         msg,
         width,
         diff_mode,
-        jcode_tui_messages::MessageCacheContext {
+        sench_coder_tui_messages::MessageCacheContext {
             diagram_mode: crate::config::config().display.diagram_mode,
             centered: markdown::center_code_blocks(),
             // Message lines contain Mermaid placeholder rows. Size clicks must

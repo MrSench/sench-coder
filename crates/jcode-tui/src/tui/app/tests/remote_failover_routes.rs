@@ -28,7 +28,7 @@ fn remote_exact_failover_fixture() -> (App, crate::tui::backend::RemoteConnectio
     app.remote_provider_name = Some("Anthropic".into());
     app.remote_provider_model = Some("claude-sonnet-4".into());
     app.session.route_api_method = Some("claude-oauth@claude-otter".into());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
     let mut target = openai_oauth_route("gpt-5.4");
     target.api_method = "openai-oauth@openai-fox".into();
     app.remote_model_options = vec![target];
@@ -44,7 +44,7 @@ fn remote_exact_failover_fixture() -> (App, crate::tui::backend::RemoteConnectio
     });
     app.last_submitted_input = Some("hi".into());
     let mut remote = crate::tui::backend::RemoteConnection::dummy();
-    let prompt = jcode_provider_core::ProviderFailoverPrompt {
+    let prompt = sench_coder_provider_core::ProviderFailoverPrompt {
         from_provider: "claude".into(),
         from_label: "Anthropic".into(),
         to_provider: "openai".into(),
@@ -304,7 +304,7 @@ fn test_remote_failover_ignores_confirmation_before_request_is_sent() {
                 error: None,
                 provider_oauth_email: None,
                 provider_oauth_account_label: Some("claude-otter".into()),
-                resolved_credential: Some(jcode_provider_core::ResolvedCredential::Oauth),
+                resolved_credential: Some(sench_coder_provider_core::ResolvedCredential::Oauth),
                 reasoning_effort: None,
                 context_window: None,
             },
@@ -338,7 +338,7 @@ fn test_remote_failover_stops_when_cross_route_retry_budget_is_spent() {
             retry_attempts: App::AUTO_RETRY_MAX_ATTEMPTS,
             retry_at: None,
         });
-        let prompt = jcode_provider_core::ProviderFailoverPrompt {
+        let prompt = sench_coder_provider_core::ProviderFailoverPrompt {
             from_provider: "claude".into(),
             from_label: "Anthropic".into(),
             to_provider: "openai".into(),
@@ -428,9 +428,9 @@ fn test_remote_failover_resends_only_after_exact_confirmation() {
                         .into(),
                     ),
                     resolved_credential: Some(if mismatch == "credential" {
-                        jcode_provider_core::ResolvedCredential::ApiKey
+                        sench_coder_provider_core::ResolvedCredential::ApiKey
                     } else {
-                        jcode_provider_core::ResolvedCredential::Oauth
+                        sench_coder_provider_core::ResolvedCredential::Oauth
                     }),
                     reasoning_effort: None,
                     context_window: None,
@@ -555,7 +555,7 @@ fn test_generic_auto_fallback_skips_excluded_preferred_and_checks_source_pool() 
         // Discard the fixture's staged switch before testing a fresh error.
         app.automatic_failover_targets.clear();
         app.session.route_api_method = Some("claude-api".into());
-        app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+        app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
         let mut preferred = claude_oauth_route("claude-sonnet-4");
         preferred.api_method = "claude-oauth@claude-otter".into();
         app.remote_model_options.insert(0, preferred);
@@ -1007,7 +1007,7 @@ fn test_remote_usage_limit_failover_collapses_into_one_line_with_account() {
                     "jeremy@gmail.com".to_string(),
                 )),
                 provider_oauth_account_label: Some("openai-fox".into()),
-                resolved_credential: Some(jcode_provider_core::ResolvedCredential::Oauth),
+                resolved_credential: Some(sench_coder_provider_core::ResolvedCredential::Oauth),
                 reasoning_effort: None,
                 context_window: None,
             },

@@ -89,7 +89,7 @@ fn match_rank(
 /// only the leading matches with the rest listed by name. The first rendering
 /// that fits wins, so small results are never trimmed.
 fn fit_search_results(matches: &[McpSearchResult], budget: usize) -> Result<(String, usize)> {
-    use jcode_core::util::estimate_tokens;
+    use sench_coder_core::util::estimate_tokens;
     let render = |detailed: usize, description_chars: Option<usize>| -> Result<String> {
         let head: Vec<McpSearchResult> = matches[..detailed]
             .iter()

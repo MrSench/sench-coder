@@ -78,7 +78,7 @@ fn test_alt_shift_i_toggles_inline_images_and_persists() {
         app.status_notice(),
         Some(format!(
             "Inline images: hidden ({} to show)",
-            jcode_tui_core::keybind::alt_chord("Shift+I")
+            sench_coder_tui_core::keybind::alt_chord("Shift+I")
         ))
     );
 
@@ -1079,7 +1079,7 @@ fn test_click_on_inline_image_label_line_cycles_level() {
     use crate::tui::ui::inline_image_ui::{
         AllFit, ImageExpandLevel, InlineImageItem, build_section,
     };
-    use jcode_tui_messages::PreparedChatFrame;
+    use sench_coder_tui_messages::PreparedChatFrame;
 
     let _render_lock = scroll_render_test_lock();
     let mut app = create_test_app();
@@ -1193,7 +1193,7 @@ fn test_kitty_jitter_click_on_image_label_still_cycles_level() {
     use crate::tui::ui::inline_image_ui::{
         AllFit, ImageExpandLevel, InlineImageItem, build_section,
     };
-    use jcode_tui_messages::PreparedChatFrame;
+    use sench_coder_tui_messages::PreparedChatFrame;
 
     let _render_lock = scroll_render_test_lock();
     let mut app = create_test_app();
@@ -1548,7 +1548,7 @@ fn test_click_on_inline_image_body_cycles_level() {
     use crate::tui::ui::inline_image_ui::{
         AllFit, ImageExpandLevel, InlineImageItem, build_section,
     };
-    use jcode_tui_messages::PreparedChatFrame;
+    use sench_coder_tui_messages::PreparedChatFrame;
 
     let _render_lock = scroll_render_test_lock();
     let mut app = create_test_app();

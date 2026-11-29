@@ -26,7 +26,7 @@ fn session(id: &str, opening: Option<&str>) -> SessionInfo {
         is_debug: false,
         saved: false,
         save_label: None,
-        status: jcode_session_types::SessionStatus::Closed,
+        status: sench_coder_session_types::SessionStatus::Closed,
         needs_catchup: false,
         estimated_tokens: 1,
         first_user_prompt: opening.map(str::to_owned),

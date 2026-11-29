@@ -194,7 +194,7 @@ async fn prepare_upgrade(candidate: &Path) -> Result<UpgradeDecision> {
         path,
         metadata,
         &version,
-        jcode_build_meta::update_semver(),
+        sench_coder_build_meta::update_semver(),
         crate::runtime_activity::global(),
     )
 }

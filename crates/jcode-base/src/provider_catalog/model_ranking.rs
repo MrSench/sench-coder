@@ -3,7 +3,7 @@ use super::*;
 pub(super) fn rank_newest_released_model(
     profile_id: &str,
     resolved: &ResolvedOpenAiCompatibleProfile,
-    cache: jcode_provider_openrouter::DiskCache,
+    cache: sench_coder_provider_openrouter::DiskCache,
 ) -> Option<String> {
     let source_matches = cache
         .source_api_base

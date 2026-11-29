@@ -1,4 +1,4 @@
-//! Adapter: backend-neutral [`jcode_render_core::Document`] -> ratatui lines.
+//! Adapter: backend-neutral [`sench_coder_render_core::Document`] -> ratatui lines.
 //!
 //! This is the thin TUI-side translation layer for the shared render core. It
 //! resolves the core's semantic [`StyleRole`]/[`FillRole`] to this crate's
@@ -8,7 +8,7 @@
 //! The legacy `render_markdown*` path remains authoritative; this adapter is
 //! validated against it before any switchover.
 
-use jcode_render_core::{
+use sench_coder_render_core::{
     Alignment as CoreAlignment, BlockKind, Document, FillRole, StyleRole, StyledLine, StyledSpan,
 };
 use ratatui::layout::Alignment;
@@ -32,7 +32,7 @@ pub fn document_to_lines(doc: &Document) -> Vec<Line<'static>> {
 /// and a closing `└─`.
 fn push_code_block(
     lines: &mut Vec<Line<'static>>,
-    block: &jcode_render_core::Block,
+    block: &sench_coder_render_core::Block,
     language: Option<&str>,
 ) {
     let dim = Style::default().fg(md_dim_color());
@@ -51,7 +51,7 @@ fn push_code_block(
 
 /// Render a display-math block with the legacy frame: `┌─ math `, `│ ` gutter
 /// per source line, and a closing `└─`.
-fn push_math_display(lines: &mut Vec<Line<'static>>, block: &jcode_render_core::Block) {
+fn push_math_display(lines: &mut Vec<Line<'static>>, block: &sench_coder_render_core::Block) {
     let dim = Style::default().fg(md_dim_color());
     lines.push(Line::from(Span::styled("┌─ math ".to_string(), dim)).left_aligned());
     for sl in &block.lines {
@@ -140,9 +140,9 @@ pub fn render_markdown_via_core(text: &str) -> Vec<Line<'static>> {
 }
 
 fn parse_markdown_for_tui(text: &str) -> Document {
-    jcode_render_core::parse_markdown_with_options(
+    sench_coder_render_core::parse_markdown_with_options(
         text,
-        jcode_render_core::MarkdownParseOptions {
+        sench_coder_render_core::MarkdownParseOptions {
             show_link_urls: crate::config_snapshot().show_link_urls,
         },
     )

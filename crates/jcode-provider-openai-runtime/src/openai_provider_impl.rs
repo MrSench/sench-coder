@@ -34,7 +34,7 @@ mod canonical_logging_tests;
 /// Whether a model catalog fetch error is an auth rejection (401/403) that a
 /// token force-refresh may fix, as opposed to a network/server failure.
 fn catalog_error_is_auth_rejection(err: &anyhow::Error) -> bool {
-    err.downcast_ref::<jcode_base::provider::ModelCatalogHttpStatus>()
+    err.downcast_ref::<sench_coder_base::provider::ModelCatalogHttpStatus>()
         .is_some_and(|status| status.0 == 401 || status.0 == 403)
 }
 
@@ -58,7 +58,7 @@ impl Provider for OpenAIProvider {
 
     fn set_oauth_account(&self, label: Option<&str>) -> Result<()> {
         let selected = label
-            .map(jcode_base::auth::codex::load_credentials_for_account)
+            .map(sench_coder_base::auth::codex::load_credentials_for_account)
             .transpose()?;
         let mut credentials = self.credentials.try_write().map_err(|_| {
             anyhow::anyhow!("Cannot change OpenAI account while credentials are in use")
@@ -92,15 +92,15 @@ impl Provider for OpenAIProvider {
         if !Self::is_chatgpt_mode(&credentials) || self.is_browser_only() {
             return None;
         }
-        let accounts = jcode_base::auth::codex::list_accounts().ok()?;
-        jcode_base::auth::codex::account_label_for_credentials(&accounts, &credentials)
+        let accounts = sench_coder_base::auth::codex::list_accounts().ok()?;
+        sench_coder_base::auth::codex::account_label_for_credentials(&accounts, &credentials)
     }
 
     fn active_oauth_account_email(&self) -> Option<String> {
         let credentials = match self.credentials.try_read() {
             Ok(credentials) => credentials,
             Err(error) => {
-                jcode_base::logging::debug(&format!(
+                sench_coder_base::logging::debug(&format!(
                     "OpenAI account identity deferred while credentials are in use: {error}"
                 ));
                 return None;
@@ -109,10 +109,10 @@ impl Provider for OpenAIProvider {
         if !Self::is_chatgpt_mode(&credentials) || self.is_browser_only() {
             return None;
         }
-        let accounts = match jcode_base::auth::codex::list_accounts() {
+        let accounts = match sench_coder_base::auth::codex::list_accounts() {
             Ok(accounts) => Some(accounts),
             Err(error) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Cannot read OpenAI OAuth account identities: {error:#}"
                 ));
                 None
@@ -132,7 +132,7 @@ impl Provider for OpenAIProvider {
                 credentials
                     .id_token
                     .as_deref()
-                    .and_then(jcode_base::auth::codex::extract_email)
+                    .and_then(sench_coder_base::auth::codex::extract_email)
             })
     }
 
@@ -140,11 +140,11 @@ impl Provider for OpenAIProvider {
         self.reload_credentials_now();
     }
 
-    fn credential_mode(&self) -> jcode_provider_core::CredentialMode {
+    fn credential_mode(&self) -> sench_coder_provider_core::CredentialMode {
         self.credential_mode_snapshot()
     }
 
-    fn set_credential_mode(&self, mode: jcode_provider_core::CredentialMode) -> anyhow::Result<()> {
+    fn set_credential_mode(&self, mode: sench_coder_provider_core::CredentialMode) -> anyhow::Result<()> {
         OpenAIProvider::set_credential_mode(self, mode)
     }
 
@@ -160,7 +160,7 @@ impl Provider for OpenAIProvider {
         _resume_session_id: Option<&str>,
     ) -> Result<EventStream> {
         if let Some(label) = self.oauth_account_label() {
-            jcode_base::auth::codex::load_credentials_for_account(&label)?;
+            sench_coder_base::auth::codex::load_credentials_for_account(&label)?;
         }
         let selected_model = self.model();
         if is_chatgpt_web_model(&selected_model) {
@@ -234,8 +234,8 @@ impl Provider for OpenAIProvider {
         let canonical_fields = canonical_request_fields(&request);
         let prompt_cache_key_hash = request
             .get("prompt_cache_key")
-            .map(jcode_provider_core::fingerprint::stable_hash_json);
-        jcode_provider_core::fingerprint::log_provider_canonical_input_fields(
+            .map(sench_coder_provider_core::fingerprint::stable_hash_json);
+        sench_coder_provider_core::fingerprint::log_provider_canonical_input_fields(
             "openai",
             &model_id,
             "openai_responses_full",
@@ -283,7 +283,7 @@ impl Provider for OpenAIProvider {
             Err(_) => "account=unknown (credentials busy)".to_string(),
         };
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "request_start",
             vec![
                 ("model", model_id.clone()),
@@ -320,7 +320,7 @@ impl Provider for OpenAIProvider {
                 ),
             ],
         );
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "OpenAI limit diag: request start model={} transport_mode={} websocket_preferred={} usage=({}) provider=({})",
             model_id,
             transport_mode_snapshot.as_str(),
@@ -348,7 +348,7 @@ impl Provider for OpenAIProvider {
                         .await
                         .is_err()
                     {
-                        jcode_base::logging::debug(
+                        sench_coder_base::logging::debug(
                             "OpenAI stream consumer closed before request validation error could be delivered",
                         );
                     }
@@ -362,7 +362,7 @@ impl Provider for OpenAIProvider {
                     // and then fails falls through to a fresh-connection replay
                     // from the top, which must roll the partial output back.
                     let (attempt_tx, attempt_guard) =
-                        jcode_provider_core::attempt_tracker::track_attempt_output(tx.clone());
+                        sench_coder_provider_core::attempt_tracker::track_attempt_output(tx.clone());
                     let continuation_result = while_consumer_open(
                         &tx,
                         try_persistent_ws_continuation(
@@ -395,7 +395,7 @@ impl Provider for OpenAIProvider {
                         PersistentWsResult::TerminalError => return,
                         PersistentWsResult::Success => {
                             log_openai_stream_lifecycle(
-                                jcode_base::logging::LogLevel::Info,
+                                sench_coder_base::logging::LogLevel::Info,
                                 "persistent_reuse_success",
                                 vec![
                                     ("model", model_for_transport.clone()),
@@ -412,20 +412,20 @@ impl Provider for OpenAIProvider {
                         }
                         PersistentWsResult::NotAvailable => {
                             log_openai_stream_lifecycle(
-                                jcode_base::logging::LogLevel::Info,
+                                sench_coder_base::logging::LogLevel::Info,
                                 "persistent_reuse_unavailable",
                                 vec![
                                     ("model", model_for_transport.clone()),
                                     ("transport", "websocket".to_string()),
                                 ],
                             );
-                            jcode_base::logging::info(
+                            sench_coder_base::logging::info(
                                 "No persistent WS connection available; using fresh connection",
                             );
                         }
                         PersistentWsResult::Failed(err) => {
                             log_openai_stream_lifecycle(
-                                jcode_base::logging::LogLevel::Warn,
+                                sench_coder_base::logging::LogLevel::Warn,
                                 "persistent_reuse_failed",
                                 vec![
                                     ("model", model_for_transport.clone()),
@@ -433,7 +433,7 @@ impl Provider for OpenAIProvider {
                                     ("error", err.clone()),
                                 ],
                             );
-                            jcode_base::logging::warn(&format!(
+                            sench_coder_base::logging::warn(&format!(
                                 "Persistent WS continuation failed: {}; using fresh connection",
                                 err
                             ));
@@ -469,7 +469,7 @@ impl Provider for OpenAIProvider {
                     if attempt > 0 {
                         emit_connection_phase(
                             &tx,
-                            jcode_message_types::ConnectionPhase::Retrying {
+                            sench_coder_message_types::ConnectionPhase::Retrying {
                                 attempt: attempt + 1,
                                 max: MAX_RETRIES,
                             },
@@ -477,7 +477,7 @@ impl Provider for OpenAIProvider {
                         .await;
                     }
                     if attempt > 0 && !skip_backoff_once {
-                        let delay = jcode_provider_core::retry_after::retry_delay(
+                        let delay = sench_coder_provider_core::retry_after::retry_delay(
                             attempt,
                             RETRY_BASE_DELAY_MS,
                             next_retry_delay.take(),
@@ -488,7 +488,7 @@ impl Provider for OpenAIProvider {
                         {
                             return;
                         }
-                        jcode_base::logging::info(&format!(
+                        sench_coder_base::logging::info(&format!(
                             "Retrying OpenAI API request (attempt {}/{})",
                             attempt + 1,
                             MAX_RETRIES
@@ -511,7 +511,7 @@ impl Provider for OpenAIProvider {
                                 )
                                 .await
                                 {
-                                    jcode_base::logging::info(&format!(
+                                    sench_coder_base::logging::info(&format!(
                                         "OpenAI websocket cooldown active for model='{}' ({}s remaining); using HTTPS",
                                         model_for_transport,
                                         remaining.as_secs()
@@ -535,7 +535,7 @@ impl Provider for OpenAIProvider {
                     let transport_label = transport.as_str();
                     let attempt_started = Instant::now();
                     log_openai_stream_lifecycle(
-                        jcode_base::logging::LogLevel::Info,
+                        sench_coder_base::logging::LogLevel::Info,
                         "attempt_start",
                         vec![
                             ("model", model_for_transport.clone()),
@@ -546,7 +546,7 @@ impl Provider for OpenAIProvider {
                             ("forced_https", force_https_for_request.to_string()),
                         ],
                     );
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "OpenAI stream attempt {}/{} using transport '{}'; model='{}'; mode='{}'",
                         attempt + 1,
                         MAX_RETRIES,
@@ -561,7 +561,7 @@ impl Provider for OpenAIProvider {
                     // output back on the consumer before the retry (or HTTPS
                     // fallback) replays the response from the top.
                     let (attempt_tx, attempt_guard) =
-                        jcode_provider_core::attempt_tracker::track_attempt_output(tx.clone());
+                        sench_coder_provider_core::attempt_tracker::track_attempt_output(tx.clone());
                     let result = if use_websocket {
                         stream_response_websocket_persistent(
                             Arc::clone(&credentials),
@@ -584,7 +584,7 @@ impl Provider for OpenAIProvider {
                         let attempt_client = if attempt == 0 {
                             client.clone()
                         } else {
-                            jcode_provider_core::fresh_transport_client()
+                            sench_coder_provider_core::fresh_transport_client()
                         };
                         stream_response(
                             attempt_client,
@@ -631,7 +631,7 @@ impl Provider for OpenAIProvider {
                         }
                         Ok(()) => {
                             log_openai_stream_lifecycle(
-                                jcode_base::logging::LogLevel::Info,
+                                sench_coder_base::logging::LogLevel::Info,
                                 "attempt_success",
                                 vec![
                                     ("model", model_for_transport.clone()),
@@ -659,7 +659,7 @@ impl Provider for OpenAIProvider {
                             let fallback_reason =
                                 classify_websocket_fallback_reason(&error.to_string());
                             log_openai_stream_lifecycle(
-                                jcode_base::logging::LogLevel::Warn,
+                                sench_coder_base::logging::LogLevel::Warn,
                                 "fallback_to_https",
                                 vec![
                                     ("model", model_for_transport.clone()),
@@ -670,7 +670,7 @@ impl Provider for OpenAIProvider {
                                     ("elapsed_ms", elapsed_ms.to_string()),
                                 ],
                             );
-                            jcode_base::logging::warn(&format!(
+                            sench_coder_base::logging::warn(&format!(
                                 "WebSocket fallback after {}ms: {}",
                                 elapsed_ms, error
                             ));
@@ -700,7 +700,7 @@ impl Provider for OpenAIProvider {
                                     fallback_reason,
                                 )
                                 .await;
-                                jcode_base::logging::warn(&format!(
+                                sench_coder_base::logging::warn(&format!(
                                     "OpenAI websocket backoff for model='{}': reason='{}' streak={} cooldown={}s",
                                     model_for_transport,
                                     fallback_reason.summary(),
@@ -737,7 +737,7 @@ impl Provider for OpenAIProvider {
                                         .await;
                                 }
                                 log_openai_stream_lifecycle(
-                                    jcode_base::logging::LogLevel::Warn,
+                                    sench_coder_base::logging::LogLevel::Warn,
                                     "retry_scheduled",
                                     vec![
                                         ("model", model_for_transport.clone()),
@@ -753,19 +753,19 @@ impl Provider for OpenAIProvider {
                                 if let Some(notice) = overload_notice {
                                     emit_status_detail(&tx, notice).await;
                                 }
-                                jcode_base::logging::info(&format!(
+                                sench_coder_base::logging::info(&format!(
                                     "Transient error after {}ms, will retry: {}",
                                     elapsed_ms, error
                                 ));
                                 next_retry_delay =
-                                    jcode_provider_core::retry_after::retry_after_from_error(
+                                    sench_coder_provider_core::retry_after::retry_after_from_error(
                                         &error,
                                     );
                                 last_error = Some(error);
                                 continue;
                             }
                             log_openai_stream_lifecycle(
-                                jcode_base::logging::LogLevel::Error,
+                                sench_coder_base::logging::LogLevel::Error,
                                 "attempt_failed",
                                 vec![
                                     ("model", model_for_transport.clone()),
@@ -788,12 +788,12 @@ impl Provider for OpenAIProvider {
                             // not retrying: this loop owns its own retry and
                             // backoff, and a second retry inside it would double
                             // attempts against a possibly rate-limited endpoint.
-                            let error = match jcode_schema_dialect::learn_from_error(
+                            let error = match sench_coder_schema_dialect::learn_from_error(
                                 &error.to_string(),
-                                &jcode_schema_dialect::registry::OPENAI,
+                                &sench_coder_schema_dialect::registry::OPENAI,
                             ) {
                                 Some(explanation) => {
-                                    jcode_base::logging::warn(&format!(
+                                    sench_coder_base::logging::warn(&format!(
                                         "OpenAI tool-schema rejection: {explanation}"
                                     ));
                                     error.context(explanation)
@@ -809,7 +809,7 @@ impl Provider for OpenAIProvider {
                 // All retries exhausted
                 if let Some(e) = last_error {
                     log_openai_stream_lifecycle(
-                        jcode_base::logging::LogLevel::Error,
+                        sench_coder_base::logging::LogLevel::Error,
                         "retries_exhausted",
                         vec![
                             ("model", model_for_transport.clone()),
@@ -840,7 +840,7 @@ impl Provider for OpenAIProvider {
                 } else {
                     "unknown panic".to_string()
                 };
-                jcode_base::logging::error(&format!(
+                sench_coder_base::logging::error(&format!(
                     "OpenAI provider stream task panicked: {}",
                     msg
                 ));
@@ -889,7 +889,7 @@ impl Provider for OpenAIProvider {
         if self.is_browser_only() {
             return vec![CHATGPT_WEB_MODEL];
         }
-        jcode_provider_core::ALL_OPENAI_MODELS.to_vec()
+        sench_coder_provider_core::ALL_OPENAI_MODELS.to_vec()
     }
 
     fn available_models_for_switching(&self) -> Vec<String> {
@@ -897,15 +897,15 @@ impl Provider for OpenAIProvider {
             return vec![CHATGPT_WEB_MODEL.to_string()];
         }
         let mut models =
-            jcode_base::provider::cached_openai_model_ids_for_scope(&self.catalog_scope())
+            sench_coder_base::provider::cached_openai_model_ids_for_scope(&self.catalog_scope())
                 .unwrap_or_else(|| vec![self.model()]);
         if !models.iter().any(|model| model == CHATGPT_WEB_MODEL) {
             models.insert(0, CHATGPT_WEB_MODEL.to_string());
         }
         // Platform-API-only GPT Pro models are absent from the Codex OAuth
         // catalog by design; surface them whenever an OPENAI_API_KEY exists.
-        if jcode_base::provider::openai_platform_api_key_configured() {
-            for pro in jcode_provider_core::OPENAI_API_ONLY_PRO_MODELS {
+        if sench_coder_base::provider::openai_platform_api_key_configured() {
+            for pro in sench_coder_provider_core::OPENAI_API_ONLY_PRO_MODELS {
                 if !models.iter().any(|model| model == pro) {
                     models.push((*pro).to_string());
                 }
@@ -927,7 +927,7 @@ impl Provider for OpenAIProvider {
         {
             return false;
         }
-        let model = jcode_provider_core::model_id::canonical(&self.model());
+        let model = sench_coder_provider_core::model_id::canonical(&self.model());
         if is_chatgpt_web_model(&model) {
             return false;
         }
@@ -936,7 +936,7 @@ impl Provider for OpenAIProvider {
             .read()
             .unwrap_or_else(|p| p.into_inner());
         !tiers.contains_key(&model)
-            && !tiers.contains_key(jcode_provider_core::model_id::slash_base(&model))
+            && !tiers.contains_key(sench_coder_provider_core::model_id::slash_base(&model))
     }
 
     async fn prefetch_models(&self) -> Result<()> {
@@ -957,8 +957,8 @@ impl Provider for OpenAIProvider {
     fn set_reasoning_effort(&self, effort: &str) -> Result<()> {
         let requested = effort.trim().to_ascii_lowercase();
         if !requested.is_empty()
-            && jcode_provider_core::canonical_reasoning_effort(&requested).is_none()
-            && !jcode_base::prompt::is_swarm_effort(&requested)
+            && sench_coder_provider_core::canonical_reasoning_effort(&requested).is_none()
+            && !sench_coder_base::prompt::is_swarm_effort(&requested)
         {
             anyhow::bail!(
                 "Unsupported OpenAI reasoning effort '{}'; expected none|minimal|low|medium|high|xhigh|max|swarm",
@@ -967,7 +967,7 @@ impl Provider for OpenAIProvider {
         }
         let normalized = Self::normalize_reasoning_effort(effort);
         if let Some(requested) = normalized.as_deref()
-            && !jcode_base::prompt::is_swarm_effort(requested)
+            && !sench_coder_base::prompt::is_swarm_effort(requested)
         {
             let available = self.available_efforts();
             if !available.contains(&requested) {
@@ -977,7 +977,7 @@ impl Provider for OpenAIProvider {
                     self.model(),
                     available
                         .into_iter()
-                        .filter(|effort| !jcode_base::prompt::is_swarm_effort(effort))
+                        .filter(|effort| !sench_coder_base::prompt::is_swarm_effort(effort))
                         .collect::<Vec<_>>()
                         .join(", ")
                 );
@@ -996,12 +996,12 @@ impl Provider for OpenAIProvider {
     }
 
     fn available_efforts(&self) -> Vec<&'static str> {
-        let model = jcode_provider_core::model_id::canonical(&self.model());
+        let model = sench_coder_provider_core::model_id::canonical(&self.model());
         // Platform-API-only GPT Pro models never appear in the Codex catalog,
         // so their ladders are pinned from live Responses API behavior:
         // gpt-5-pro accepts only `high`; newer pro generations accept
         // medium/high/xhigh.
-        if jcode_provider_core::is_openai_api_only_pro_model(&model) {
+        if sench_coder_provider_core::is_openai_api_only_pro_model(&model) {
             return if model.starts_with("gpt-5-pro") {
                 vec!["high", "swarm"]
             } else {
@@ -1016,12 +1016,12 @@ impl Provider for OpenAIProvider {
         if let Some(advertised) = advertised {
             let mut efforts: Vec<&'static str> = advertised
                 .iter()
-                .filter_map(|effort| jcode_provider_core::canonical_reasoning_effort(effort))
+                .filter_map(|effort| sench_coder_provider_core::canonical_reasoning_effort(effort))
                 .collect();
             efforts.push("swarm");
             return efforts;
         }
-        jcode_provider_core::OPENAI_SELECTABLE_EFFORTS.to_vec()
+        sench_coder_provider_core::OPENAI_SELECTABLE_EFFORTS.to_vec()
     }
 
     fn service_tier(&self) -> Option<String> {
@@ -1073,7 +1073,7 @@ impl Provider for OpenAIProvider {
         match self.transport_mode.try_read() {
             Ok(mode) => Some(mode.as_str().to_string()),
             Err(error) => {
-                jcode_base::logging::debug(&format!(
+                sench_coder_base::logging::debug(&format!(
                     "OpenAI transport query deferred while settings are in use: {error}"
                 ));
                 None
@@ -1139,7 +1139,7 @@ impl Provider for OpenAIProvider {
         messages: &[ChatMessage],
         existing_summary_text: Option<&str>,
         existing_openai_encrypted_content: Option<&str>,
-    ) -> Result<jcode_provider_core::NativeCompactionResult> {
+    ) -> Result<sench_coder_provider_core::NativeCompactionResult> {
         self.native_compact_request(
             messages,
             existing_summary_text,
@@ -1150,8 +1150,8 @@ impl Provider for OpenAIProvider {
 
     fn context_window(&self) -> usize {
         let model = self.model();
-        jcode_provider_core::context_limit_for_model_with_provider(&model, Some(self.name()))
-            .unwrap_or(jcode_provider_core::DEFAULT_CONTEXT_LIMIT)
+        sench_coder_provider_core::context_limit_for_model_with_provider(&model, Some(self.name()))
+            .unwrap_or(sench_coder_provider_core::DEFAULT_CONTEXT_LIMIT)
     }
 
     fn fork(&self) -> Arc<dyn Provider> {
@@ -1160,11 +1160,11 @@ impl Provider for OpenAIProvider {
         let credentials = match self.credentials.try_read() {
             Ok(credentials) => Some(credentials.clone()),
             Err(error) => {
-                jcode_base::logging::debug(&format!("OpenAI fork loading credentials from account storage: {error}"));
+                sench_coder_base::logging::debug(&format!("OpenAI fork loading credentials from account storage: {error}"));
                 match self.load_selected_credentials(mode) {
                     Ok(credentials) => Some(credentials),
                     Err(error) => {
-                        jcode_base::logging::warn(&format!("OpenAI fork cannot load credentials, authentication will be required: {error:#}"));
+                        sench_coder_base::logging::warn(&format!("OpenAI fork cannot load credentials, authentication will be required: {error:#}"));
                         None
                     }
                 }

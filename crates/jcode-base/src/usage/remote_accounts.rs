@@ -7,8 +7,8 @@ use std::time::Instant;
 struct RemoteAccounts {
     generation: u64,
     received: Option<Instant>,
-    anthropic: Vec<jcode_protocol::AccountUsageSnapshot>,
-    openai: Vec<jcode_protocol::AccountUsageSnapshot>,
+    anthropic: Vec<sench_coder_protocol::AccountUsageSnapshot>,
+    openai: Vec<sench_coder_protocol::AccountUsageSnapshot>,
 }
 
 static REMOTE: OnceLock<Mutex<RemoteAccounts>> = OnceLock::new();
@@ -61,15 +61,15 @@ pub fn remote_account_usage_received() -> bool {
 /// Empty vectors here are an authoritative response. Use `clear_remote_account_usage`
 /// on connection changes so pending startup data remains distinguishable.
 pub fn set_remote_account_usage(
-    anthropic: Vec<jcode_protocol::AccountUsageSnapshot>,
-    openai: Vec<jcode_protocol::AccountUsageSnapshot>,
+    anthropic: Vec<sench_coder_protocol::AccountUsageSnapshot>,
+    openai: Vec<sench_coder_protocol::AccountUsageSnapshot>,
 ) {
     set_remote_account_usage_with_age(anthropic, openai, std::time::Duration::ZERO);
 }
 
 pub(super) fn set_remote_account_usage_with_age(
-    anthropic: Vec<jcode_protocol::AccountUsageSnapshot>,
-    openai: Vec<jcode_protocol::AccountUsageSnapshot>,
+    anthropic: Vec<sench_coder_protocol::AccountUsageSnapshot>,
+    openai: Vec<sench_coder_protocol::AccountUsageSnapshot>,
     age: std::time::Duration,
 ) {
     if let Ok(mut state) = REMOTE.get_or_init(Mutex::default).lock() {
@@ -84,8 +84,8 @@ pub(super) fn set_remote_account_usage_with_age(
 
 pub(super) fn import_remote_account_usage(
     generation: u64,
-    anthropic: Vec<jcode_protocol::AccountUsageSnapshot>,
-    openai: Vec<jcode_protocol::AccountUsageSnapshot>,
+    anthropic: Vec<sench_coder_protocol::AccountUsageSnapshot>,
+    openai: Vec<sench_coder_protocol::AccountUsageSnapshot>,
     age: std::time::Duration,
 ) -> bool {
     let Ok(mut state) = REMOTE.get_or_init(Mutex::default).lock() else {
@@ -98,8 +98,8 @@ impl RemoteAccounts {
     fn import_snapshot(
         &mut self,
         generation: u64,
-        anthropic: Vec<jcode_protocol::AccountUsageSnapshot>,
-        openai: Vec<jcode_protocol::AccountUsageSnapshot>,
+        anthropic: Vec<sench_coder_protocol::AccountUsageSnapshot>,
+        openai: Vec<sench_coder_protocol::AccountUsageSnapshot>,
         age: std::time::Duration,
     ) -> bool {
         if self.generation != generation || self.received.is_some() {
@@ -116,7 +116,7 @@ impl RemoteAccounts {
 pub fn remote_account_list() -> Option<(Vec<AccountUsageSnapshot>, Vec<AccountUsageSnapshot>)> {
     let state = try_remote_lock(REMOTE.get()?)?;
     state.received?;
-    let convert = |list: &[jcode_protocol::AccountUsageSnapshot]| {
+    let convert = |list: &[sench_coder_protocol::AccountUsageSnapshot]| {
         list.iter()
             .map(|data| AccountUsageSnapshot {
                 additional_windows: data.additional_windows.clone(),
@@ -251,8 +251,8 @@ mod tests {
                 .lookup(MultiAccountProviderKind::OpenAI, "local-only", now)
                 .is_none()
         );
-        state.openai.push(jcode_protocol::AccountUsageSnapshot {
-            additional_windows: vec![jcode_protocol::AccountUsageWindow {
+        state.openai.push(sench_coder_protocol::AccountUsageSnapshot {
+            additional_windows: vec![sench_coder_protocol::AccountUsageWindow {
                 label: "Future monthly".into(),
                 usage_ratio: 0.23,
                 resets_at: None,

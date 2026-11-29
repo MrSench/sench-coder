@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn forced_refresh_with_pinned_model_reports_failure_and_keeps_cache() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let previous = std::env::var_os("JCODE_COPILOT_MODEL");
     // SAFETY: all environment-mutating provider tests use lock_test_env.
     unsafe { std::env::set_var("JCODE_COPILOT_MODEL", "pinned-model") };
@@ -41,7 +41,7 @@ fn forced_refresh_with_pinned_model_reports_failure_and_keeps_cache() {
 
 fn make_test_provider(fetched: Vec<String>) -> CopilotApiProvider {
     CopilotApiProvider {
-        client: jcode_base::provider::shared_http_client(),
+        client: sench_coder_base::provider::shared_http_client(),
         model: Arc::new(RwLock::new(DEFAULT_MODEL.to_string())),
         github_token: "test-token".to_string(),
         bearer_token: Arc::new(tokio::sync::RwLock::new(None)),
@@ -152,71 +152,71 @@ fn only_gpt_5_6_family_uses_responses_api() {
 #[test]
 fn context_window_handles_dot_and_dash_names() {
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "claude-opus-4.6",
             Some("copilot")
         ),
         Some(200_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "claude-opus-4-6",
             Some("copilot")
         ),
         Some(200_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "claude-opus-4.6-fast",
             Some("copilot")
         ),
         Some(200_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "claude-sonnet-4.6",
             Some("copilot")
         ),
         Some(128_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "claude-sonnet-4-6",
             Some("copilot")
         ),
         Some(128_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider("gpt-5.4", Some("copilot")),
+        sench_coder_base::provider::context_limit_for_model_with_provider("gpt-5.4", Some("copilot")),
         Some(128_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider("gpt-5.4-pro", Some("copilot")),
+        sench_coder_base::provider::context_limit_for_model_with_provider("gpt-5.4-pro", Some("copilot")),
         Some(128_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "gpt-5.3-codex",
             Some("copilot")
         ),
         Some(128_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "gemini-3-pro-preview",
             Some("copilot")
         ),
         Some(1_000_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "gemini-2.5-pro",
             Some("copilot")
         ),
         Some(1_000_000)
     );
     assert_eq!(
-        jcode_base::provider::context_limit_for_model_with_provider(
+        sench_coder_base::provider::context_limit_for_model_with_provider(
             "unknown-model",
             Some("copilot")
         ),

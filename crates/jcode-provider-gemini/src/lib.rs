@@ -1,5 +1,5 @@
 use anyhow::Result;
-use jcode_message_types::{ContentBlock, Message, Role, ToolCall, ToolDefinition};
+use sench_coder_message_types::{ContentBlock, Message, Role, ToolCall, ToolDefinition};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::HashSet;
@@ -684,7 +684,7 @@ pub fn build_tools(tools: &[ToolDefinition]) -> Option<Vec<GeminiTool>> {
 /// allow-list: a deny-list can only contain keywords that have already taken
 /// the provider down for somebody.
 pub fn gemini_compatible_schema(schema: &Value) -> Value {
-    jcode_schema_dialect::normalize(schema, &jcode_schema_dialect::registry::GEMINI)
+    sench_coder_schema_dialect::normalize(schema, &sench_coder_schema_dialect::registry::GEMINI)
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -737,12 +737,12 @@ pub struct VertexGenerateContentResponse {
 
 impl CodeAssistGenerateResponse {
     /// Never infer attribution from a requested model or a catalog alias.
-    pub fn resolved_model_event(&self) -> Option<jcode_message_types::StreamEvent> {
+    pub fn resolved_model_event(&self) -> Option<sench_coder_message_types::StreamEvent> {
         let model = self.response.as_ref()?.model_version.as_ref()?;
         if model.trim().is_empty() {
             return None;
         }
-        Some(jcode_message_types::StreamEvent::ResolvedModel {
+        Some(sench_coder_message_types::StreamEvent::ResolvedModel {
             model: model.clone(),
         })
     }
@@ -1008,7 +1008,7 @@ mod tests {
 
     #[test]
     fn resolved_model_only_uses_returned_model_version() {
-        use jcode_message_types::StreamEvent;
+        use sench_coder_message_types::StreamEvent;
         let response: super::CodeAssistGenerateResponse = serde_json::from_value(
             serde_json::json!({"response": {"modelVersion": "gemini-actual-001"}}),
         )

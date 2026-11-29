@@ -7,7 +7,7 @@ fn legacy_text_fallback(
     item: &Value,
     call_input: Option<&Value>,
 ) -> Option<String> {
-    let display = jcode_message_types::provider_native::provider_native_display(provider, item)?;
+    let display = sench_coder_message_types::provider_native::provider_native_display(provider, item)?;
     let output = display.output?;
     let query = display
         .input
@@ -24,7 +24,7 @@ fn legacy_text_fallback(
 }
 
 pub(super) fn legacy_downgrade_native_replay(messages: &mut [ApiMessage]) -> bool {
-    use jcode_message_types::provider_native;
+    use sench_coder_message_types::provider_native;
     let mut changed = false;
     for message in messages.iter_mut() {
         let mut call_inputs: std::collections::HashMap<String, Value> =
@@ -79,7 +79,7 @@ pub(super) fn legacy_format_content_blocks_with_native(
     for block in blocks {
         match block {
             ContentBlock::ProviderNative { provider, item } => {
-                use jcode_message_types::provider_native;
+                use sench_coder_message_types::provider_native;
                 let display = provider_native::provider_native_display(provider, item);
                 if let Some(display) = &display
                     && display.output.is_none()

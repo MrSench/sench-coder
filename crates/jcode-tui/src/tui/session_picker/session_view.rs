@@ -393,7 +393,7 @@ pub(crate) fn draw_session_view(
     view: &SessionView<'_>,
 ) -> (
     crate::tui::ui::SecondaryGeometry,
-    Option<std::sync::Arc<jcode_tui_messages::PreparedChatFrame>>,
+    Option<std::sync::Arc<sench_coder_tui_messages::PreparedChatFrame>>,
 ) {
     use ratatui::{Terminal, backend::TestBackend};
     if area.width == 0 || area.height == 0 {
@@ -402,7 +402,7 @@ pub(crate) fn draw_session_view(
     let center = crate::tui::markdown::center_code_blocks();
     let (rendered, geometry) = crate::tui::markdown::with_center_code_blocks(center, || {
         crate::tui::ui::with_secondary_render(|| {
-            jcode_tui_mermaid::with_image_frame_offset(area.x, area.y, || {
+            sench_coder_tui_mermaid::with_image_frame_offset(area.x, area.y, || {
                 let mut terminal = super::preview_result(
                     Terminal::new(TestBackend::new(area.width, area.height)),
                     "preview terminal initialization",

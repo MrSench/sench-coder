@@ -1,11 +1,11 @@
 [package]
-name = "jcode-provider-antigravity-runtime"
+name = "sench-coder-provider-antigravity-runtime"
 version = "0.1.0"
 edition = "2024"
 description = "Antigravity provider runtime (Google Cloud Code multiplexed Gemini/Claude backend) for jcode, kept downstream of jcode-base so provider edits do not rebuild the app spine"
 
 [lib]
-name = "jcode_provider_antigravity_runtime"
+name = "sench_coder_provider_antigravity_runtime"
 path = "src/lib.rs"
 
 [dependencies]
@@ -16,12 +16,12 @@ chrono = { version = "0.4", features = ["serde"] }
 # features (embeddings/bedrock). Runtime crates must not re-enable them via
 # feature unification, or --no-default-features release targets (e.g. Windows
 # ARM64, which cannot build tract-linalg asm) break.
-jcode-base = { path = "../jcode-base", default-features = false }
-jcode-message-types = { path = "../jcode-message-types" }
-jcode-provider-antigravity = { path = "../jcode-provider-antigravity" }
-jcode-provider-core = { path = "../jcode-provider-core" }
-jcode-provider-gemini = { path = "../jcode-provider-gemini" }
-jcode-schema-dialect = { path = "../jcode-schema-dialect" }
+sench-coder-base = { path = "../jcode-base", default-features = false }
+sench-coder-message-types = { path = "../jcode-message-types" }
+sench-coder-provider-antigravity = { path = "../jcode-provider-antigravity" }
+sench-coder-provider-core = { path = "../jcode-provider-core" }
+sench-coder-provider-gemini = { path = "../jcode-provider-gemini" }
+sench-coder-schema-dialect = { path = "../jcode-schema-dialect" }
 reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "charset", "http2", "system-proxy", "rustls-tls", "rustls-tls-native-roots"] }
 serde_json = "1"
 tokio = { version = "1", features = ["sync", "time", "rt"] }
@@ -30,5 +30,5 @@ uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
 # The migrated antigravity tests use jcode-base's test-env sandbox.
-jcode-base = { path = "../jcode-base", default-features = false, features = ["test-support"] }
+sench-coder-base = { path = "../jcode-base", default-features = false, features = ["test-support"] }
 tempfile = "3"

@@ -87,25 +87,25 @@ fn opted_in_transcript_payload_contains_full_structured_messages() {
 #[test]
 fn test_opt_out_env_var() {
     let _guard = lock_test_env();
-    jcode_core::env::set_var("JCODE_NO_TELEMETRY", "1");
+    sench_coder_core::env::set_var("JCODE_NO_TELEMETRY", "1");
     assert!(!is_enabled());
-    jcode_core::env::remove_var("JCODE_NO_TELEMETRY");
+    sench_coder_core::env::remove_var("JCODE_NO_TELEMETRY");
 }
 
 #[test]
 fn test_do_not_track() {
     let _guard = lock_test_env();
-    jcode_core::env::set_var("DO_NOT_TRACK", "1");
+    sench_coder_core::env::set_var("DO_NOT_TRACK", "1");
     assert!(!is_enabled());
-    jcode_core::env::remove_var("DO_NOT_TRACK");
+    sench_coder_core::env::remove_var("DO_NOT_TRACK");
 }
 
 #[test]
 fn false_opt_out_values_keep_telemetry_enabled() {
     let _guard = lock_test_env();
     for value in ["", "0", "false", "no", "off"] {
-        jcode_core::env::set_var("JCODE_NO_TELEMETRY", value);
-        jcode_core::env::set_var("DO_NOT_TRACK", value);
+        sench_coder_core::env::set_var("JCODE_NO_TELEMETRY", value);
+        sench_coder_core::env::set_var("DO_NOT_TRACK", value);
         assert!(is_enabled(), "{value:?} should not opt out");
     }
 }

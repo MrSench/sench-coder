@@ -7,11 +7,11 @@
 //!
 //! Docs: <https://platform.openai.com/docs/guides/tools-web-search>
 
-use jcode_base::config::WebSearchConfig;
-use jcode_message_types::ToolDefinition;
+use sench_coder_base::config::WebSearchConfig;
+use sench_coder_message_types::ToolDefinition;
 use serde_json::{Value, json};
 
-use jcode_message_types::provider_native::is_builtin_local_websearch;
+use sench_coder_message_types::provider_native::is_builtin_local_websearch;
 /// OpenAI's own Responses API base. Custom gateways may not implement hosted
 /// tools, so they keep the local tool.
 const FIRST_PARTY_API_BASE: &str = "https://api.openai.com/v1";
@@ -43,7 +43,7 @@ pub(crate) fn hosted_tool(config: &WebSearchConfig) -> Value {
 /// the ChatGPT/Codex OAuth backend, or the first-party API-key endpoint.
 pub(crate) fn first_party_backend(is_chatgpt_mode: bool) -> bool {
     is_chatgpt_mode
-        || jcode_base::provider::openai::resolve_api_base().trim_end_matches('/')
+        || sench_coder_base::provider::openai::resolve_api_base().trim_end_matches('/')
             == FIRST_PARTY_API_BASE
 }
 
@@ -80,14 +80,14 @@ pub(crate) fn hosted_tools_for_request(
     tools: &[ToolDefinition],
 ) -> Vec<Value> {
     hosted_tools_with_config(
-        &jcode_base::config::config().websearch,
+        &sench_coder_base::config::config().websearch,
         model_id,
         first_party_backend(is_chatgpt_mode),
         tools,
     )
 }
 
-pub(crate) use jcode_provider_openai::downgrade_web_search_calls;
+pub(crate) use sench_coder_provider_openai::downgrade_web_search_calls;
 
 /// Drop jcode's local search tool when the hosted tool replaces it.
 pub(crate) fn without_local_websearch<'a>(
@@ -109,8 +109,8 @@ pub(crate) fn without_local_websearch<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_base::config::WebSearchEngine;
-    use jcode_message_types::provider_native::LOCAL_WEBSEARCH_DESCRIPTION;
+    use sench_coder_base::config::WebSearchEngine;
+    use sench_coder_message_types::provider_native::LOCAL_WEBSEARCH_DESCRIPTION;
 
     fn native_config() -> WebSearchConfig {
         WebSearchConfig {

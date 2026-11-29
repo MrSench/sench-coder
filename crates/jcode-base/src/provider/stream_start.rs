@@ -37,7 +37,7 @@ async fn await_stream_start(mut stream: EventStream) -> Result<EventStream> {
             retry_after_secs,
         } = event
         {
-            return Err(jcode_agent_runtime::StreamError::new(message, retry_after_secs).into());
+            return Err(sench_coder_agent_runtime::StreamError::new(message, retry_after_secs).into());
         }
         let accepted = match &event {
             StreamEvent::ConnectionPhase { phase } => matches!(
@@ -101,7 +101,7 @@ mod tests {
             .err()
             .expect("startup error");
         assert_eq!(
-            err.downcast_ref::<jcode_agent_runtime::StreamError>()
+            err.downcast_ref::<sench_coder_agent_runtime::StreamError>()
                 .expect("typed stream error")
                 .retry_after_secs,
             Some(60)

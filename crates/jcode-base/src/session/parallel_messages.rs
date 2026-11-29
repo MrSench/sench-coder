@@ -10,7 +10,7 @@
 //! deserializer (`from_str`, readers, `from_value`). Measured on a 35MB
 //! session, the owned scan costs 14-25ms versus 11ms borrowed.
 
-use jcode_session_types::StoredMessage;
+use sench_coder_session_types::StoredMessage;
 use serde::de::{Deserializer, Error as _, SeqAccess, Visitor};
 use serde_json::value::RawValue;
 use std::fmt;

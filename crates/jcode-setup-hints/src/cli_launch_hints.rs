@@ -68,7 +68,7 @@ pub(super) fn install_available() -> Result<Vec<String>> {
             .with_context(|| format!("installing {} SessionStart hook", source.label()))
         {
             Ok(()) => installed.push(source.label().to_string()),
-            Err(err) => jcode_logging::warn(&format!(
+            Err(err) => sench_coder_logging::warn(&format!(
                 "could not install {} launch-shortcut reminder: {err}",
                 source.label()
             )),
@@ -200,7 +200,7 @@ fn install_hook(path: &Path, source: CliSource) -> Result<()> {
     std::fs::create_dir_all(parent)?;
     let mut bytes = serde_json::to_vec_pretty(&root)?;
     bytes.push(b'\n');
-    jcode_storage::write_bytes(path, &bytes)
+    sench_coder_storage::write_bytes(path, &bytes)
         .with_context(|| format!("writing {}", path.display()))?;
     Ok(())
 }

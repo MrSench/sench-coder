@@ -133,7 +133,7 @@ fn runtime_commands_are_capability_gated_and_never_send_a_prompt() {
     assert_eq!(frames.len(), 1);
     assert_eq!(frames[0].reply_to, Some(501));
     assert!(
-        matches!(&frames[0].event, ApiEvent::RuntimeCommandResult { session_id, command: jcode_harness_api::RuntimeCommand::Memory, .. } if session_id == "s1")
+        matches!(&frames[0].event, ApiEvent::RuntimeCommandResult { session_id, command: sench_coder_harness_api::RuntimeCommand::Memory, .. } if session_id == "s1")
     );
 }
 
@@ -1596,7 +1596,7 @@ fn model_usage_before_catalog_is_retained_and_legacy_routes_stay_optional() {
         "available_model_routes":[route.clone()]}),
     );
     assert_eq!(state.available_routes[0].usage.as_ref().unwrap().count, 1);
-    let legacy: jcode_harness_api::ModelRouteInfo = serde_json::from_value(route).unwrap();
+    let legacy: sench_coder_harness_api::ModelRouteInfo = serde_json::from_value(route).unwrap();
     assert_eq!(legacy.usage, None);
     assert!(serde_json::to_value(legacy).unwrap().get("usage").is_none());
     assert!(
@@ -3296,15 +3296,15 @@ fn history_response_stats_old_and_malformed_fields_are_optional() {
 
 #[test]
 fn history_response_stats_cross_real_render_protocol_and_sdk_boundary() {
-    let mut session = jcode_base::session::Session::create(None, None);
+    let mut session = sench_coder_base::session::Session::create(None, None);
     session.messages = serde_json::from_value(json!([
         {"id":"u","role":"user","content":[{"type":"text","text":"question"}]},
         {"id":"a","role":"assistant","content":[{"type":"text","text":"answer"}],
             "token_usage":{"input_tokens":123,"output_tokens":45,"cache_read_input_tokens":7,"cache_creation_input_tokens":8}}
     ])).unwrap();
-    let legacy: Vec<_> = jcode_base::session::render_messages(&session)
+    let legacy: Vec<_> = sench_coder_base::session::render_messages(&session)
         .into_iter()
-        .map(|row| jcode_base::protocol::HistoryMessage {
+        .map(|row| sench_coder_base::protocol::HistoryMessage {
             role: row.role,
             content: row.content,
             tool_calls: None,
@@ -3532,12 +3532,12 @@ fn hidden_system_reminder_is_forwarded_without_visible_content_or_no_reply() {
 fn session_list_exposes_durable_edit_stats_without_phantom_sidecar_sessions() {
     let home = ScopedJcodeHome::new("edit-stats-list");
     write_session_record(&home.path, "session_edits", Path::new("/workspace"));
-    let stats = jcode_harness_api::SessionEditStats {
+    let stats = sench_coder_harness_api::SessionEditStats {
         added: 42,
         removed: 9,
         approximate: false,
     };
-    jcode_harness_api::record_session_edit(&home.path.join("sessions"), "session_edits", stats)
+    sench_coder_harness_api::record_session_edit(&home.path.join("sessions"), "session_edits", stats)
         .unwrap();
     let mut state = BridgeState::default();
     let out = state.api_request_to_legacy(&json!({"req":"list_sessions","id":77}));
@@ -3551,7 +3551,7 @@ fn session_list_exposes_durable_edit_stats_without_phantom_sidecar_sessions() {
     assert_eq!(sessions[0].session_id, "session_edits");
     assert_eq!(sessions[0].edit_stats, Some(stats));
     // Repeated refresh reads the updated sidecar, without a daemon restart.
-    jcode_harness_api::record_session_edit(&home.path.join("sessions"), "session_edits", stats)
+    sench_coder_harness_api::record_session_edit(&home.path.join("sessions"), "session_edits", stats)
         .unwrap();
     let out = state.api_request_to_legacy(&json!({"req":"list_sessions","id":78}));
     let Outbound::Reply(frame) = &out[0] else {

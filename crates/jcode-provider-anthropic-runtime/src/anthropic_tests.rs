@@ -8,7 +8,7 @@ struct EnvVarGuard {
 impl EnvVarGuard {
     fn set(key: &'static str, value: impl AsRef<std::ffi::OsStr>) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::set_var(key, value);
+        sench_coder_base::env::set_var(key, value);
         Self { key, previous }
     }
 
@@ -23,9 +23,9 @@ impl EnvVarGuard {
 impl Drop for EnvVarGuard {
     fn drop(&mut self) {
         if let Some(previous) = self.previous.take() {
-            jcode_base::env::set_var(self.key, previous);
+            sench_coder_base::env::set_var(self.key, previous);
         } else {
-            jcode_base::env::remove_var(self.key);
+            sench_coder_base::env::remove_var(self.key);
         }
     }
 }
@@ -273,7 +273,7 @@ fn test_anthropic_signed_thinking_replayed_in_request_blocks() {
 #[tokio::test]
 #[ignore = "live smoke: requires ANTHROPIC_API_KEY, or set JCODE_LIVE_ANTHROPIC_ALLOW_OAUTH=1 to use Claude OAuth credentials"]
 async fn live_anthropic_reasoning_smoke() -> Result<()> {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let using_api_key = std::env::var_os("ANTHROPIC_API_KEY").is_some();
     let allow_oauth = std::env::var_os("JCODE_LIVE_ANTHROPIC_ALLOW_OAUTH").is_some();
     if !using_api_key && !allow_oauth {
@@ -1325,38 +1325,38 @@ async fn test_sanitize_dangling_tool_ids_with_dots() {
 /// mapping here would surface an inaccurate auth method to the user.
 #[test]
 fn credential_mode_runtime_provider_identity_round_trips() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let previous = std::env::var_os("JCODE_RUNTIME_PROVIDER");
 
-    jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", "claude");
+    sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", "claude");
     assert_eq!(
-        AnthropicCredentialMode::from_runtime_env(jcode_provider_core::DualAuthProvider::Anthropic),
+        AnthropicCredentialMode::from_runtime_env(sench_coder_provider_core::DualAuthProvider::Anthropic),
         AnthropicCredentialMode::OAuth,
         "OAuth selection must surface as the OAuth runtime identity"
     );
 
-    jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", "claude-api");
+    sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", "claude-api");
     assert_eq!(
-        AnthropicCredentialMode::from_runtime_env(jcode_provider_core::DualAuthProvider::Anthropic),
+        AnthropicCredentialMode::from_runtime_env(sench_coder_provider_core::DualAuthProvider::Anthropic),
         AnthropicCredentialMode::ApiKey,
         "API-key selection must surface as the API-key runtime identity"
     );
 
     match previous {
-        Some(value) => jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", value),
-        None => jcode_base::env::remove_var("JCODE_RUNTIME_PROVIDER"),
+        Some(value) => sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", value),
+        None => sench_coder_base::env::remove_var("JCODE_RUNTIME_PROVIDER"),
     }
 }
 
 #[tokio::test]
 async fn auto_mode_falls_back_to_api_key_when_oauth_is_expired() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().unwrap();
     let _home = EnvVarGuard::set("JCODE_HOME", temp.path());
     let _api_key = EnvVarGuard::set("ANTHROPIC_API_KEY", "test-anthropic-api-key");
     let _runtime = EnvVarGuard::set("JCODE_RUNTIME_PROVIDER", "auto");
 
-    jcode_base::auth::claude::upsert_account(jcode_base::auth::claude::AnthropicAccount {
+    sench_coder_base::auth::claude::upsert_account(sench_coder_base::auth::claude::AnthropicAccount {
         label: "claude-1".to_string(),
         access: "expired-oauth-access".to_string(),
         refresh: String::new(),
@@ -1382,7 +1382,7 @@ async fn auto_mode_falls_back_to_api_key_when_oauth_is_expired() {
     );
     assert_eq!(
         provider.active_resolved_credential(),
-        Some(jcode_provider_core::ResolvedCredential::ApiKey),
+        Some(sench_coder_provider_core::ResolvedCredential::ApiKey),
         "Auto must expose the actual API fallback rather than credential presence"
     );
     assert_eq!(provider.fork().active_resolved_credential(), None);
@@ -1392,13 +1392,13 @@ async fn auto_mode_falls_back_to_api_key_when_oauth_is_expired() {
 
 #[tokio::test]
 async fn explicit_oauth_mode_does_not_silently_fall_back_to_api_key() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().unwrap();
     let _home = EnvVarGuard::set("JCODE_HOME", temp.path());
     let _api_key = EnvVarGuard::set("ANTHROPIC_API_KEY", "test-anthropic-api-key");
     let _runtime = EnvVarGuard::set("JCODE_RUNTIME_PROVIDER", "claude");
 
-    jcode_base::auth::claude::upsert_account(jcode_base::auth::claude::AnthropicAccount {
+    sench_coder_base::auth::claude::upsert_account(sench_coder_base::auth::claude::AnthropicAccount {
         label: "claude-1".to_string(),
         access: "expired-oauth-access".to_string(),
         refresh: String::new(),
@@ -1416,7 +1416,7 @@ async fn explicit_oauth_mode_does_not_silently_fall_back_to_api_key() {
     );
     assert_eq!(
         provider.active_resolved_credential(),
-        Some(jcode_provider_core::ResolvedCredential::Oauth)
+        Some(sench_coder_provider_core::ResolvedCredential::Oauth)
     );
 
     let error = provider.get_access_token().await.unwrap_err().to_string();
@@ -1425,15 +1425,15 @@ async fn explicit_oauth_mode_does_not_silently_fall_back_to_api_key() {
 
 #[tokio::test]
 async fn rejected_refresh_preserves_access_until_real_expiry() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().unwrap();
     let _home = EnvVarGuard::set("JCODE_HOME", temp.path());
     let _runtime = EnvVarGuard::set("JCODE_RUNTIME_PROVIDER", "claude");
     let refresh = "test-permanently-rejected-refresh";
-    jcode_base::auth::refresh_state::record_permanent_rejection("claude", refresh, "invalid_grant")
+    sench_coder_base::auth::refresh_state::record_permanent_rejection("claude", refresh, "invalid_grant")
         .unwrap();
     for expired in [false, true] {
-        jcode_base::auth::claude::upsert_account(jcode_base::auth::claude::AnthropicAccount {
+        sench_coder_base::auth::claude::upsert_account(sench_coder_base::auth::claude::AnthropicAccount {
             label: "claude-otter".into(),
             access: "test-live-access".into(),
             refresh: refresh.into(),
@@ -1545,9 +1545,9 @@ fn detects_anthropic_model_not_found_errors() {
 fn anthropic_fallback_prefers_best_available_and_skips_tried_and_retired() {
     // The fallback logic reads the process-global model catalog; lock and
     // reset it so fixture models hydrated by other tests cannot leak in.
-    let _guard = jcode_base::storage::lock_test_env();
-    jcode_base::provider::models::reset_model_catalog_services_for_tests();
-    let known = jcode_base::provider::known_anthropic_model_ids();
+    let _guard = sench_coder_base::storage::lock_test_env();
+    sench_coder_base::provider::models::reset_model_catalog_services_for_tests();
+    let known = sench_coder_base::provider::known_anthropic_model_ids();
     assert!(
         !known.is_empty(),
         "expected a non-empty Anthropic model catalog"
@@ -1587,8 +1587,8 @@ fn anthropic_fallback_honors_server_recommendation() {
     // The recommendation matcher scores hints against the process-global model
     // catalog; lock and reset it so fixture models hydrated by other tests
     // (e.g. claude-opus-5-preview) cannot outrank the real catalog entries.
-    let _guard = jcode_base::storage::lock_test_env();
-    jcode_base::provider::models::reset_model_catalog_services_for_tests();
+    let _guard = sench_coder_base::storage::lock_test_env();
+    sench_coder_base::provider::models::reset_model_catalog_services_for_tests();
     // The real 404 body recommends a specific replacement model. We must honor
     // it over the generic quality ranking.
     let body = "anthropic api error (404 not found): {\"type\":\"error\",\"error\":{\"type\":\"not_found_error\",\"message\":\"claude fable 5 is not available. please use opus 4.8. learn more: https://anthropic.com\"}}";
@@ -1670,8 +1670,8 @@ fn fable_quota_fallback_selects_the_best_available_opus() {
         "unexpected fallback: {fallback}"
     );
 
-    let candidates = jcode_base::provider::cached_anthropic_model_ids()
-        .unwrap_or_else(jcode_base::provider::known_anthropic_model_ids);
+    let candidates = sench_coder_base::provider::cached_anthropic_model_ids()
+        .unwrap_or_else(sench_coder_base::provider::known_anthropic_model_ids);
     let best_rank = candidates
         .iter()
         .filter(|model| model.to_ascii_lowercase().contains("claude-opus"))
@@ -1684,8 +1684,8 @@ fn fable_quota_fallback_selects_the_best_available_opus() {
 
 #[test]
 fn model_scoped_usage_routes_only_exhausted_fable_to_opus() {
-    let usage = jcode_base::usage::UsageData {
-        model_scoped: vec![jcode_base::usage::ModelScopedUsageWindow {
+    let usage = sench_coder_base::usage::UsageData {
+        model_scoped: vec![sench_coder_base::usage::ModelScopedUsageWindow {
             model_name: "Fable".to_string(),
             utilization: 1.0,
             resets_at: Some((chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339()),
@@ -1703,8 +1703,8 @@ fn model_scoped_usage_routes_only_exhausted_fable_to_opus() {
         "an exhausted Fable scope must not reroute an explicitly selected Opus"
     );
 
-    let available = jcode_base::usage::UsageData {
-        model_scoped: vec![jcode_base::usage::ModelScopedUsageWindow {
+    let available = sench_coder_base::usage::UsageData {
+        model_scoped: vec![sench_coder_base::usage::ModelScopedUsageWindow {
             model_name: "Fable".to_string(),
             utilization: 0.98,
             resets_at: None,
@@ -1756,7 +1756,7 @@ fn ping_keepalive_emits_streaming_phase_event() {
         events.iter().any(|e| matches!(
             e,
             StreamEvent::ConnectionPhase {
-                phase: jcode_message_types::ConnectionPhase::Streaming
+                phase: sench_coder_message_types::ConnectionPhase::Streaming
             }
         )),
         "expected ping to emit a Streaming ConnectionPhase event, got {events:?}"
@@ -1981,7 +1981,7 @@ fn opus_55_request_json_supports_api_and_oauth_without_forced_tools() {
                         );
                     let request = ApiRequest {
                         model: model.to_string(),
-                        max_tokens: jcode_provider_core::anthropic::anthropic_max_output_tokens(
+                        max_tokens: sench_coder_provider_core::anthropic::anthropic_max_output_tokens(
                             model,
                         ),
                         system: None,

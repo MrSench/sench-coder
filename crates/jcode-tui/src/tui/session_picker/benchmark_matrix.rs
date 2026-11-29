@@ -94,8 +94,8 @@ fn navigate(picker: &mut SessionPicker, code: KeyCode) -> Duration {
 }
 
 fn clear_renderer_caches() {
-    jcode_tui_messages::clear_message_cache();
-    jcode_tui_markdown::clear_highlight_cache();
+    sench_coder_tui_messages::clear_message_cache();
+    sench_coder_tui_markdown::clear_highlight_cache();
     // Assistant auxiliary cache is private to ui_prepare. Distinct transcript
     // IDs/content per sample below prevent its message-key reuse. These are
     // cold Jcode renderer caches, NOT cold disk/OS caches.

@@ -325,12 +325,12 @@ impl Provider for SwitchableMockProvider {
         }
     }
 
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
         Some(
             if self.active_provider.lock().unwrap().as_str() == "openai" {
-                jcode_provider_core::ResolvedCredential::Oauth
+                sench_coder_provider_core::ResolvedCredential::Oauth
             } else {
-                jcode_provider_core::ResolvedCredential::ApiKey
+                sench_coder_provider_core::ResolvedCredential::ApiKey
             },
         )
     }
@@ -896,8 +896,8 @@ impl Provider for DualMethodMockProvider {
         "claude-sonnet-4".to_string()
     }
 
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        jcode_provider_core::AuthRoute::parse(&self.api_method.lock().unwrap())
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        sench_coder_provider_core::AuthRoute::parse(&self.api_method.lock().unwrap())
             .map(|route| route.resolved_credential())
     }
 
@@ -1050,12 +1050,12 @@ fn test_fallback_uses_remote_openai_credential_over_stale_route() {
 
         for (credential, active_method, alternative) in [
             (
-                jcode_provider_core::ResolvedCredential::ApiKey,
+                sench_coder_provider_core::ResolvedCredential::ApiKey,
                 "openai-api",
                 "openai-oauth",
             ),
             (
-                jcode_provider_core::ResolvedCredential::Oauth,
+                sench_coder_provider_core::ResolvedCredential::Oauth,
                 "openai-oauth",
                 "openai-api",
             ),
@@ -1086,7 +1086,7 @@ fn test_fallback_uses_remote_openai_credential_over_stale_route() {
             );
         }
 
-        app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+        app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
         app.session.route_api_method = Some("openai-oauth".to_string());
         app.remote_model_options
             .retain(|route| route.api_method == "openai-api");

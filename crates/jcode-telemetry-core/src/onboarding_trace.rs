@@ -27,7 +27,7 @@
 //! contains no content by construction.
 
 use crate::state_support::{current_session_id, new_event_id, version};
-use jcode_usage_types::{OnboardingTraceEvent, OnboardingTraceStep};
+use sench_coder_usage_types::{OnboardingTraceEvent, OnboardingTraceStep};
 use std::collections::BTreeMap;
 use std::time::Instant;
 

@@ -5,7 +5,7 @@
 //!
 //! Records for N seconds (default 4) after the simulated press. Prints only
 //! stage timings and transcript length, never audio or transcript text.
-use jcode_voice::{NariEvent, NariRecording, nari_api_key, timing};
+use sench_coder_voice::{NariEvent, NariRecording, nari_api_key, timing};
 use std::{
     sync::{Arc, atomic::AtomicBool},
     time::{Duration, Instant},
@@ -19,7 +19,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(|s| s.parse())
         .transpose()?
         .unwrap_or(4);
-    let key = nari_api_key().ok_or(jcode_voice::VoiceError::NariNotConfigured)?;
+    let key = nari_api_key().ok_or(sench_coder_voice::VoiceError::NariNotConfigured)?;
     timing::begin();
     let recording = NariRecording::start_cancellable(Arc::new(AtomicBool::new(false)), &key)?;
     timing::mark("start_cancellable returned");

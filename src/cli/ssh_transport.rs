@@ -638,7 +638,7 @@ async fn bridge_stream<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
     let handshake = NativeHandshake {
         kind: "jcode-native-stdio".into(),
         protocol: PROTOCOL,
-        version: jcode_build_meta::version().to_string(),
+        version: sench_coder_build_meta::version().to_string(),
         working_dir: std::env::current_dir()?.to_string_lossy().into_owned(),
         socket_path: socket.to_string_lossy().into_owned(),
     };

@@ -10,11 +10,11 @@ pub(super) fn inventory_lines(
     selected_label: Option<&str>,
 ) -> Vec<Line<'static>> {
     use crate::auth::{ActiveCredential, resolve_dual_credential_auth};
-    use jcode_provider_core::ActiveProvider;
+    use sench_coder_provider_core::ActiveProvider;
     let mut entries = Vec::new();
     let mut quota_rows = std::collections::BTreeMap::new();
     let runtime = std::env::var("JCODE_RUNTIME_PROVIDER").ok();
-    let current_provider = jcode_provider_core::parse_provider_hint(provider_name);
+    let current_provider = sench_coder_provider_core::parse_provider_hint(provider_name);
     // Preserve the stored login order for defaulted members. Explicit pool
     // positions below take precedence across providers, including API keys.
     for account in &inventory.logins {
@@ -133,7 +133,7 @@ pub(super) fn inventory_lines(
     ] {
         if state != AuthState::NotConfigured {
             let is_current = current_provider.is_some()
-                && current_provider == jcode_provider_core::parse_provider_hint(key);
+                && current_provider == sench_coder_provider_core::parse_provider_hint(key);
             let label = if api_key {
                 format!("{name:<9} API key")
             } else {
@@ -149,7 +149,7 @@ pub(super) fn inventory_lines(
     if auth.antigravity != AuthState::NotConfigured {
         let key = "antigravity";
         let is_current = current_provider.is_some()
-            && current_provider == jcode_provider_core::parse_provider_hint(key);
+            && current_provider == sench_coder_provider_core::parse_provider_hint(key);
         let quota = match inventory.antigravity.as_ref() {
             Some(quota) => quota.clone(),
             None => AntigravityQuota::default(),
@@ -292,7 +292,7 @@ pub(in super::super) fn fit_account_row(mut row: Line<'static>, budget: usize) -
     }
     // Restore as much identity as the quotas permit, using cell-aware ellipsis.
     let identity_budget = budget.saturating_sub(row.width() - row.spans[2].width());
-    let fitted_identity = jcode_tui_render::truncate_line_with_ellipsis_to_width(
+    let fitted_identity = sench_coder_tui_render::truncate_line_with_ellipsis_to_width(
         &Line::from(vec![original_identity.clone()]),
         identity_budget,
     );
@@ -308,7 +308,7 @@ pub(in super::super) fn fit_account_row(mut row: Line<'static>, budget: usize) -
     if with_suffix.width() <= budget {
         row = with_suffix;
     }
-    jcode_tui_render::truncate_line_with_ellipsis_to_width(&row, budget)
+    sench_coder_tui_render::truncate_line_with_ellipsis_to_width(&row, budget)
 }
 
 pub(super) fn load_inventory() -> Inventory {
@@ -508,8 +508,8 @@ pub(super) fn remote_inventory_lines(
     provider_name: &str,
     selected_label: Option<&str>,
 ) -> Vec<Line<'static>> {
-    use jcode_provider_core::ActiveProvider;
-    let current_provider = jcode_provider_core::parse_provider_hint(provider_name);
+    use sench_coder_provider_core::ActiveProvider;
+    let current_provider = sench_coder_provider_core::parse_provider_hint(provider_name);
     let display_used = crate::config::config().display.usage_display_used();
     let mut lines = Vec::new();
     for (name, provider, accounts) in [

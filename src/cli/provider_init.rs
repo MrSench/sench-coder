@@ -1434,7 +1434,7 @@ pub async fn login_and_bootstrap_provider(
             disable_subscription_runtime_mode();
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "cursor");
-            Arc::new(jcode_provider_cursor_runtime::CursorCliProvider::new())
+            Arc::new(sench_coder_provider_cursor_runtime::CursorCliProvider::new())
         }
         LoginProviderTarget::Copilot => {
             disable_subscription_runtime_mode();
@@ -1444,13 +1444,13 @@ pub async fn login_and_bootstrap_provider(
             disable_subscription_runtime_mode();
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "gemini");
-            Arc::new(jcode_provider_gemini_runtime::GeminiProvider::new())
+            Arc::new(sench_coder_provider_gemini_runtime::GeminiProvider::new())
         }
         LoginProviderTarget::Antigravity => {
             disable_subscription_runtime_mode();
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "antigravity");
-            Arc::new(jcode_provider_antigravity_runtime::AntigravityProvider::new())
+            Arc::new(sench_coder_provider_antigravity_runtime::AntigravityProvider::new())
         }
         LoginProviderTarget::Google => {
             anyhow::bail!("Google login cannot be used as a model provider bootstrap");
@@ -1603,7 +1603,7 @@ async fn init_provider_with_model_policy(
             init_notice("Using Cursor native HTTPS provider (experimental)");
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "cursor");
-            Arc::new(jcode_provider_cursor_runtime::CursorCliProvider::new())
+            Arc::new(sench_coder_provider_cursor_runtime::CursorCliProvider::new())
         }
         ProviderChoice::Copilot => {
             disable_subscription_runtime_mode();
@@ -1624,7 +1624,7 @@ async fn init_provider_with_model_policy(
             }
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "gemini");
-            Arc::new(jcode_provider_gemini_runtime::GeminiProvider::new())
+            Arc::new(sench_coder_provider_gemini_runtime::GeminiProvider::new())
         }
         ProviderChoice::GrokBuild => {
             disable_subscription_runtime_mode();
@@ -1709,7 +1709,7 @@ async fn init_provider_with_model_policy(
             init_notice("Using Antigravity provider (experimental)");
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "antigravity");
-            Arc::new(jcode_provider_antigravity_runtime::AntigravityProvider::new())
+            Arc::new(sench_coder_provider_antigravity_runtime::AntigravityProvider::new())
         }
         ProviderChoice::Google => {
             disable_subscription_runtime_mode();

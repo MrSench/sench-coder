@@ -97,7 +97,7 @@ fn emergency_large_payload_truncation_detaches_only_changed_messages() {
 
 #[test]
 fn noop_image_recovery_preserves_shared_content_allocations() {
-    use jcode_message_types::SharedContent;
+    use sench_coder_message_types::SharedContent;
 
     let text: SharedContent = vec![ContentBlock::Text {
         text: "large tool output".repeat(32 * 1024),

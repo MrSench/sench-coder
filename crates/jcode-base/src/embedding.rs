@@ -6,7 +6,7 @@
 //! logging integration stable.
 
 use anyhow::Result;
-use jcode_embedding as backend;
+use sench_coder_embedding as backend;
 use serde::Serialize;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};

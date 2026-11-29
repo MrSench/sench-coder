@@ -275,7 +275,7 @@ fn read_vscdb_key(db_path: &PathBuf, key: &str) -> Result<String> {
 /// 2. Saved key in `~/.config/jcode/cursor.env`
 pub fn load_api_key() -> Result<String> {
     if let Ok(key) = std::env::var("CURSOR_API_KEY") {
-        let trimmed = jcode_provider_env::sanitize_secret_value(&key);
+        let trimmed = sench_coder_provider_env::sanitize_secret_value(&key);
         if !trimmed.is_empty() {
             return Ok(trimmed.to_string());
         }
@@ -289,7 +289,7 @@ pub fn load_api_key() -> Result<String> {
         for line in content.lines() {
             let line = line.trim();
             if let Some(key) = line.strip_prefix("CURSOR_API_KEY=") {
-                let key = jcode_provider_env::sanitize_secret_value(key);
+                let key = sench_coder_provider_env::sanitize_secret_value(key);
                 if !key.is_empty() {
                     return Ok(key.to_string());
                 }

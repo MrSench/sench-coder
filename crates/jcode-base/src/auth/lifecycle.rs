@@ -1,7 +1,7 @@
 use crate::protocol::{AuthChanged, CatalogNamespace, RuntimeProviderKey};
 use crate::provider::ModelRoute;
 use crate::provider::activation::{ProviderActivation, RuntimeProviderId};
-use jcode_provider_core::ActiveProvider;
+use sench_coder_provider_core::ActiveProvider;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AuthActivationRequest {
@@ -236,7 +236,7 @@ pub fn provider_model_to_select_after_auth_with_configured_default(
     // never matches and silently falls through to the flagship-first
     // fallback below.
     let configured_bare = configured_model.map(|model| {
-        jcode_provider_core::selection::explicit_model_provider_prefix(model)
+        sench_coder_provider_core::selection::explicit_model_provider_prefix(model)
             .map(|(_, _, bare)| bare)
             .unwrap_or(model)
     });
@@ -317,9 +317,9 @@ pub fn ranked_flagship_for_provider(provider_id: &str, models: &[&str]) -> Optio
 pub fn default_model_for_provider(provider_id: &str) -> Option<&'static str> {
     match provider_id.trim().to_ascii_lowercase().as_str() {
         "claude" | "claude-api" | "anthropic" | "anthropic-api" => {
-            Some(jcode_provider_core::DEFAULT_CLAUDE_MODEL)
+            Some(sench_coder_provider_core::DEFAULT_CLAUDE_MODEL)
         }
-        "openai" | "openai-api" | "codex" => Some(jcode_provider_core::DEFAULT_OPENAI_MODEL),
+        "openai" | "openai-api" | "codex" => Some(sench_coder_provider_core::DEFAULT_OPENAI_MODEL),
         "copilot" => Some(crate::provider::copilot::DEFAULT_MODEL),
         "gemini" => Some(crate::provider::gemini::DEFAULT_MODEL),
         "antigravity" => Some(crate::provider::antigravity::DEFAULT_FALLBACK_MODEL),
@@ -372,8 +372,8 @@ pub fn globally_preferred_default_route(routes: &[ModelRoute]) -> Option<ModelRo
 
 fn globally_preferred_model_rank(model: &str) -> (u8, usize) {
     let normalized = normalize_model_for_preference(model);
-    let openai_default = normalize_model_for_preference(jcode_provider_core::DEFAULT_OPENAI_MODEL);
-    let claude_default = normalize_model_for_preference(jcode_provider_core::DEFAULT_CLAUDE_MODEL);
+    let openai_default = normalize_model_for_preference(sench_coder_provider_core::DEFAULT_OPENAI_MODEL);
+    let claude_default = normalize_model_for_preference(sench_coder_provider_core::DEFAULT_CLAUDE_MODEL);
 
     if normalized == openai_default {
         return (0, 0);
@@ -556,7 +556,7 @@ fn normalized_preference_order(order: &'static [&'static str]) -> std::sync::Arc
 ///   `accounts/fireworks/models/qwen3-coder` -> `qwen3-coder`
 ///   `models/gemini-3-pro-preview` -> `gemini-3-pro`
 fn normalize_model_for_preference(model: &str) -> String {
-    let mut id = jcode_provider_core::model_id::canonical(model);
+    let mut id = sench_coder_provider_core::model_id::canonical(model);
 
     // Drop a `/`-qualified path prefix (`accounts/x/models/y`, `models/gemini`).
     if let Some(idx) = id.rfind('/') {
@@ -572,7 +572,7 @@ fn normalize_model_for_preference(model: &str) -> String {
     }
 
     // Drop a trailing release-date suffix.
-    id = jcode_provider_core::model_id::strip_date_suffix(&id).to_string();
+    id = sench_coder_provider_core::model_id::strip_date_suffix(&id).to_string();
 
     // Drop a trailing `-preview`/`-exp`/`-latest` marketing suffix so Gemini
     // preview ids match their canonical family entry.
@@ -1040,7 +1040,7 @@ pub fn normalized_auth_provider_id(provider_hint: Option<&str>) -> Option<&'stat
 
 /// Pick the preferred first-run provider when the machine already has working
 /// OpenAI and/or Anthropic credentials. Keep this aligned with
-/// `jcode_provider_core::auto_default_provider`: Claude wins when both families
+/// `sench_coder_provider_core::auto_default_provider`: Claude wins when both families
 /// are available, and OAuth wins over an API key within the same family.
 ///
 /// Returning the auth-specific provider id (`openai` vs `openai-api`, `claude`

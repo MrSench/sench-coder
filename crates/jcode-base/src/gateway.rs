@@ -35,7 +35,7 @@ pub use control::{
     PairingInvite, RemoteCommand, RemoteStatus, ToggleOutcome, create_pairing_invite,
     parse_remote_command, revoke_device, set_gateway_enabled,
 };
-pub use jcode_gateway_types::{PairedDevice, PairingCode};
+pub use sench_coder_gateway_types::{PairedDevice, PairingCode};
 pub use registry::DeviceRegistry;
 
 /// Default gateway port ("jc" on phone keypad = 52, but we use 7643)
@@ -418,7 +418,7 @@ async fn handle_http(
         ("GET", "/health") => {
             let body = serde_json::json!({
                 "status": "ok",
-                "version": jcode_build_meta::version(),
+                "version": sench_coder_build_meta::version(),
                 "gateway": true,
                 "working_dir": default_client_working_dir(),
             });
@@ -512,7 +512,7 @@ async fn handle_pair_request(
     let body = serde_json::json!({
         "token": token,
         "server_name": "jcode",
-        "server_version": jcode_build_meta::version(),
+        "server_version": sench_coder_build_meta::version(),
         "working_dir": default_client_working_dir(),
     });
     http_response(200, "OK", &body.to_string())

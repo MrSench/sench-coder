@@ -104,7 +104,7 @@ fn loading_legacy_transcript_decays_old_screenshots() -> Result<()> {
     assert_eq!(loaded.messages.len(), screenshots);
     assert_eq!(
         inline_image_count(&loaded.messages),
-        jcode_compaction_core::TOOL_IMAGE_DECAY_KEEP_CHARS / chars_per_image
+        sench_coder_compaction_core::TOOL_IMAGE_DECAY_KEEP_CHARS / chars_per_image
     );
     Ok(())
 }

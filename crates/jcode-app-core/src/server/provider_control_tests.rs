@@ -134,8 +134,8 @@ impl Provider for PinnedAccountSwitchProvider {
             .account_label()
             .map(str::to_owned)
     }
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        Some(jcode_provider_core::ResolvedCredential::Oauth)
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        Some(sench_coder_provider_core::ResolvedCredential::Oauth)
     }
     fn fork(&self) -> Arc<dyn Provider> {
         Arc::new(Self {
@@ -150,7 +150,7 @@ async fn account_switch_rebinds_pinned_session_and_acknowledges_same_model_ident
     let provider: Arc<dyn Provider> = Arc::new(PinnedAccountSwitchProvider {
         route: StdRwLock::new(crate::provider::RouteSelection {
             model: "arbitrary-future-model".into(),
-            runtime_key: jcode_provider_core::RuntimeKey::OpenAIOAuth,
+            runtime_key: sench_coder_provider_core::RuntimeKey::OpenAIOAuth,
             api_method: "openai-oauth@first".into(),
             provider_label: "OpenAI".into(),
             detail: String::new(),
@@ -240,7 +240,7 @@ async fn account_switch_cross_provider_uses_target_oauth_catalog() {
     assert_eq!(selection.api_method, "claude-oauth@personal");
     assert_eq!(
         selection.runtime_key,
-        jcode_provider_core::RuntimeKey::ClaudeOAuth
+        sench_coder_provider_core::RuntimeKey::ClaudeOAuth
     );
 }
 

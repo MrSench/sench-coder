@@ -438,7 +438,7 @@ pub(super) async fn execute(
             let value = clear(value);
             if value.is_some_and(|v| {
                 !matches!(v, "claude" | "openai" | "copilot" | "gemini" | "openrouter")
-                    && jcode_provider_core::AuthRoute::parse(v).is_none()
+                    && sench_coder_provider_core::AuthRoute::parse(v).is_none()
             }) {
                 bail!("Unsupported default provider")
             }

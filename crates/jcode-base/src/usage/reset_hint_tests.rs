@@ -1,5 +1,5 @@
 use super::*;
-use jcode_usage_types::OpenAiResetCredits;
+use sench_coder_usage_types::OpenAiResetCredits;
 use serde_json::json;
 use std::time::{Duration, Instant};
 

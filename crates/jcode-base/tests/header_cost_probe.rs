@@ -12,13 +12,13 @@ fn measure_auth_status_probe_cost() {
     use std::time::Instant;
 
     // Warm lazy statics and the page cache so we measure steady-state cost.
-    let _ = jcode_base::auth::AuthStatus::check_fast();
+    let _ = sench_coder_base::auth::AuthStatus::check_fast();
 
     let mut samples: Vec<f64> = Vec::new();
     for _ in 0..25 {
-        jcode_base::auth::AuthStatus::invalidate_cached_status();
+        sench_coder_base::auth::AuthStatus::invalidate_cached_status();
         let started = Instant::now();
-        let _ = jcode_base::auth::AuthStatus::check_fast();
+        let _ = sench_coder_base::auth::AuthStatus::check_fast();
         samples.push(started.elapsed().as_secs_f64() * 1000.0);
     }
     samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
@@ -34,7 +34,7 @@ fn measure_auth_status_probe_cost() {
     let mut cached: Vec<f64> = Vec::new();
     for _ in 0..25 {
         let started = Instant::now();
-        let _ = jcode_base::auth::AuthStatus::check_fast();
+        let _ = sench_coder_base::auth::AuthStatus::check_fast();
         cached.push(started.elapsed().as_secs_f64() * 1000.0);
     }
     cached.sort_by(|a, b| a.partial_cmp(b).unwrap());
@@ -54,9 +54,9 @@ fn measure_auth_status_probe_cost() {
 /// cache that sibling tests in the `jcode-tui` binary share.
 #[test]
 fn invalidate_cached_status_bumps_the_auth_generation() {
-    let before = jcode_base::auth::auth_status_generation();
-    jcode_base::auth::AuthStatus::invalidate_cached_status();
-    let after = jcode_base::auth::auth_status_generation();
+    let before = sench_coder_base::auth::auth_status_generation();
+    sench_coder_base::auth::AuthStatus::invalidate_cached_status();
+    let after = sench_coder_base::auth::auth_status_generation();
 
     assert_ne!(
         before, after,

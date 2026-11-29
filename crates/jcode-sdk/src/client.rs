@@ -13,7 +13,7 @@
 use crate::errors::{Error, ErrorKind, Result};
 use crate::launch::{LaunchOptions, LaunchedInstance, ensure_runtime, launch_instance};
 use crate::ssh::{SshConnectOptions, SshProcess, SshTransport};
-use jcode_harness_api::{
+use sench_coder_harness_api::{
     API_VERSION_MAJOR, ApiEvent, ApiRequest, ClientFrame, HistoryMessage, ModelRouteInfo,
     PermissionDecision, ServerFrame, SessionInfo, SessionToolDefinition, TextMatch,
     ToolConfiguration, api_socket_path, read_frame, write_frame,
@@ -82,7 +82,7 @@ pub trait Transport: Send {
 }
 
 /// A Unix-domain socket transport, the default.
-type PlatformUnixStream = jcode_transport::SyncStream;
+type PlatformUnixStream = sench_coder_transport::SyncStream;
 
 pub struct UnixTransport(PlatformUnixStream);
 
@@ -983,7 +983,7 @@ impl JcodeClient {
     pub fn get_history_with_images(
         &self,
         session_id: &str,
-    ) -> Result<(Vec<HistoryMessage>, Vec<jcode_harness_api::RenderedImage>)> {
+    ) -> Result<(Vec<HistoryMessage>, Vec<sench_coder_harness_api::RenderedImage>)> {
         match self
             .request_ok(ApiRequest::GetHistory {
                 session_id: session_id.to_string(),
@@ -1063,9 +1063,9 @@ impl JcodeClient {
     pub fn runtime_command(
         &self,
         session_id: &str,
-        command: jcode_harness_api::RuntimeCommand,
+        command: sench_coder_harness_api::RuntimeCommand,
         args: Vec<String>,
-    ) -> Result<jcode_harness_api::RuntimeCommandOutput> {
+    ) -> Result<sench_coder_harness_api::RuntimeCommandOutput> {
         // Hello capabilities describe a point-in-time probe. A busy daemon may
         // omit this capability temporarily, and an updated bridge can recheck
         // it without disturbing the attached session. Send the typed request
@@ -1083,7 +1083,7 @@ impl JcodeClient {
                 command,
                 data,
                 message,
-            } => Ok(jcode_harness_api::RuntimeCommandOutput {
+            } => Ok(sench_coder_harness_api::RuntimeCommandOutput {
                 session_id,
                 command,
                 data,
@@ -1272,7 +1272,7 @@ impl JcodeClient {
     /// Read safe filesystem metadata for a path under the session root.
     /// The session's persisted todo state for the auto-poke and quality-gate
     /// policy. Requires the `todo_state` capability.
-    pub fn todo_state(&self, session_id: &str) -> Result<jcode_todo_policy::TodoSnapshot> {
+    pub fn todo_state(&self, session_id: &str) -> Result<sench_coder_todo_policy::TodoSnapshot> {
         match self
             .request_ok(ApiRequest::GetTodoState {
                 session_id: session_id.to_string(),
@@ -1288,7 +1288,7 @@ impl JcodeClient {
     pub fn ack_todo_follow_up(
         &self,
         session_id: &str,
-        effects: jcode_todo_policy::TodoEffects,
+        effects: sench_coder_todo_policy::TodoEffects,
     ) -> Result<()> {
         if effects.is_empty() {
             return Ok(());
@@ -1480,7 +1480,7 @@ impl JcodeClient {
         &self,
         session_id: &str,
         instance: &str,
-        action: jcode_applet_types::Action,
+        action: sench_coder_applet_types::Action,
         state: serde_json::Value,
         source_key: Option<String>,
     ) -> Result<()> {

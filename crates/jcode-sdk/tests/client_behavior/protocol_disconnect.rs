@@ -12,17 +12,17 @@ fn malformed_frames_fail_pending_requests_and_preserve_protocol_reason() {
         let error = client
             .ping()
             .expect_err("malformed frame must fail the waiter");
-        assert_eq!(error.kind, jcode_sdk::ErrorKind::Protocol);
+        assert_eq!(error.kind, sench_coder_sdk::ErrorKind::Protocol);
         assert_eq!(error.code(), "protocol");
         assert_eq!(
             client.disconnect_reason().unwrap().kind,
-            jcode_sdk::ErrorKind::Protocol
+            sench_coder_sdk::ErrorKind::Protocol
         );
         assert!(client.is_closed());
         assert!(events.next_timeout(Duration::from_secs(1)).is_none());
         assert_eq!(
             client.ping().unwrap_err().kind,
-            jcode_sdk::ErrorKind::Protocol
+            sench_coder_sdk::ErrorKind::Protocol
         );
     }
 }

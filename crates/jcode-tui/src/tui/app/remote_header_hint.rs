@@ -36,7 +36,7 @@ struct SessionFactsHint {
     provider_model: String,
     context_limit: u64,
     reasoning_effort: Option<String>,
-    resolved_credential: Option<jcode_provider_core::ResolvedCredential>,
+    resolved_credential: Option<sench_coder_provider_core::ResolvedCredential>,
 }
 
 fn hint_path() -> Option<std::path::PathBuf> {
@@ -131,7 +131,7 @@ impl App {
             .or_else(|| self.configured_remote_provider_hint())
             .or_else(|| self.session.provider_key.clone());
         let qualified;
-        let model = if jcode_provider_core::selection::explicit_model_provider_prefix(model.trim())
+        let model = if sench_coder_provider_core::selection::explicit_model_provider_prefix(model.trim())
             .is_some()
         {
             model.trim()
@@ -143,7 +143,7 @@ impl App {
             qualified.as_str()
         };
         let Some((provider, prefix, bare)) =
-            jcode_provider_core::selection::explicit_model_provider_prefix(model)
+            sench_coder_provider_core::selection::explicit_model_provider_prefix(model)
         else {
             return;
         };
@@ -151,7 +151,7 @@ impl App {
         if bare.is_empty() {
             return;
         }
-        let provider_key = jcode_provider_core::selection::provider_key(provider);
+        let provider_key = sench_coder_provider_core::selection::provider_key(provider);
         let Some(context_limit) =
             crate::provider::context_limit_for_model_with_provider(bare, Some(provider_key))
         else {
@@ -161,7 +161,7 @@ impl App {
         self.remote_provider_name = Some(provider_key.to_string());
         self.remote_provider_model = Some(bare.to_string());
         self.remote_resolved_credential =
-            jcode_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix)
+            sench_coder_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix)
                 .map(|route| route.resolved_credential());
         // A brand-new session starts at the configured per-family effort, so
         // that is known too. A resumed session keeps whatever it last used,
@@ -278,7 +278,7 @@ mod tests {
                 provider_model: "claude-opus-5-5".into(),
                 context_limit: 1_000_000,
                 reasoning_effort: Some("medium".into()),
-                resolved_credential: Some(jcode_provider_core::ResolvedCredential::Oauth),
+                resolved_credential: Some(sench_coder_provider_core::ResolvedCredential::Oauth),
             }),
         };
         let text = serde_json::to_string(&hint).unwrap();

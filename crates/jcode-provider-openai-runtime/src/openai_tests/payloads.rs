@@ -471,9 +471,9 @@ fn gpt_5_6_sol_defaults_to_low_reasoning_effort() {
     );
 
     // With no stored effort, the surfaced status reflects the Sol default.
-    let _guard = jcode_base::storage::lock_test_env();
-    jcode_base::auth::codex::set_active_account_override(Some("sol-low-default-test".to_string()));
-    jcode_base::provider::populate_account_models(vec!["gpt-5.6-sol".to_string()]);
+    let _guard = sench_coder_base::storage::lock_test_env();
+    sench_coder_base::auth::codex::set_active_account_override(Some("sol-low-default-test".to_string()));
+    sench_coder_base::provider::populate_account_models(vec!["gpt-5.6-sol".to_string()]);
     let provider = OpenAIProvider::new(CodexCredentials {
         access_token: "test".to_string(),
         refresh_token: String::new(),
@@ -491,7 +491,7 @@ fn gpt_5_6_sol_defaults_to_low_reasoning_effort() {
     // An explicit user override still wins over the Sol default.
     provider.set_reasoning_effort("high").unwrap();
     assert_eq!(provider.reasoning_effort().as_deref(), Some("high"));
-    jcode_base::auth::codex::set_active_account_override(None);
+    sench_coder_base::auth::codex::set_active_account_override(None);
 
     // The default drives the request payload.
     let request = OpenAIProvider::build_response_request(

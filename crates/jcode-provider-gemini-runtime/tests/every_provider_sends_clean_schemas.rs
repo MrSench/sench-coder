@@ -11,7 +11,7 @@
 //! wire. That holds whether the provider reaches the engine or its own
 //! sanitizer, so it keeps working through the migration.
 
-use jcode_message_types::ToolDefinition;
+use sench_coder_message_types::ToolDefinition;
 use serde_json::Value;
 
 /// A schema combining the trigger from every issue in this class.
@@ -93,11 +93,11 @@ fn todo_add_missing_properties_is_repaired_on_gemini_wire_paths() {
         input_schema: schema.clone(),
         defer_loading: false,
     }];
-    let built = jcode_provider_gemini::build_tools(&tools).expect("tools");
+    let built = sench_coder_provider_gemini::build_tools(&tools).expect("tools");
     let wire = serde_json::to_value(&built).expect("serialize request tools");
     let direct = &wire[0]["functionDeclarations"][0]["parameters"];
     // Use the exact model name from the failing session to exercise routing.
-    let antigravity = jcode_provider_antigravity::antigravity_compatible_schema(
+    let antigravity = sench_coder_provider_antigravity::antigravity_compatible_schema(
         &schema,
         "gemini-3.8-flash-tiered",
     );
@@ -109,9 +109,9 @@ fn todo_add_missing_properties_is_repaired_on_gemini_wire_paths() {
         let item = &parameters["properties"]["add"]["items"];
         assert_eq!(item["type"], "object", "{route}: {parameters}");
         assert!(item.get("required").is_none(), "{route}: {parameters}");
-        let errors = jcode_schema_dialect::must_not_contain_unsupported_constructs(
+        let errors = sench_coder_schema_dialect::must_not_contain_unsupported_constructs(
             parameters,
-            &jcode_schema_dialect::registry::GEMINI,
+            &sench_coder_schema_dialect::registry::GEMINI,
         );
         assert!(errors.is_empty(), "{route}: {errors:?}");
     }
@@ -119,7 +119,7 @@ fn todo_add_missing_properties_is_repaired_on_gemini_wire_paths() {
 
 #[test]
 fn gemini_sends_a_clean_schema_for_the_hostile_tool() {
-    let built = jcode_provider_gemini::build_tools(&hostile_tool()).expect("tools");
+    let built = sench_coder_provider_gemini::build_tools(&hostile_tool()).expect("tools");
     let wire = serde_json::to_value(&built).expect("serialize");
 
     for rejected in ["propertyNames", "additionalProperties", "uniqueItems"] {
@@ -146,7 +146,7 @@ fn gemini_sends_a_clean_schema_for_the_hostile_tool() {
 fn every_antigravity_route_sends_a_clean_schema_for_the_hostile_tool() {
     let schema = hostile_schema();
     for model in ["gemini-3-flash", "claude-sonnet-4-5", "gpt-oss-120b"] {
-        let normalized = jcode_provider_antigravity::antigravity_compatible_schema(&schema, model);
+        let normalized = sench_coder_provider_antigravity::antigravity_compatible_schema(&schema, model);
         for rejected in ["propertyNames", "additionalProperties"] {
             assert!(
                 !contains_key(&normalized, rejected),
@@ -162,7 +162,7 @@ fn every_antigravity_route_sends_a_clean_schema_for_the_hostile_tool() {
 /// typeless property does not get a `strict` claim jcode cannot honor.
 #[test]
 fn openai_sends_a_clean_schema_and_does_not_overclaim_strict() {
-    let built = jcode_provider_openai::request::build_tools(&hostile_tool());
+    let built = sench_coder_provider_openai::request::build_tools(&hostile_tool());
     let wire = serde_json::to_value(&built).expect("serialize");
 
     assert!(
@@ -204,7 +204,7 @@ fn openrouter_sends_a_schema_its_strictest_upstream_accepts() {
         ]
     });
     let normalized =
-        jcode_provider_openrouter::request::sanitize_tool_parameters_schema(&combiner_schema);
+        sench_coder_provider_openrouter::request::sanitize_tool_parameters_schema(&combiner_schema);
 
     assert!(
         normalized.get("anyOf").is_none(),
@@ -218,7 +218,7 @@ fn openrouter_sends_a_schema_its_strictest_upstream_accepts() {
     }
     // #446: a bare no-argument object schema must gain `properties`.
     let bare =
-        jcode_provider_openrouter::request::sanitize_tool_parameters_schema(&serde_json::json!({
+        sench_coder_provider_openrouter::request::sanitize_tool_parameters_schema(&serde_json::json!({
             "type": "object"
         }));
     assert_eq!(bare["properties"], serde_json::json!({}));
@@ -259,7 +259,7 @@ fn provider_request_builders_that_reach_the_dialect_engine_are_pinned() {
         // prose is not counted as using it.
         let uses_engine = source.lines().any(|line| {
             let trimmed = line.trim_start();
-            !trimmed.starts_with("//") && trimmed.contains("jcode_schema_dialect::")
+            !trimmed.starts_with("//") && trimmed.contains("sench_coder_schema_dialect::")
         });
         if uses_engine != *should_use_engine {
             mismatches.push(format!(
@@ -294,7 +294,7 @@ fn anthropic_sends_a_schema_without_a_top_level_combiner() {
         defer_loading: false,
     }];
 
-    let built = jcode_provider_anthropic::format_tools(&combiner_tool, false, false);
+    let built = sench_coder_provider_anthropic::format_tools(&combiner_tool, false, false);
     let wire = serde_json::to_value(&built).expect("serialize");
     let schema = &wire[0]["input_schema"];
 
@@ -331,7 +331,7 @@ fn anthropic_sends_a_schema_without_a_top_level_combiner() {
         defer_loading: false,
     }];
     let bare_wire =
-        serde_json::to_value(jcode_provider_anthropic::format_tools(&bare, false, false))
+        serde_json::to_value(sench_coder_provider_anthropic::format_tools(&bare, false, false))
             .expect("serialize");
     assert_eq!(bare_wire[0]["input_schema"]["type"], "object");
     assert_eq!(
@@ -370,14 +370,14 @@ fn a_keyword_no_deny_list_has_ever_heard_of_reaches_no_provider() {
     const NOVEL: &str = "someKeywordFromADraftThatDoesNotExistYet";
 
     let gemini =
-        serde_json::to_value(jcode_provider_gemini::build_tools(&novel).expect("gemini tools"))
+        serde_json::to_value(sench_coder_provider_gemini::build_tools(&novel).expect("gemini tools"))
             .expect("serialize");
     assert!(
         !contains_key(&gemini, NOVEL),
         "gemini forwarded it: {gemini}"
     );
 
-    let openai = serde_json::to_value(jcode_provider_openai::request::build_tools(&novel))
+    let openai = serde_json::to_value(sench_coder_provider_openai::request::build_tools(&novel))
         .expect("serialize");
     assert!(
         !contains_key(&openai, NOVEL),
@@ -385,7 +385,7 @@ fn a_keyword_no_deny_list_has_ever_heard_of_reaches_no_provider() {
     );
 
     let anthropic =
-        serde_json::to_value(jcode_provider_anthropic::format_tools(&novel, false, false))
+        serde_json::to_value(sench_coder_provider_anthropic::format_tools(&novel, false, false))
             .expect("serialize");
     assert!(
         !contains_key(&anthropic, NOVEL),
@@ -393,14 +393,14 @@ fn a_keyword_no_deny_list_has_ever_heard_of_reaches_no_provider() {
     );
 
     let openrouter =
-        jcode_provider_openrouter::request::sanitize_tool_parameters_schema(&novel[0].input_schema);
+        sench_coder_provider_openrouter::request::sanitize_tool_parameters_schema(&novel[0].input_schema);
     assert!(
         !contains_key(&openrouter, NOVEL),
         "openrouter forwarded it: {openrouter}"
     );
 
     for model in ["gemini-3-flash", "claude-sonnet-4-5", "gpt-oss-120b"] {
-        let antigravity = jcode_provider_antigravity::antigravity_compatible_schema(
+        let antigravity = sench_coder_provider_antigravity::antigravity_compatible_schema(
             &novel[0].input_schema,
             model,
         );

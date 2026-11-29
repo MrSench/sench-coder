@@ -324,11 +324,11 @@ async fn exercise_clear_session(shared_source: bool) -> Result<()> {
     old_queue
         .lock()
         .map_err(|_| anyhow!("old queue lock"))?
-        .push(jcode_agent_runtime::SoftInterruptMessage {
+        .push(sench_coder_agent_runtime::SoftInterruptMessage {
             content: "stale queued message".to_string(),
             images: Vec::new(),
             urgent: false,
-            source: jcode_agent_runtime::SoftInterruptSource::User,
+            source: sench_coder_agent_runtime::SoftInterruptSource::User,
             client_id: None,
         });
     old_background_signal.fire();

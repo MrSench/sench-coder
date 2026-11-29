@@ -1,6 +1,6 @@
 //! Exercises the actual stream entry point without touching user's state/socket.
 use super::*;
-use jcode_harness_api::{ApiRequest, ClientFrame};
+use sench_coder_harness_api::{ApiRequest, ClientFrame};
 use tokio::io::{AsyncWriteExt, BufReader};
 
 #[tokio::test(flavor = "multi_thread")]

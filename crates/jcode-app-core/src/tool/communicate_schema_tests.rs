@@ -186,10 +186,10 @@ fn schema_advertises_only_canonical_spawn_and_target_fields() {
         assert!(!props.contains_key(alias), "advertised alias {alias}");
     }
     let gemini =
-        jcode_schema_dialect::dialect::apply(&schema, &jcode_schema_dialect::registry::GEMINI);
-    let errors = jcode_schema_dialect::must_not_contain_unsupported_constructs(
+        sench_coder_schema_dialect::dialect::apply(&schema, &sench_coder_schema_dialect::registry::GEMINI);
+    let errors = sench_coder_schema_dialect::must_not_contain_unsupported_constructs(
         &gemini,
-        &jcode_schema_dialect::registry::GEMINI,
+        &sench_coder_schema_dialect::registry::GEMINI,
     );
     assert!(errors.is_empty(), "{errors:?}");
     for required in schema["required"].as_array().unwrap() {
@@ -325,7 +325,7 @@ fn spawning_action_inputs_allow_omitted_or_null_model() {
 #[test]
 fn format_swarm_model_list_renders_routes_and_default() {
     let routes = vec![
-        jcode_provider_core::ModelRoute {
+        sench_coder_provider_core::ModelRoute {
             model: "gpt-5.5".to_string(),
             provider: "OpenAI".to_string(),
             api_method: "openai-api-key".to_string(),
@@ -334,7 +334,7 @@ fn format_swarm_model_list_renders_routes_and_default() {
             usage: None,
             cheapness: None,
         },
-        jcode_provider_core::ModelRoute {
+        sench_coder_provider_core::ModelRoute {
             model: "claude-fable-5".to_string(),
             provider: "Anthropic".to_string(),
             api_method: "anthropic-api-key".to_string(),

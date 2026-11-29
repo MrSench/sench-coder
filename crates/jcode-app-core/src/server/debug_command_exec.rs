@@ -6,7 +6,7 @@ use crate::agent::Agent;
 use crate::build;
 use crate::mcp::McpConfig;
 use anyhow::Result;
-use jcode_agent_runtime::{InterruptSignal, SoftInterruptSource};
+use sench_coder_agent_runtime::{InterruptSignal, SoftInterruptSource};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use std::time::Duration;
@@ -605,10 +605,10 @@ pub(super) async fn execute_debug_command(
                 if claude_usage_exhausted {
                     "claude-sonnet-4-6"
                 } else {
-                    jcode_provider_core::DEFAULT_CLAUDE_MODEL
+                    sench_coder_provider_core::DEFAULT_CLAUDE_MODEL
                 }
             }
-            "openai" | "codex" => jcode_provider_core::DEFAULT_OPENAI_MODEL,
+            "openai" | "codex" => sench_coder_provider_core::DEFAULT_OPENAI_MODEL,
             "openrouter" => "anthropic/claude-sonnet-4",
             "cursor" => "gpt-5",
             "copilot" => "copilot:claude-sonnet-4",
@@ -714,7 +714,7 @@ mod tests {
     use crate::tool::Registry;
     use anyhow::Result;
     use async_trait::async_trait;
-    use jcode_agent_runtime::InterruptSignal;
+    use sench_coder_agent_runtime::InterruptSignal;
     use std::collections::HashMap;
     use std::ffi::OsString;
     use std::sync::Arc;

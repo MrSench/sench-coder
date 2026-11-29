@@ -175,7 +175,7 @@ fn priority_row(mut row: Line<'static>, priority: u32, tiers: &[u32]) -> Line<'s
     {
         let (r, g, b) = match base {
             Color::Rgb(r, g, b) => (r, g, b),
-            Color::Indexed(index) => jcode_tui_style::indexed_to_rgb(index),
+            Color::Indexed(index) => sench_coder_tui_style::indexed_to_rgb(index),
             _ => return row,
         };
         let scale = |value: u8| (usize::from(value) * (100 - dimming) / 100) as u8;

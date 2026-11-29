@@ -10,7 +10,7 @@
 //! the bridge is a thin translation layer, and pulling the whole application
 //! foundation in to read one header line would make it anything but.
 
-use jcode_harness_api::ApiEvent;
+use sench_coder_harness_api::ApiEvent;
 
 /// A background task's state, as far as a notification revealed it.
 #[derive(Debug, Clone, PartialEq)]

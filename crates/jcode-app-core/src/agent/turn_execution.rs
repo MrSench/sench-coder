@@ -15,7 +15,7 @@ impl Agent {
             .route_api_method
             .as_deref()
             .or(self.session.provider_key.as_deref());
-        if let Some(expected) = account_route.and_then(jcode_provider_core::oauth_account_label)
+        if let Some(expected) = account_route.and_then(sench_coder_provider_core::oauth_account_label)
             && self.provider.oauth_account_label().as_deref() != Some(expected)
         {
             anyhow::bail!(

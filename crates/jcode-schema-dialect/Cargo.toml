@@ -1,11 +1,11 @@
 [package]
-name = "jcode-schema-dialect"
+name = "sench-coder-schema-dialect"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [lib]
-name = "jcode_schema_dialect"
+name = "sench_coder_schema_dialect"
 path = "src/lib.rs"
 
 [dependencies]
@@ -21,4 +21,4 @@ test-support = []
 
 [dev-dependencies]
 tempfile = "3"
-jcode-schema-dialect = { path = ".", features = ["test-support"] }
+sench-coder-schema-dialect = { path = ".", features = ["test-support"] }

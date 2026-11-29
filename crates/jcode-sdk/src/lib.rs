@@ -11,13 +11,13 @@
 //! client every day rather than only by its own examples.
 //!
 //! ```no_run
-//! use jcode_sdk::{ConnectOptions, JcodeClient, RunOptions};
+//! use sench_coder_sdk::{ConnectOptions, JcodeClient, RunOptions};
 //!
 //! let client = JcodeClient::connect(ConnectOptions::default())?;
 //! let session = client.create_session(None)?;
 //! let turn = client.run(&session.session_id, "what is 2 + 2?", RunOptions::default())?;
 //! println!("{}", turn.final_text);
-//! # Ok::<(), jcode_sdk::Error>(())
+//! # Ok::<(), sench_coder_sdk::Error>(())
 //! ```
 //!
 //! `TurnResult::text` retains the whole turn, including tool narration.
@@ -34,14 +34,14 @@
 //! # Full system prompt override
 //!
 //! ```no_run
-//! use jcode_sdk::{ConnectOptions, CreateSessionOptions, JcodeClient};
+//! use sench_coder_sdk::{ConnectOptions, CreateSessionOptions, JcodeClient};
 //!
 //! let client = JcodeClient::connect(ConnectOptions::default())?;
 //! let session = client.create_session_with_options(CreateSessionOptions {
 //!     working_dir: Some("/path/to/project".into()),
 //!     system_prompt: Some("You are a concise code reviewer.".into()),
 //! })?;
-//! # Ok::<(), jcode_sdk::Error>(())
+//! # Ok::<(), sench_coder_sdk::Error>(())
 //! ```
 //!
 //! `system_prompt` replaces the **entire assembled system prompt**, not just the
@@ -62,7 +62,7 @@
 //! (a cloned client can submit results from that callback).
 //!
 //! ```no_run
-//! use jcode_sdk::{ApiEvent, ConnectOptions, JcodeClient, SessionToolDefinition,
+//! use sench_coder_sdk::{ApiEvent, ConnectOptions, JcodeClient, SessionToolDefinition,
 //!                 ToolConfiguration};
 //! use serde_json::json;
 //!
@@ -113,10 +113,10 @@
 //!
 //! Connect to a remote user's persistent harness through system OpenSSH:
 //! ```no_run
-//! use jcode_sdk::{JcodeClient, SshConnectOptions};
+//! use sench_coder_sdk::{JcodeClient, SshConnectOptions};
 //! let client = JcodeClient::connect_ssh(SshConnectOptions::new("my-ssh-alias"))?;
 //! let sessions = client.list_sessions()?;
-//! # Ok::<(), jcode_sdk::Error>(())
+//! # Ok::<(), sench_coder_sdk::Error>(())
 //! ```
 //! This uses existing SSH config, keys, agent, and known_hosts. Verify new host
 //! keys with SSH before connecting. The remote needs a release supporting
@@ -169,8 +169,8 @@ pub use client::{
 };
 pub use diagnostics::{SocketState, Stage, describe_disconnect, explain, human_duration};
 pub use errors::{Error, ErrorKind, Result};
-pub use jcode_applet_types as applet;
-pub use jcode_harness_api::{
+pub use sench_coder_applet_types as applet;
+pub use sench_coder_harness_api::{
     SessionEditStats, enrich_sessions_from_edit_stats, enrich_sessions_from_local_edit_stats,
     enrich_sessions_from_local_swarm_state, enrich_sessions_from_swarm_state,
 };
@@ -178,7 +178,7 @@ pub use jcode_harness_api::{
 /// snapshot with [`JcodeClient::todo_state`], run
 /// [`todo::FollowUpPolicy::decide`] at turn end, send the follow-up, and apply
 /// its effects with [`JcodeClient::ack_todo_follow_up`].
-pub use jcode_todo_policy as todo;
+pub use sench_coder_todo_policy as todo;
 pub use launch::{
     LaunchOptions, LaunchedInstance, WakeMode, ensure_runtime, inherit_credentials,
     launch_instance, socket_accepts, user_app_config_dir, user_jcode_home, wait_for_socket,
@@ -196,13 +196,13 @@ pub use structured::{
 pub use turn_retry::{FailureKind, RetryDecision, RetryPolicy, TurnRetry, classify_failure};
 
 /// The protocol types, re-exported so a client needs one dependency, not two.
-pub use jcode_harness_api as api;
-pub use jcode_harness_api::{
+pub use sench_coder_harness_api as api;
+pub use sench_coder_harness_api::{
     ApiEvent, ApiRequest, HistoryMessage, HistoryTool, ModelRouteInfo, PermissionDecision,
     RenderedImage, RenderedImageAnchor, RenderedImageSource, ResponseStats, SessionInfo,
     SessionToolDefinition, SidePanelPage, SidePanelPageFormat, SidePanelPageSource,
     SidePanelSnapshot, TextMatch, ToolConfiguration, TurnStopReason, api_socket_path,
 };
-pub use jcode_harness_api::{
+pub use sench_coder_harness_api::{
     ModelUsage, RuntimeCommand, RuntimeCommandOutput, compare_model_usage,
 };

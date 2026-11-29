@@ -561,9 +561,9 @@ pub use crate::session_launch::{
 };
 
 fn resume_target_cloud_handoff(
-    target: &jcode_tui_session_picker::ResumeTarget,
+    target: &sench_coder_tui_session_picker::ResumeTarget,
 ) -> Option<tui::CloudHandoff> {
-    let jcode_tui_session_picker::ResumeTarget::JcodeSession { session_id } = target else {
+    let sench_coder_tui_session_picker::ResumeTarget::JcodeSession { session_id } = target else {
         return None;
     };
     let lease = crate::storage::read_session_lease(session_id)?;
@@ -575,7 +575,7 @@ fn resume_target_cloud_handoff(
 }
 
 fn cloud_resume_target_args(
-    target: &jcode_tui_session_picker::ResumeTarget,
+    target: &sench_coder_tui_session_picker::ResumeTarget,
 ) -> Option<Vec<String>> {
     let tui::CloudHandoff::RemoteResume {
         session_id,
@@ -610,45 +610,45 @@ fn picker_resume_exe() -> Result<std::path::PathBuf> {
 pub fn list_sessions() -> Result<()> {
     fn build_resume_target_command(
         exe: &std::path::Path,
-        target: &jcode_tui_session_picker::ResumeTarget,
+        target: &sench_coder_tui_session_picker::ResumeTarget,
     ) -> (std::path::PathBuf, Vec<String>) {
         if let Some(args) = cloud_resume_target_args(target) {
             return (exe.to_path_buf(), args);
         }
         match target {
-            jcode_tui_session_picker::ResumeTarget::JcodeSession { session_id } => (
+            sench_coder_tui_session_picker::ResumeTarget::JcodeSession { session_id } => (
                 exe.to_path_buf(),
                 vec!["--resume".to_string(), session_id.clone()],
             ),
-            jcode_tui_session_picker::ResumeTarget::ClaudeCodeSession { session_id, .. } => (
+            sench_coder_tui_session_picker::ResumeTarget::ClaudeCodeSession { session_id, .. } => (
                 exe.to_path_buf(),
                 vec![
                     "--resume".to_string(),
                     crate::import::imported_claude_code_session_id(session_id),
                 ],
             ),
-            jcode_tui_session_picker::ResumeTarget::CodexSession { session_id, .. } => (
+            sench_coder_tui_session_picker::ResumeTarget::CodexSession { session_id, .. } => (
                 exe.to_path_buf(),
                 vec![
                     "--resume".to_string(),
                     crate::import::imported_codex_session_id(session_id),
                 ],
             ),
-            jcode_tui_session_picker::ResumeTarget::PiSession { session_path } => (
+            sench_coder_tui_session_picker::ResumeTarget::PiSession { session_path } => (
                 exe.to_path_buf(),
                 vec![
                     "--resume".to_string(),
                     crate::import::imported_pi_session_id(session_path),
                 ],
             ),
-            jcode_tui_session_picker::ResumeTarget::OpenCodeSession { session_id, .. } => (
+            sench_coder_tui_session_picker::ResumeTarget::OpenCodeSession { session_id, .. } => (
                 exe.to_path_buf(),
                 vec![
                     "--resume".to_string(),
                     crate::import::imported_opencode_session_id(session_id),
                 ],
             ),
-            jcode_tui_session_picker::ResumeTarget::CursorSession { session_id, .. } => (
+            sench_coder_tui_session_picker::ResumeTarget::CursorSession { session_id, .. } => (
                 exe.to_path_buf(),
                 vec![
                     "--resume".to_string(),
@@ -666,22 +666,22 @@ pub fn list_sessions() -> Result<()> {
     }
 
     fn spawn_target_in_new_terminal(
-        target: &jcode_tui_session_picker::ResumeTarget,
+        target: &sench_coder_tui_session_picker::ResumeTarget,
         exe: &std::path::Path,
         cwd: &std::path::Path,
     ) -> Result<bool> {
         let (program, args) = build_resume_target_command(exe, target);
         let title = match target {
-            jcode_tui_session_picker::ResumeTarget::JcodeSession { session_id } => {
+            sench_coder_tui_session_picker::ResumeTarget::JcodeSession { session_id } => {
                 resumed_window_title(session_id)
             }
-            jcode_tui_session_picker::ResumeTarget::ClaudeCodeSession { session_id, .. } => {
+            sench_coder_tui_session_picker::ResumeTarget::ClaudeCodeSession { session_id, .. } => {
                 format!("🧵 Claude Code {}", &session_id[..session_id.len().min(8)])
             }
-            jcode_tui_session_picker::ResumeTarget::CodexSession { session_id, .. } => {
+            sench_coder_tui_session_picker::ResumeTarget::CodexSession { session_id, .. } => {
                 format!("🧠 Codex {}", &session_id[..session_id.len().min(8)])
             }
-            jcode_tui_session_picker::ResumeTarget::PiSession { session_path } => {
+            sench_coder_tui_session_picker::ResumeTarget::PiSession { session_path } => {
                 format!(
                     "π Pi {}",
                     std::path::Path::new(session_path)
@@ -690,10 +690,10 @@ pub fn list_sessions() -> Result<()> {
                         .unwrap_or("session")
                 )
             }
-            jcode_tui_session_picker::ResumeTarget::OpenCodeSession { session_id, .. } => {
+            sench_coder_tui_session_picker::ResumeTarget::OpenCodeSession { session_id, .. } => {
                 format!("◌ OpenCode {}", &session_id[..session_id.len().min(8)])
             }
-            jcode_tui_session_picker::ResumeTarget::CursorSession { session_id, .. } => {
+            sench_coder_tui_session_picker::ResumeTarget::CursorSession { session_id, .. } => {
                 format!("▮ Cursor {}", &session_id[..session_id.len().min(8)])
             }
         };
@@ -710,8 +710,8 @@ pub fn list_sessions() -> Result<()> {
 
     /// Apply `display.resume_open_elsewhere`. True when the session's existing
     /// window was brought here, so no new client should attach.
-    fn moved_existing_window(target: &jcode_tui_session_picker::ResumeTarget) -> bool {
-        let jcode_tui_session_picker::ResumeTarget::JcodeSession { session_id } = target else {
+    fn moved_existing_window(target: &sench_coder_tui_session_picker::ResumeTarget) -> bool {
+        let sench_coder_tui_session_picker::ResumeTarget::JcodeSession { session_id } = target else {
             return false;
         };
         crate::session_window::apply_resume_open_elsewhere(session_id)
@@ -724,7 +724,7 @@ pub fn list_sessions() -> Result<()> {
             if let Some(handoff) = resume_target_cloud_handoff(&resolved_target) {
                 return super::cloud_move::exec_handoff(handoff);
             }
-            let jcode_tui_session_picker::ResumeTarget::JcodeSession { session_id } =
+            let sench_coder_tui_session_picker::ResumeTarget::JcodeSession { session_id } =
                 &resolved_target
             else {
                 anyhow::bail!("Claude takeover did not produce a Jcode session");
@@ -759,7 +759,7 @@ pub fn list_sessions() -> Result<()> {
                     return super::cloud_move::exec_handoff(handoff);
                 }
                 let mut session_cwd = cwd.clone();
-                if let jcode_tui_session_picker::ResumeTarget::JcodeSession { session_id } =
+                if let sench_coder_tui_session_picker::ResumeTarget::JcodeSession { session_id } =
                     &resolved_target
                     && let Ok(sess) = session::Session::load(session_id)
                     && let Some(dir) = sess.working_dir.as_deref()
@@ -792,7 +792,7 @@ pub fn list_sessions() -> Result<()> {
                             }
                         };
                     let mut session_cwd = cwd.clone();
-                    if let jcode_tui_session_picker::ResumeTarget::JcodeSession { session_id } =
+                    if let sench_coder_tui_session_picker::ResumeTarget::JcodeSession { session_id } =
                         &resolved_target
                         && let Ok(sess) = session::Session::load(session_id)
                         && let Some(dir) = sess.working_dir.as_deref()
@@ -850,7 +850,7 @@ pub fn list_sessions() -> Result<()> {
                     }
                 };
                 let mut session_cwd = cwd.clone();
-                if let jcode_tui_session_picker::ResumeTarget::JcodeSession { session_id } =
+                if let sench_coder_tui_session_picker::ResumeTarget::JcodeSession { session_id } =
                     &resolved_target
                     && let Ok(sess) = session::Session::load(session_id)
                     && let Some(dir) = sess.working_dir.as_deref()
@@ -978,7 +978,7 @@ mod cloud_resume_tests {
         }
         let _restore = RestoreHome(std::env::var_os("JCODE_HOME"));
         crate::env::set_var("JCODE_HOME", home.path());
-        let target = jcode_tui_session_picker::ResumeTarget::JcodeSession {
+        let target = sench_coder_tui_session_picker::ResumeTarget::JcodeSession {
             session_id: "cloud-picker-test".into(),
         };
         assert!(resume_target_cloud_handoff(&target).is_none());

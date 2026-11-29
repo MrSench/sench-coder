@@ -38,11 +38,11 @@ fn partial_frame_transport_eof_is_not_a_fatal_protocol_error() {
     let error = client.ping().unwrap_err();
     assert!(matches!(
         error.kind,
-        jcode_sdk::ErrorKind::Disconnected | jcode_sdk::ErrorKind::Transport
+        sench_coder_sdk::ErrorKind::Disconnected | sench_coder_sdk::ErrorKind::Transport
     ));
     assert_ne!(
         client.disconnect_reason().unwrap().kind,
-        jcode_sdk::ErrorKind::Protocol
+        sench_coder_sdk::ErrorKind::Protocol
     );
     server.join().unwrap();
 }

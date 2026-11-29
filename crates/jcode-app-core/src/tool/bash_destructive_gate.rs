@@ -15,27 +15,27 @@ pub(super) fn destructive_command_refusal(
     justification: Option<&str>,
     working_dir: Option<std::path::PathBuf>,
 ) -> Option<String> {
-    let mut risk_ctx = jcode_command_risk::RiskContext::from_env(working_dir);
+    let mut risk_ctx = sench_coder_command_risk::RiskContext::from_env(working_dir);
     // Assess the same scratch path that the child shell actually receives.
     #[cfg(not(windows))]
     {
         risk_ctx.scratch_dir = super::tool_scratch_dir();
     }
-    let assessment = jcode_command_risk::assess(command, &risk_ctx);
+    let assessment = sench_coder_command_risk::assess(command, &risk_ctx);
     if assessment.level.runs_immediately() {
         return None;
     }
 
-    let justification = jcode_command_risk::Justification {
+    let justification = sench_coder_command_risk::Justification {
         text: justification.map(str::to_string),
     };
-    match jcode_command_risk::gate(&assessment, &justification) {
-        jcode_command_risk::GateOutcome::Allow => None,
-        jcode_command_risk::GateOutcome::Deny { reason } => {
+    match sench_coder_command_risk::gate(&assessment, &justification) {
+        sench_coder_command_risk::GateOutcome::Allow => None,
+        sench_coder_command_risk::GateOutcome::Deny { reason } => {
             crate::logging::warn(&format!("[bash] denied destructive command: {command}"));
             Some(reason)
         }
-        jcode_command_risk::GateOutcome::Reflect { prompt } => {
+        sench_coder_command_risk::GateOutcome::Reflect { prompt } => {
             crate::logging::info(&format!(
                 "[bash] destructive command held for justification: {command}"
             ));

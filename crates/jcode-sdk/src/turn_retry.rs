@@ -26,7 +26,7 @@
 
 use std::time::{Duration, Instant};
 
-use jcode_harness_api::{ApiEvent, ErrorCode, TurnStopReason};
+use sench_coder_harness_api::{ApiEvent, ErrorCode, TurnStopReason};
 
 /// Hidden instruction sent to resume a turn after a transient failure.
 pub const CONTINUATION_REMINDER: &str = "[auto] The previous model request failed with a transient error and was retried automatically. Continue the task from where you left off. Do not repeat tool calls or edits that already completed.";

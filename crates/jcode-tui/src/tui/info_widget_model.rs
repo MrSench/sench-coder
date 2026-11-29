@@ -99,7 +99,7 @@ impl RuntimeRow {
                 Span::styled(self.text, Style::default().fg(self.text_color)),
             ])
         };
-        jcode_tui_render::truncate_line_with_ellipsis_to_width(&line, max_len)
+        sench_coder_tui_render::truncate_line_with_ellipsis_to_width(&line, max_len)
     }
 }
 

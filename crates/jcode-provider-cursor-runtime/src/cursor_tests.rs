@@ -3,9 +3,9 @@ use std::io::Read;
 
 #[test]
 fn failed_catalog_refresh_returns_error_and_preserves_models() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let previous = std::env::var_os("CURSOR_API_KEY");
-    jcode_base::env::set_var("CURSOR_API_KEY", "synthetic-test-key");
+    sench_coder_base::env::set_var("CURSOR_API_KEY", "synthetic-test-key");
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -27,8 +27,8 @@ fn failed_catalog_refresh_returns_error_and_preserves_models() {
         result
     });
     match previous {
-        Some(value) => jcode_base::env::set_var("CURSOR_API_KEY", value),
-        None => jcode_base::env::remove_var("CURSOR_API_KEY"),
+        Some(value) => sench_coder_base::env::set_var("CURSOR_API_KEY", value),
+        None => sench_coder_base::env::remove_var("CURSOR_API_KEY"),
     }
     assert!(result.is_err());
 }
@@ -133,13 +133,13 @@ fn merge_cursor_models_deduplicates_dynamic_entries() {
 
 #[test]
 fn available_models_display_seeds_from_persisted_catalog() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().expect("tempdir");
     let prev_home = std::env::var_os("JCODE_HOME");
-    jcode_base::env::set_var("JCODE_HOME", temp.path());
+    sench_coder_base::env::set_var("JCODE_HOME", temp.path());
 
     let path = CursorCliProvider::persisted_catalog_path().expect("catalog path");
-    jcode_base::storage::write_json(
+    sench_coder_base::storage::write_json(
         &path,
         &PersistedCatalog {
             models: vec!["cursor-disk-model".to_string()],
@@ -156,9 +156,9 @@ fn available_models_display_seeds_from_persisted_catalog() {
     );
 
     if let Some(prev_home) = prev_home {
-        jcode_base::env::set_var("JCODE_HOME", prev_home);
+        sench_coder_base::env::set_var("JCODE_HOME", prev_home);
     } else {
-        jcode_base::env::remove_var("JCODE_HOME");
+        sench_coder_base::env::remove_var("JCODE_HOME");
     }
 }
 
@@ -176,14 +176,14 @@ fn set_model_accepts_composer_models() {
 #[test]
 fn runtime_cursor_api_key_reads_env() {
     let previous = std::env::var_os("CURSOR_API_KEY");
-    jcode_base::env::set_var("CURSOR_API_KEY", "cursor-env-test");
+    sench_coder_base::env::set_var("CURSOR_API_KEY", "cursor-env-test");
 
     assert_eq!(runtime_cursor_api_key().as_deref(), Some("cursor-env-test"));
 
     if let Some(previous) = previous {
-        jcode_base::env::set_var("CURSOR_API_KEY", previous);
+        sench_coder_base::env::set_var("CURSOR_API_KEY", previous);
     } else {
-        jcode_base::env::remove_var("CURSOR_API_KEY");
+        sench_coder_base::env::remove_var("CURSOR_API_KEY");
     }
 }
 
@@ -1024,9 +1024,9 @@ fn test_thinking_delta_stream_events() {
     let top = wire::field_ld(1, &f4);
     let thinking = agent_transport::extract_thinking_text(&top);
     assert_eq!(thinking.as_deref(), Some("pondering the universe"));
-    let event = jcode_message_types::StreamEvent::ThinkingDelta(thinking.unwrap());
+    let event = sench_coder_message_types::StreamEvent::ThinkingDelta(thinking.unwrap());
     match event {
-        jcode_message_types::StreamEvent::ThinkingDelta(t) => {
+        sench_coder_message_types::StreamEvent::ThinkingDelta(t) => {
             assert_eq!(t, "pondering the universe")
         }
         _ => panic!("Expected ThinkingDelta"),
@@ -1037,7 +1037,7 @@ fn test_thinking_delta_stream_events() {
 fn test_outbound_tool_result_secret_redaction() {
     let raw_secret = "sk-ant-oat01-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     let output = format!("access={}", raw_secret);
-    let redacted = jcode_base::message::redact_secrets(&output);
+    let redacted = sench_coder_base::message::redact_secrets(&output);
     assert!(!redacted.contains(raw_secret));
     assert!(redacted.contains("[REDACTED"));
 
@@ -1066,7 +1066,7 @@ fn mcp_state_request_decodes_and_reports_bridge_tools_ready() {
     assert_eq!(args.server_identifiers, vec![wire::JCODE_TOOL_PROVIDER]);
     assert!(!args.kick_only);
 
-    let tools = vec![jcode_message_types::ToolDefinition {
+    let tools = vec![sench_coder_message_types::ToolDefinition {
         name: "mcp__chrome-devtools__list_pages".to_string(),
         description: "List pages".to_string(),
         input_schema: serde_json::json!({"type": "object", "properties": {}}),

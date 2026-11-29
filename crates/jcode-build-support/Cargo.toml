@@ -1,5 +1,5 @@
 [package]
-name = "jcode-build-support"
+name = "sench-coder-build-support"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -7,9 +7,9 @@ publish = false
 [dependencies]
 anyhow = "1"
 chrono = { version = "0.4", features = ["serde"] }
-jcode-core = { path = "../jcode-core" }
-jcode-selfdev-types = { path = "../jcode-selfdev-types" }
-jcode-storage = { path = "../jcode-storage" }
+sench-coder-core = { path = "../jcode-core" }
+sench-coder-selfdev-types = { path = "../jcode-selfdev-types" }
+sench-coder-storage = { path = "../jcode-storage" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"

@@ -30,7 +30,7 @@ impl App {
         // broken API key) breaks every route behind that credential, so widen
         // the exclusion set: offering a sibling model on the same broken
         // credential would fail identically.
-        let failover_decision = jcode_provider_core::classify_failover_error_message(error);
+        let failover_decision = sench_coder_provider_core::classify_failover_error_message(error);
         let options = crate::provider::FallbackPickOptions {
             credential_failure: crate::provider::error_looks_like_credential_failure(error)
                 || failover_decision.should_mark_provider_unavailable()
@@ -94,7 +94,7 @@ impl App {
                 == crate::config::CrossProviderFailoverMode::Countdown;
         // One shared ranking for both the automatic and manual paths: pool
         // order, then newest generation, then affinity.
-        let ranked = jcode_provider_core::rank_fallback_routes(
+        let ranked = sench_coder_provider_core::rank_fallback_routes(
             &routes,
             &current_model,
             &current_provider,

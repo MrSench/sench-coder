@@ -1,6 +1,6 @@
 use super::*;
 use crate::provider_catalog::{LoginProviderDescriptor, LoginProviderTarget};
-pub(super) use jcode_provider_core::{ActiveProvider, ProviderAvailability};
+pub(super) use sench_coder_provider_core::{ActiveProvider, ProviderAvailability};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ConfigProviderSelection {
@@ -45,11 +45,11 @@ pub struct DefaultModelSelection {
 
 impl MultiProvider {
     pub(super) fn auto_default_provider(availability: ProviderAvailability) -> ActiveProvider {
-        jcode_provider_core::auto_default_provider(availability)
+        sench_coder_provider_core::auto_default_provider(availability)
     }
 
     pub(super) fn parse_provider_hint(value: &str) -> Option<ActiveProvider> {
-        jcode_provider_core::parse_provider_hint(value)
+        sench_coder_provider_core::parse_provider_hint(value)
     }
 
     pub(super) fn initial_provider_from_env() -> Option<ActiveProvider> {
@@ -71,11 +71,11 @@ impl MultiProvider {
     }
 
     pub(super) fn provider_label(provider: ActiveProvider) -> &'static str {
-        jcode_provider_core::provider_label(provider)
+        sench_coder_provider_core::provider_label(provider)
     }
 
     pub(super) fn provider_key(provider: ActiveProvider) -> &'static str {
-        jcode_provider_core::provider_key(provider)
+        sench_coder_provider_core::provider_key(provider)
     }
 
     pub(super) fn set_active_provider(&self, provider: ActiveProvider) {
@@ -201,7 +201,7 @@ impl MultiProvider {
             _ => profile_id.clone(),
         };
 
-        let model_spec = if jcode_provider_core::oauth_account_label(api_method).is_some() {
+        let model_spec = if sench_coder_provider_core::oauth_account_label(api_method).is_some() {
             format!("{api_method}:{bare_name}")
         } else {
             model_spec
@@ -234,7 +234,7 @@ impl MultiProvider {
         // Fold any dual-auth (Anthropic/OpenAI OAuth-vs-API) alias onto its
         // canonical session key via the single shared parser, so this never
         // drifts from the route/runtime vocabularies. Non-dual keys pass through.
-        if let Some(route) = jcode_provider_core::AuthRoute::parse(provider_key) {
+        if let Some(route) = sench_coder_provider_core::AuthRoute::parse(provider_key) {
             return route.session_provider_key();
         }
         provider_key.trim()
@@ -245,12 +245,12 @@ impl MultiProvider {
         if let Some((prefix, rest)) = model_request.split_once(':') {
             let prefix = prefix.trim();
             if !prefix.is_empty() && !rest.trim().is_empty() {
-                if jcode_provider_core::oauth_account_label(prefix).is_some() {
+                if sench_coder_provider_core::oauth_account_label(prefix).is_some() {
                     return Some(prefix.to_string());
                 }
                 // Dual-auth (Anthropic/OpenAI) prefixes fold onto their canonical
                 // session key via the single shared parser.
-                if let Some(route) = jcode_provider_core::AuthRoute::parse(prefix) {
+                if let Some(route) = sench_coder_provider_core::AuthRoute::parse(prefix) {
                     return Some(route.session_provider_key().to_string());
                 }
                 match prefix {
@@ -337,7 +337,7 @@ impl MultiProvider {
     }
 
     fn session_provider_key_matches_provider_name(provider_key: &str, provider_name: &str) -> bool {
-        let provider_key = if jcode_provider_core::oauth_account_label(provider_key).is_some() {
+        let provider_key = if sench_coder_provider_core::oauth_account_label(provider_key).is_some() {
             provider_key
                 .split_once('@')
                 .map(|(method, _)| method)
@@ -383,7 +383,7 @@ impl MultiProvider {
         }
         if model
             .split_once(':')
-            .is_some_and(|(method, _)| jcode_provider_core::oauth_account_label(method).is_some())
+            .is_some_and(|(method, _)| sench_coder_provider_core::oauth_account_label(method).is_some())
         {
             return model.to_string();
         }
@@ -418,7 +418,7 @@ impl MultiProvider {
         else {
             return model.to_string();
         };
-        if jcode_provider_core::oauth_account_label(provider_key).is_some() {
+        if sench_coder_provider_core::oauth_account_label(provider_key).is_some() {
             return format!("{provider_key}:{model}");
         }
         // Dual-auth keys map to a model prefix via the single shared parser,
@@ -437,11 +437,11 @@ impl MultiProvider {
         // spells the OAuth routes out (`claude-oauth` / `openai-oauth`) rather
         // than reusing the bare provider name.
         if let Some(route) =
-            jcode_provider_core::AuthRoute::parse_explicit_credential_prefix(provider_key)
+            sench_coder_provider_core::AuthRoute::parse_explicit_credential_prefix(provider_key)
         {
             return format!("{}:{model}", route.model_prefix());
         }
-        if let Some(route) = jcode_provider_core::AuthRoute::parse(provider_key) {
+        if let Some(route) = sench_coder_provider_core::AuthRoute::parse(provider_key) {
             // Bare provider key: route to the provider without pinning a
             // credential so automatic OAuth -> API-key fallback stays available.
             return format!("{}:{model}", route.provider.bare_model_prefix());
@@ -483,7 +483,7 @@ impl MultiProvider {
         // still has its parent's saved route. Honor the explicit model first.
         if crate::provider::explicit_model_provider_prefix(model).is_some()
             || model.split_once(':').is_some_and(|(method, _)| {
-                jcode_provider_core::oauth_account_label(method).is_some()
+                sench_coder_provider_core::oauth_account_label(method).is_some()
             })
             || model.split_once(':').is_some_and(|(prefix, rest)| {
                 !prefix.trim().is_empty()
@@ -504,7 +504,7 @@ impl MultiProvider {
             .map(str::trim)
             .filter(|api_method| !api_method.is_empty())
         {
-            if jcode_provider_core::oauth_account_label(api_method).is_some() {
+            if sench_coder_provider_core::oauth_account_label(api_method).is_some() {
                 return format!("{api_method}:{model}");
             }
             match ModelRouteApiMethod::parse(api_method) {
@@ -572,7 +572,7 @@ impl MultiProvider {
         // OAuth-vs-API routing decision it encodes is silently dropped.
         Self::parse_provider_hint(trimmed)
             .or_else(|| {
-                jcode_provider_core::AuthRoute::parse(trimmed).map(|route| route.active_provider())
+                sench_coder_provider_core::AuthRoute::parse(trimmed).map(|route| route.active_provider())
             })
             .map(ConfigProviderSelection::BuiltIn)
     }
@@ -812,7 +812,7 @@ mod tests {
 
             let (prefix, _) = request.split_once(':').expect("prefixed request");
             assert!(
-                jcode_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix).is_none(),
+                sench_coder_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix).is_none(),
                 "{prefix} must stay non-pinning so auto OAuth->API-key fallback survives"
             );
         }

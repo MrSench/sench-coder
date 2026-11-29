@@ -61,7 +61,7 @@
 
 use std::path::{Path, PathBuf};
 
-use jcode_tui_mermaid::{
+use sench_coder_tui_mermaid::{
     RenderResult, clear_cache, debug_stats, render_mermaid_untracked, with_preferred_aspect_ratio,
 };
 

@@ -555,7 +555,7 @@ async fn download_bridge_release(
     kind: BrowserKind,
 ) -> Result<()> {
     let asset_name = get_platform_asset_name();
-    let client = jcode_provider_core::shared_http_client();
+    let client = sench_coder_provider_core::shared_http_client();
 
     let assets = release_info["assets"]
         .as_array()

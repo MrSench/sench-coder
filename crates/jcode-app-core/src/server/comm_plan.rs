@@ -9,7 +9,7 @@ use super::{
 };
 use crate::plan::PlanItem;
 use crate::protocol::{NotificationType, ServerEvent};
-use jcode_agent_runtime::SoftInterruptSource;
+use sench_coder_agent_runtime::SoftInterruptSource;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
@@ -419,14 +419,14 @@ pub(super) async fn handle_comm_approve_plan(
             .map(|plan| plan.items.len())
             .unwrap_or_default();
         let merged_count = existing_count.saturating_add(items.len());
-        if merged_count > jcode_plan::MAX_PLAN_ITEMS {
+        if merged_count > sench_coder_plan::MAX_PLAN_ITEMS {
             finish_request(
                 swarm_mutation_runtime,
                 &mutation_state,
                 PersistedSwarmMutationResponse::Error {
                     message: format!(
                         "Plan approval would contain {merged_count} items, exceeding the per-swarm limit of {}; finish or clear stale plan nodes first.",
-                        jcode_plan::MAX_PLAN_ITEMS
+                        sench_coder_plan::MAX_PLAN_ITEMS
                     ),
                     retry_after_secs: None,
                 },

@@ -301,10 +301,10 @@ fn status_spinner_fast_path_uses_status_elapsed_clock() {
     let app_lifetime_elapsed = 0.24;
 
     let full_status_symbol =
-        jcode_tui_style::theme::activity_indicator(full_status_elapsed, STATUS_SPINNER_FPS, true);
+        sench_coder_tui_style::theme::activity_indicator(full_status_elapsed, STATUS_SPINNER_FPS, true);
     let old_app_lifetime_symbol =
-        jcode_tui_style::theme::activity_indicator(app_lifetime_elapsed, STATUS_SPINNER_FPS, true);
-    let fast_path_symbol = jcode_tui_style::theme::activity_indicator(
+        sench_coder_tui_style::theme::activity_indicator(app_lifetime_elapsed, STATUS_SPINNER_FPS, true);
+    let fast_path_symbol = sench_coder_tui_style::theme::activity_indicator(
         status_spinner_elapsed_for_sources(Some(full_status_elapsed)),
         STATUS_SPINNER_FPS,
         true,
@@ -446,7 +446,7 @@ fn status_spinner_partial_mutates_only_status_cell() {
                 assert_eq!(buffer.cell((x, y)).unwrap().symbol(), "⠙");
                 assert_eq!(
                     buffer.cell((x, y)).unwrap().fg,
-                    jcode_tui_style::theme::ai_color()
+                    sench_coder_tui_style::theme::ai_color()
                 );
             } else {
                 assert_eq!(buffer.cell((x, y)), before.cell((x, y)));

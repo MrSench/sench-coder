@@ -9,11 +9,11 @@ impl ProviderAuth {
         api_base: &str,
     ) -> Result<reqwest::RequestBuilder> {
         // Reuse key-probe rules without changing other providers' auth modes.
-        if jcode_base::provider_catalog::api_base_is_anthropic(api_base) {
+        if sench_coder_base::provider_catalog::api_base_is_anthropic(api_base) {
             match self {
                 Self::AuthorizationBearer { token, .. } => {
                     return Ok(
-                        jcode_base::provider_catalog::apply_openai_compatible_catalog_auth(
+                        sench_coder_base::provider_catalog::apply_openai_compatible_catalog_auth(
                             req, api_base, token,
                         ),
                     );
@@ -22,7 +22,7 @@ impl ProviderAuth {
                     header_name, value, ..
                 } if header_name.as_str() == "x-api-key" => {
                     return Ok(
-                        jcode_base::provider_catalog::apply_openai_compatible_catalog_auth(
+                        sench_coder_base::provider_catalog::apply_openai_compatible_catalog_auth(
                             req, api_base, value,
                         ),
                     );
@@ -31,7 +31,7 @@ impl ProviderAuth {
             }
             return Ok(self.apply(req).await?.header(
                 "anthropic-version",
-                jcode_base::provider_catalog::ANTHROPIC_VERSION_HEADER_VALUE,
+                sench_coder_base::provider_catalog::ANTHROPIC_VERSION_HEADER_VALUE,
             ));
         }
         self.apply(req).await
@@ -60,7 +60,7 @@ pub(super) async fn fetch_models_from_api(
 
     if !response.status().is_success() {
         let status = response.status();
-        let body = jcode_base::util::http_error_body(response, "HTTP error").await;
+        let body = sench_coder_base::util::http_error_body(response, "HTTP error").await;
         anyhow::bail!(
             "OpenAI-compatible model catalog request failed\n  endpoint: {}\n  auth: {}\n  status: {}\n  response: {}\nHint: verify the base URL includes the API version (usually /v1), the key is valid for this endpoint, and the provider supports GET /models.",
             url,
@@ -84,7 +84,7 @@ pub(super) async fn fetch_models_from_api(
                 "Failed to parse OpenAI-compatible model catalog response\n  endpoint: {}\n  auth: {}\n  expected: JSON object with a `data` or `models` array, or a top-level array, with model objects containing at least `id` or `name`\n  response: {}",
                 url,
                 auth.label(),
-                jcode_base::util::truncate_str(&raw_body.trim().replace('\n', "\\n"), 1200)
+                sench_coder_base::util::truncate_str(&raw_body.trim().replace('\n', "\\n"), 1200)
             )
         })?;
 
@@ -259,7 +259,7 @@ mod tests {
         let client = reqwest::Client::new();
         let api_base = format!("http://{addr}/v1");
         let cache = std::sync::Arc::new(tokio::sync::RwLock::new(
-            jcode_provider_openrouter::ModelsCache::default(),
+            sench_coder_provider_openrouter::ModelsCache::default(),
         ));
         let tmp = tempfile::tempdir().unwrap();
         let prev_home = std::env::var_os("JCODE_HOME");

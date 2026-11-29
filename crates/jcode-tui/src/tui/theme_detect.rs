@@ -11,10 +11,10 @@
 //!    they do not add hundreds of milliseconds to startup.
 //! 4. Fallback: dark (jcode's native palette).
 //!
-//! The result is stored in `jcode_tui_style::theme_mode` where the renderer
+//! The result is stored in `sench_coder_tui_style::theme_mode` where the renderer
 //! adapts colors for light backgrounds at frame time.
 
-use jcode_tui_style::ThemeMode;
+use sench_coder_tui_style::ThemeMode;
 use std::sync::{Mutex, OnceLock};
 
 static DETECTED: OnceLock<ThemeMode> = OnceLock::new();
@@ -60,13 +60,13 @@ fn take_prewarmed_theme_mode() -> Option<ThemeMode> {
 pub fn init_theme_mode() -> ThemeMode {
     if DETECTED.get().is_some() {
         init_palette();
-        return jcode_tui_style::theme_mode();
+        return sench_coder_tui_style::theme_mode();
     }
     let mode = match take_prewarmed_theme_mode() {
         Some(prewarmed) => *DETECTED.get_or_init(|| prewarmed),
         None => *DETECTED.get_or_init(resolve_theme_mode),
     };
-    jcode_tui_style::set_theme_mode(mode);
+    sench_coder_tui_style::set_theme_mode(mode);
     init_palette();
     mode
 }
@@ -81,7 +81,7 @@ pub fn init_theme_mode() -> ThemeMode {
 pub fn init_theme_mode_for_resume(inherited_theme: Option<&str>) -> ThemeMode {
     if DETECTED.get().is_some() {
         init_palette();
-        return jcode_tui_style::theme_mode();
+        return sench_coder_tui_style::theme_mode();
     }
     let inherited_theme = inherited_theme.and_then(|value| match value {
         "dark" => Some(ThemeMode::Dark),
@@ -96,7 +96,7 @@ pub fn init_theme_mode_for_resume(inherited_theme: Option<&str>) -> ThemeMode {
             .or(prewarmed)
             .unwrap_or_else(resolve_theme_mode_without_terminal_query)
     });
-    jcode_tui_style::set_theme_mode(mode);
+    sench_coder_tui_style::set_theme_mode(mode);
     init_palette();
     mode
 }
@@ -108,7 +108,7 @@ pub fn init_theme_mode_for_resume(inherited_theme: Option<&str>) -> ThemeMode {
 /// calls it again after `/colors` edits so changes apply without a restart.
 pub fn init_palette() {
     let configured = &crate::config::config().display.colors;
-    let (palette, errors) = jcode_tui_style::Palette::from_pairs(
+    let (palette, errors) = sench_coder_tui_style::Palette::from_pairs(
         configured
             .iter()
             .map(|(key, value)| (key.as_str(), value.as_str())),
@@ -116,11 +116,11 @@ pub fn init_palette() {
     for error in errors {
         crate::logging::warn(&format!("display.colors: {error}"));
     }
-    jcode_tui_style::set_palette(palette);
+    sench_coder_tui_style::set_palette(palette);
 }
 
 pub fn current_theme_label() -> &'static str {
-    match jcode_tui_style::theme_mode() {
+    match sench_coder_tui_style::theme_mode() {
         ThemeMode::Dark => "dark",
         ThemeMode::Light => "light",
     }

@@ -209,13 +209,13 @@ pub struct Logger {
 }
 
 fn log_dir() -> Option<PathBuf> {
-    jcode_storage::logs_dir().ok()
+    sench_coder_storage::logs_dir().ok()
 }
 
 impl Logger {
     fn new() -> Option<Self> {
         let log_dir = log_dir()?;
-        jcode_storage::ensure_dir(&log_dir).ok()?;
+        sench_coder_storage::ensure_dir(&log_dir).ok()?;
 
         // Use date-based log file
         let date = Local::now().format("%Y-%m-%d");
@@ -638,7 +638,7 @@ fn cleanup_old_logs_in(log_dir: &std::path::Path, now: chrono::DateTime<Local>) 
 
 fn truncate(s: &str, max_len: usize) -> String {
     if s.len() > max_len {
-        format!("{}...", jcode_core::util::truncate_str(s, max_len))
+        format!("{}...", sench_coder_core::util::truncate_str(s, max_len))
     } else {
         s.to_string()
     }

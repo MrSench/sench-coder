@@ -13,8 +13,8 @@ impl AccountSandbox {
         let previous_home = std::env::var_os("JCODE_HOME");
         let previous_runtime = std::env::var_os("JCODE_RUNTIME_PROVIDER");
         let previous_account = auth::claude::get_active_account_override();
-        jcode_base::env::set_var("JCODE_HOME", home.path());
-        jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", "claude-oauth");
+        sench_coder_base::env::set_var("JCODE_HOME", home.path());
+        sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", "claude-oauth");
         auth::claude::set_active_account_override(None);
         Self {
             _home: home,
@@ -33,8 +33,8 @@ impl Drop for AccountSandbox {
             ("JCODE_RUNTIME_PROVIDER", self.previous_runtime.take()),
         ] {
             match value {
-                Some(value) => jcode_base::env::set_var(key, value),
-                None => jcode_base::env::remove_var(key),
+                Some(value) => sench_coder_base::env::set_var(key, value),
+                None => sench_coder_base::env::remove_var(key),
             }
         }
     }
@@ -56,7 +56,7 @@ fn save_account(label: &str, token: &str, refresh: &str) -> String {
 #[tokio::test]
 #[allow(clippy::await_holding_lock)]
 async fn cloud_import_replaces_live_daemon_cached_bearer() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _sandbox = AccountSandbox::new();
     let label = save_account("cloud-account", "old-access", "old-refresh");
     let provider = AnthropicProvider::new();
@@ -75,7 +75,7 @@ async fn cloud_import_replaces_live_daemon_cached_bearer() {
 #[tokio::test]
 #[allow(clippy::await_holding_lock)]
 async fn active_oauth_email_follows_cached_unbound_credentials_not_global_account() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _sandbox = AccountSandbox::new();
     let personal = save_account("new-personal", "personal-access", "personal-refresh");
     let work = save_account("new-work", "work-access", "work-refresh");
@@ -119,7 +119,7 @@ async fn active_oauth_email_follows_cached_unbound_credentials_not_global_accoun
 /// first request repopulates the token cache.
 #[test]
 fn active_oauth_email_is_known_right_after_binding_an_account() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _sandbox = AccountSandbox::new();
     let personal = save_account("new-personal", "personal-access", "personal-refresh");
     let work = save_account("new-work", "work-access", "work-refresh");
@@ -143,7 +143,7 @@ fn active_oauth_email_is_known_right_after_binding_an_account() {
 #[tokio::test]
 #[allow(clippy::await_holding_lock)]
 async fn oauth_account_binding_survives_global_switch_refresh_and_fork() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let _sandbox = AccountSandbox::new();
     let personal = save_account("new-personal", "personal-access", "personal-refresh-old");
     let work = save_account("new-work", "work-access", "work-refresh");

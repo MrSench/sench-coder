@@ -1,4 +1,4 @@
-pub use jcode_tui_account_picker::{
+pub use sench_coder_tui_account_picker::{
     AccountPicker, AccountPickerCommand, AccountPickerItem, AccountPickerSummary,
     AccountProviderKind, OverlayAction,
 };

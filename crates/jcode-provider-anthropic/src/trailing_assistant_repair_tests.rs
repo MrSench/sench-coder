@@ -7,7 +7,7 @@
 //! interrupted assistant turn. `format_messages` must repair that shape.
 
 use super::*;
-use jcode_message_types::{ContentBlock, Message, Role};
+use sench_coder_message_types::{ContentBlock, Message, Role};
 
 fn text_msg(role: Role, text: &str) -> Message {
     Message {

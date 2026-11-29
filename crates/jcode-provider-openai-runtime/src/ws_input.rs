@@ -45,7 +45,7 @@ pub(super) fn summarize_ws_input(items: &[Value]) -> WsInputStats {
 pub(super) fn persistent_ws_input_item_hashes(input: &[Value]) -> Vec<u64> {
     input
         .iter()
-        .map(jcode_provider_core::fingerprint::stable_hash_json)
+        .map(sench_coder_provider_core::fingerprint::stable_hash_json)
         .collect()
 }
 
@@ -109,7 +109,7 @@ pub(super) fn log_ws_replayed_calls(items: &[Value], previous_output: &[Value]) 
         });
         let identity = replay_identity(item);
         let previous_identity = previous.map(replay_identity);
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "WS_REPLAY_CALL: previous_output_items={} previous_call_present={} previous_type={} name_matches={} arguments_match={}",
             previous_output.len(),
             previous.is_some(),
@@ -160,7 +160,7 @@ pub(super) fn observe_ws_response_output_event(event: &Value, output: &mut Vec<V
         Some("response.completed") => {
             let completed_output = event.pointer("/response/output").and_then(Value::as_array);
             if completed_output.is_none_or(|items| items.is_empty()) && !output.is_empty() {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "WS_RESPONSE_OUTPUT: preserving streamed output; completed_output_present={} completed_output_items={} streamed_output_items={} streamed_tool_calls={}",
                     completed_output.is_some(),
                     completed_output.map_or(0, Vec::len),

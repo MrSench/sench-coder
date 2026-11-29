@@ -42,7 +42,7 @@ pub(super) fn tool_output_side_pane_images(
     tool_name: &str,
     tool_input: &serde_json::Value,
     output: &ToolOutput,
-) -> Vec<jcode_session_types::RenderedImage> {
+) -> Vec<sench_coder_session_types::RenderedImage> {
     if output.images.is_empty() {
         return Vec::new();
     }
@@ -55,7 +55,7 @@ pub(super) fn tool_output_side_pane_images(
     output
         .images
         .iter()
-        .map(|img| jcode_session_types::RenderedImage {
+        .map(|img| sench_coder_session_types::RenderedImage {
             history_message_index: None,
             media_type: img.media_type.clone(),
             data: img.data.clone(),
@@ -65,10 +65,10 @@ pub(super) fn tool_output_side_pane_images(
                 .map(|label| label.trim().to_string())
                 .filter(|label| !label.is_empty())
                 .or_else(|| fallback_label.clone()),
-            source: jcode_session_types::RenderedImageSource::ToolResult {
+            source: sench_coder_session_types::RenderedImageSource::ToolResult {
                 tool_name: tool_name.to_string(),
             },
-            anchor: Some(jcode_session_types::RenderedImageAnchor::ToolCall {
+            anchor: Some(sench_coder_session_types::RenderedImageAnchor::ToolCall {
                 id: tool_call_id.to_string(),
             }),
         })
@@ -224,7 +224,7 @@ mod image_anchor_tests {
         for image in &images {
             assert_eq!(
                 image.anchor,
-                Some(jcode_session_types::RenderedImageAnchor::ToolCall {
+                Some(sench_coder_session_types::RenderedImageAnchor::ToolCall {
                     id: "parent-batch".into()
                 })
             );

@@ -148,14 +148,14 @@ fn normalize_batch_input(mut input: Value) -> Value {
                 // left beside `parameters` would be silently dropped and the
                 // sub-call withheld again. Models place it at either level.
                 let top_level_accept = obj
-                    .get(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY)
+                    .get(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY)
                     .filter(|value| !value.is_null())
                     .cloned();
                 if let Some(accept) = top_level_accept
                     && let Some(params) = obj.get_mut("parameters").and_then(Value::as_object_mut)
-                    && !params.contains_key(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY)
+                    && !params.contains_key(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY)
                 {
-                    params.insert(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY.to_string(), accept);
+                    params.insert(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY.to_string(), accept);
                 }
 
                 if !obj.contains_key("parameters") && obj.contains_key("tool") {

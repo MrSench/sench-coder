@@ -1,10 +1,10 @@
 [package]
-name = "jcode-pdf"
+name = "sench-coder-pdf"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "jcode_pdf"
+name = "sench_coder_pdf"
 path = "src/lib.rs"
 
 [dependencies]

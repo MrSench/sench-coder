@@ -1,7 +1,7 @@
 use futures::StreamExt;
-use jcode::message::{ContentBlock, Message, ToolDefinition};
-use jcode::provider::Provider;
-use jcode_provider_anthropic_runtime::AnthropicProvider;
+use sench_coder::message::{ContentBlock, Message, ToolDefinition};
+use sench_coder::provider::Provider;
+use sench_coder_provider_anthropic_runtime::AnthropicProvider;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -9,7 +9,7 @@ async fn main() -> anyhow::Result<()> {
     let provider = AnthropicProvider::new();
 
     let messages = vec![Message {
-        role: jcode::message::Role::User,
+        role: sench_coder::message::Role::User,
         content: vec![ContentBlock::Text {
             text: "Say hello in exactly 5 words.".to_string(),
             cache_control: None,

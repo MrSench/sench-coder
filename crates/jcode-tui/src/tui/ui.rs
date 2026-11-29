@@ -638,8 +638,8 @@ use theme_support::{
     tool_color, user_bg, user_color, user_text,
 };
 
-pub(crate) use jcode_tui_markdown::{CopyTargetKind, RawCopyTarget};
-pub(crate) use jcode_tui_messages::{
+pub(crate) use sench_coder_tui_markdown::{CopyTargetKind, RawCopyTarget};
+pub(crate) use sench_coder_tui_messages::{
     CopyTarget, EditToolRange, ImageRegion, MessageBoundary, PreparedChatFrame, PreparedMessages,
     PreparedSection, PreparedSectionKind, WrappedLineMap,
 };
@@ -1498,8 +1498,8 @@ pub(super) fn release_frame_refs_to_body(base: &Arc<PreparedMessages>) {
 /// Drop only reconstructible presentation data. Call after retaining a bounded
 /// terminal frame so idle repaints cannot immediately recreate these caches.
 pub(crate) fn release_idle_render_caches() {
-    jcode_tui_messages::clear_message_cache();
-    jcode_tui_markdown::clear_highlight_cache();
+    sench_coder_tui_messages::clear_message_cache();
+    sench_coder_tui_markdown::clear_highlight_cache();
     if let Ok(mut cache) = body_cache().lock() {
         *cache = BodyCacheState::default();
     }
@@ -1948,7 +1948,7 @@ impl CopyViewportSnapshot {
             .image_regions
             .iter()
             .find(|region| {
-                region.render == jcode_tui_messages::ImageRegionRender::Fit
+                region.render == sench_coder_tui_messages::ImageRegionRender::Fit
                     && region.abs_line_idx == abs_line + 1
             })
             .map(|region| region.hash)
@@ -2700,7 +2700,7 @@ pub(crate) fn inline_image_body_target_from_screen(
         CopyViewportData::Dense { .. } => return None,
     };
     let region = prepared.image_regions.iter().find(|region| {
-        region.render == jcode_tui_messages::ImageRegionRender::Fit
+        region.render == sench_coder_tui_messages::ImageRegionRender::Fit
             && point.abs_line >= region.abs_line_idx
             && point.abs_line < region.end_line
     })?;
@@ -3454,7 +3454,7 @@ fn draw_inner(frame: &mut Frame, app: &dyn TuiState) {
     } else if swarm_page_active {
         let members = app.inline_swarm_members();
         let spinner_frame =
-            (app.animation_elapsed() * jcode_tui_render::swarm_gallery::STRIP_SPINNER_FPS) as usize;
+            (app.animation_elapsed() * sench_coder_tui_render::swarm_gallery::STRIP_SPINNER_FPS) as usize;
         let lines = super::info_widget::swarm_gallery::render_swarm_page_lines(
             &members,
             app.swarm_panel_selected(),

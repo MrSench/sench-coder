@@ -164,10 +164,10 @@ fn resolved_named_profile_suggests_newest_cached_live_release() {
     let _guard = EnvGuard::save(&["JCODE_HOME"]);
     let temp = tempfile::tempdir().expect("tempdir");
     crate::env::set_var("JCODE_HOME", temp.path());
-    jcode_provider_openrouter::save_disk_cache_with_source_for_namespace(
+    sench_coder_provider_openrouter::save_disk_cache_with_source_for_namespace(
         "cerebras",
         &[
-            jcode_provider_openrouter::ModelInfo {
+            sench_coder_provider_openrouter::ModelInfo {
                 id: "older-model".to_string(),
                 name: String::new(),
                 context_length: None,
@@ -175,7 +175,7 @@ fn resolved_named_profile_suggests_newest_cached_live_release() {
                 created: Some(1_700_000_000),
                 ..Default::default()
             },
-            jcode_provider_openrouter::ModelInfo {
+            sench_coder_provider_openrouter::ModelInfo {
                 id: "newer-model".to_string(),
                 name: String::new(),
                 context_length: None,
@@ -203,10 +203,10 @@ fn resolved_named_profile_skips_non_chat_models_when_picking_newest_default() {
     let _guard = EnvGuard::save(&["JCODE_HOME"]);
     let temp = tempfile::tempdir().expect("tempdir");
     crate::env::set_var("JCODE_HOME", temp.path());
-    jcode_provider_openrouter::save_disk_cache_with_source_for_namespace(
+    sench_coder_provider_openrouter::save_disk_cache_with_source_for_namespace(
         "cerebras",
         &[
-            jcode_provider_openrouter::ModelInfo {
+            sench_coder_provider_openrouter::ModelInfo {
                 id: "older-chat-model".to_string(),
                 name: String::new(),
                 context_length: None,
@@ -214,7 +214,7 @@ fn resolved_named_profile_skips_non_chat_models_when_picking_newest_default() {
                 created: Some(1_700_000_000),
                 ..Default::default()
             },
-            jcode_provider_openrouter::ModelInfo {
+            sench_coder_provider_openrouter::ModelInfo {
                 id: "newer-chat-model".to_string(),
                 name: String::new(),
                 context_length: None,
@@ -223,7 +223,7 @@ fn resolved_named_profile_skips_non_chat_models_when_picking_newest_default() {
                 ..Default::default()
             },
             // Newest of all, but a non-chat (TTS) model that must be skipped.
-            jcode_provider_openrouter::ModelInfo {
+            sench_coder_provider_openrouter::ModelInfo {
                 id: "canopylabs/orpheus-v1-english".to_string(),
                 name: String::new(),
                 context_length: None,
@@ -231,7 +231,7 @@ fn resolved_named_profile_skips_non_chat_models_when_picking_newest_default() {
                 created: Some(1_900_000_000),
                 ..Default::default()
             },
-            jcode_provider_openrouter::ModelInfo {
+            sench_coder_provider_openrouter::ModelInfo {
                 id: "whisper-large-v3".to_string(),
                 name: String::new(),
                 context_length: None,
@@ -1077,7 +1077,7 @@ fn quality_tier_ranks_flagship_above_bare_above_cheap() {
 
 #[test]
 fn newest_release_picker_prefers_strongest_tier_over_newest_cheap() {
-    use jcode_provider_openrouter::ModelInfo;
+    use sench_coder_provider_openrouter::ModelInfo;
     let _lock = crate::storage::lock_test_env();
     let _env = EnvGuard::save(&["JCODE_HOME"]);
     let temp = tempfile::tempdir().expect("tempdir");
@@ -1095,7 +1095,7 @@ fn newest_release_picker_prefers_strongest_tier_over_newest_cheap() {
     // A heterogeneous proxy catalog (like OpenCode Zen): the NEWEST model is a
     // cheap `*-flash`, but a slightly older flagship-marked model exists. The
     // picker must choose the flagship, not the newest-cheap.
-    jcode_provider_openrouter::save_disk_cache_with_source_for_namespace(
+    sench_coder_provider_openrouter::save_disk_cache_with_source_for_namespace(
         "deepseek",
         &[
             mk("deepseek-v4-flash", 1_900_000_000), // newest, but cheap tier
@@ -1117,7 +1117,7 @@ fn newest_release_picker_prefers_strongest_tier_over_newest_cheap() {
 /// within the same second, and repeated calls must keep returning the answer.
 #[test]
 fn newest_release_picker_memo_follows_catalog_changes() {
-    use jcode_provider_openrouter::ModelInfo;
+    use sench_coder_provider_openrouter::ModelInfo;
     let _lock = crate::storage::lock_test_env();
     let _env = EnvGuard::save(&["JCODE_HOME"]);
     let temp = tempfile::tempdir().expect("tempdir");
@@ -1132,7 +1132,7 @@ fn newest_release_picker_memo_follows_catalog_changes() {
         ..Default::default()
     };
     let save = |models: &[ModelInfo]| {
-        jcode_provider_openrouter::save_disk_cache_with_source_for_namespace(
+        sench_coder_provider_openrouter::save_disk_cache_with_source_for_namespace(
             "deepseek",
             models,
             Some("https://api.deepseek.com"),
@@ -1163,7 +1163,7 @@ fn newest_release_picker_memo_follows_catalog_changes() {
 
 #[test]
 fn newest_release_picker_uses_recency_within_a_tier() {
-    use jcode_provider_openrouter::ModelInfo;
+    use sench_coder_provider_openrouter::ModelInfo;
     let _lock = crate::storage::lock_test_env();
     let _env = EnvGuard::save(&["JCODE_HOME"]);
     let temp = tempfile::tempdir().expect("tempdir");
@@ -1179,7 +1179,7 @@ fn newest_release_picker_uses_recency_within_a_tier() {
     };
 
     // All same (bare frontier) tier: recency decides.
-    jcode_provider_openrouter::save_disk_cache_with_source_for_namespace(
+    sench_coder_provider_openrouter::save_disk_cache_with_source_for_namespace(
         "deepseek",
         &[
             mk("deepseek-v3", 1_700_000_000),
@@ -1204,7 +1204,7 @@ fn newest_release_picker_uses_recency_within_a_tier() {
 /// table) and are exempted.
 #[test]
 fn every_static_profile_model_has_a_known_context_limit() {
-    use jcode_provider_core::models::context_limit_for_model_with_provider;
+    use sench_coder_provider_core::models::context_limit_for_model_with_provider;
 
     // Ids handled by dedicated first-party providers rather than the
     // OpenAI-compatible static table.
@@ -1218,7 +1218,7 @@ fn every_static_profile_model_has_a_known_context_limit() {
     }
 
     let mut missing: Vec<(String, String)> = Vec::new();
-    for profile in jcode_provider_metadata::openai_compatible_profiles()
+    for profile in sench_coder_provider_metadata::openai_compatible_profiles()
         .iter()
         .copied()
     {
@@ -1245,7 +1245,7 @@ fn every_static_profile_model_has_a_known_context_limit() {
 
 #[test]
 fn open_weight_family_context_limits_match_published_windows() {
-    use jcode_provider_core::models::open_weight_family_context_limit as f;
+    use sench_coder_provider_core::models::open_weight_family_context_limit as f;
 
     // GLM family spelling variants across gateways.
     assert_eq!(f("glm-4.5"), Some(128_000));

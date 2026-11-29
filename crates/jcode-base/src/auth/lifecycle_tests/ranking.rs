@@ -158,10 +158,10 @@ fn post_auth_model_selection_prefers_newest_live_release_for_unranked_provider()
     let _env = EnvGuard::new(&["JCODE_HOME"]);
     let temp = tempfile::tempdir().expect("tempdir");
     crate::env::set_var("JCODE_HOME", temp.path());
-    jcode_provider_openrouter::save_disk_cache_with_source_for_namespace(
+    sench_coder_provider_openrouter::save_disk_cache_with_source_for_namespace(
         "cerebras",
         &[
-            jcode_provider_openrouter::ModelInfo {
+            sench_coder_provider_openrouter::ModelInfo {
                 id: "llama3.1-8b".to_string(),
                 name: String::new(),
                 context_length: None,
@@ -169,7 +169,7 @@ fn post_auth_model_selection_prefers_newest_live_release_for_unranked_provider()
                 created: Some(1_700_000_000),
                 ..Default::default()
             },
-            jcode_provider_openrouter::ModelInfo {
+            sench_coder_provider_openrouter::ModelInfo {
                 id: "qwen-3-235b-a22b-instruct-2507".to_string(),
                 name: String::new(),
                 context_length: None,

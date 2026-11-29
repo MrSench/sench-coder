@@ -1,7 +1,7 @@
 //! Explicitly opt-in production smoke probe. Every event is marked CI and uses
 //! a disposable installation ID, so it never enters user concurrency reports.
 //! Run only after deploying the concurrency-aware telemetry worker.
-use jcode_telemetry_core::begin_concurrency_session;
+use sench_coder_telemetry_core::begin_concurrency_session;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::args().nth(1).as_deref() != Some("--emit-ci-telemetry") {

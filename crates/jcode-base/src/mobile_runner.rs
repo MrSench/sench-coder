@@ -170,7 +170,7 @@ fn transfer_session(
     messages: Vec<TransferMessage>,
     workspace: &std::path::Path,
 ) -> Result<crate::session::Session> {
-    use jcode_message_types::{ContentBlock, Role};
+    use sench_coder_message_types::{ContentBlock, Role};
     anyhow::ensure!(
         metadata.source == "local",
         "only local sessions can be transferred"
@@ -314,7 +314,7 @@ pub fn touch_cloud_activity_marker() {
         return;
     }
     if let Some(path) = busy_marker()
-        && let Err(error) = jcode_storage::touch_stamp(&path)
+        && let Err(error) = sench_coder_storage::touch_stamp(&path)
     {
         crate::logging::warn(&format!("cloud activity marker update failed: {error}"));
     }
@@ -913,7 +913,7 @@ mod tests {
 
     #[test]
     fn transferred_conversation_is_a_new_safe_cloud_fork() {
-        use jcode_message_types::{ContentBlock, Role};
+        use sench_coder_message_types::{ContentBlock, Role};
         let metadata = TransferMetadata {
             session_id: "local-source".into(),
             source: "local".into(),

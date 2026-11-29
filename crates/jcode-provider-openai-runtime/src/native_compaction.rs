@@ -2,19 +2,19 @@
 
 use super::*;
 
-fn compaction_usage(body: &Value) -> Option<jcode_provider_core::SimpleCompletionUsage> {
+fn compaction_usage(body: &Value) -> Option<sench_coder_provider_core::SimpleCompletionUsage> {
     let StreamEvent::TokenUsage {
         input_tokens,
         output_tokens,
         cache_read_input_tokens,
         cache_creation_input_tokens,
-    } = jcode_provider_openai::stream::extract_usage_from_response(body)?
+    } = sench_coder_provider_openai::stream::extract_usage_from_response(body)?
     else {
         return None;
     };
-    Some(jcode_provider_core::SimpleCompletionUsage {
+    Some(sench_coder_provider_core::SimpleCompletionUsage {
         requested_model: None,
-        resolved_model: jcode_provider_core::nonempty_response_model(
+        resolved_model: sench_coder_provider_core::nonempty_response_model(
             body.get("model").and_then(Value::as_str),
         )
         .map(str::to_owned),
@@ -31,7 +31,7 @@ impl OpenAIProvider {
         messages: &[ChatMessage],
         existing_summary_text: Option<&str>,
         existing_openai_encrypted_content: Option<&str>,
-    ) -> Result<jcode_provider_core::NativeCompactionResult> {
+    ) -> Result<sench_coder_provider_core::NativeCompactionResult> {
         if self.native_compaction_mode != OpenAINativeCompactionMode::Explicit {
             anyhow::bail!(
                 "OpenAI native explicit compaction is disabled (mode={})",
@@ -49,13 +49,13 @@ impl OpenAIProvider {
 
         let mut input = Vec::new();
         if let Some(encrypted_content) = existing_openai_encrypted_content {
-            if !jcode_base::provider::openai_request::openai_encrypted_content_is_sendable(
+            if !sench_coder_base::provider::openai_request::openai_encrypted_content_is_sendable(
                 encrypted_content,
             ) {
                 anyhow::bail!(
                     "OpenAI native compaction payload is too large to replay ({} chars > safe limit {} chars)",
                     encrypted_content.len(),
-                    jcode_base::provider::openai_request::OPENAI_ENCRYPTED_CONTENT_SAFE_MAX_CHARS,
+                    sench_coder_base::provider::openai_request::OPENAI_ENCRYPTED_CONTENT_SAFE_MAX_CHARS,
                 );
             }
             input.push(serde_json::json!({
@@ -104,7 +104,7 @@ impl OpenAIProvider {
 
         if !response.status().is_success() {
             let status = response.status();
-            let body = jcode_base::util::http_error_body(response, "HTTP error").await;
+            let body = sench_coder_base::util::http_error_body(response, "HTTP error").await;
             anyhow::bail!("OpenAI compact error {}: {}", status, body);
         }
 
@@ -120,7 +120,7 @@ impl OpenAIProvider {
     }
 }
 
-fn parse_compaction_response(body: &Value) -> Result<jcode_provider_core::NativeCompactionResult> {
+fn parse_compaction_response(body: &Value) -> Result<sench_coder_provider_core::NativeCompactionResult> {
     let encrypted_content = body
         .get("output")
         .and_then(|v| v.as_array())
@@ -143,7 +143,7 @@ fn parse_compaction_response(body: &Value) -> Result<jcode_provider_core::Native
     // The caller validates replay size after recording usage. A billed
     // response must not lose its counters just because its artifact is
     // too large and the caller needs to fall back to a text summary.
-    Ok(jcode_provider_core::NativeCompactionResult {
+    Ok(sench_coder_provider_core::NativeCompactionResult {
         summary_text: None,
         openai_encrypted_content: encrypted_content,
         usage,
@@ -170,7 +170,7 @@ mod tests {
     #[test]
     fn native_compaction_returns_usage_even_for_oversized_artifacts() {
         let encrypted = "x".repeat(
-            jcode_base::provider::openai_request::OPENAI_ENCRYPTED_CONTENT_SAFE_MAX_CHARS + 1,
+            sench_coder_base::provider::openai_request::OPENAI_ENCRYPTED_CONTENT_SAFE_MAX_CHARS + 1,
         );
         let result = parse_compaction_response(&serde_json::json!({
             "output": [{"type": "compaction", "encrypted_content": encrypted}],
@@ -179,7 +179,7 @@ mod tests {
         .unwrap();
         assert_eq!(result.usage.unwrap().input_tokens, Some(120));
         assert!(
-            !jcode_base::provider::openai_request::openai_encrypted_content_is_sendable(
+            !sench_coder_base::provider::openai_request::openai_encrypted_content_is_sendable(
                 result.openai_encrypted_content.as_deref().unwrap()
             )
         );

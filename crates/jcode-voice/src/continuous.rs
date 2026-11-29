@@ -21,7 +21,7 @@ use std::{
 /// even when multiple utterances are being classified concurrently.
 fn trace_turn(id: u64, stage: &'static str) {
     let ms = crate::timing::monotonic_ms();
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "JARVIS_CAPTURE utterance={id} stage={stage} monotonic_ms={ms}"
     ));
 }
@@ -187,7 +187,7 @@ impl GateContext {
         serde_json::Value::String(match serde_json::to_string(&state) {
             Ok(encoded) => encoded,
             Err(error) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Failed to serialize Jarvis gate state: {error}"
                 ));
                 String::new()
@@ -256,7 +256,7 @@ impl ContinuousEvent {
 }
 fn trace_discard(id: u64, stage: &'static str, reason: &'static str) {
     let ms = crate::timing::monotonic_ms();
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "JARVIS_CAPTURE utterance={id} stage={stage} monotonic_ms={ms} reason={reason}"
     ));
 }
@@ -432,12 +432,12 @@ impl ContinuousRecording {
         }
         #[cfg(not(test))]
         let gate =
-            Some(jcode_base::jev::JevClient::for_voice().map_err(|_| VoiceError::NotConfigured)?);
+            Some(sench_coder_base::jev::JevClient::for_voice().map_err(|_| VoiceError::NotConfigured)?);
         #[cfg(test)]
         let gate = if config.bypass_external_guards {
             None
         } else {
-            Some(jcode_base::jev::JevClient::for_voice().map_err(|_| VoiceError::NotConfigured)?)
+            Some(sench_coder_base::jev::JevClient::for_voice().map_err(|_| VoiceError::NotConfigured)?)
         };
         let paused = Arc::new(AtomicBool::new(false));
         let capturing = Arc::new(AtomicBool::new(false));
@@ -880,7 +880,7 @@ fn gate_answer(response: &serde_json::Value, threshold: f64) -> Result<(f64, boo
 }
 
 async fn semantic_gate(
-    client: &jcode_base::jev::JevClient,
+    client: &sench_coder_base::jev::JevClient,
     text: &str,
     threshold: f64,
     state: serde_json::Value,
@@ -901,11 +901,11 @@ async fn semantic_gate(
         .evaluate_once(state, questions)
         .await
         .map_err(|error| {
-            use jcode_base::jev::DecisionTransportFailure as Failure;
+            use sench_coder_base::jev::DecisionTransportFailure as Failure;
             match error.downcast_ref::<Failure>() {
                 Some(Failure::Network) => VoiceError::Network,
                 Some(Failure::Http(status)) => VoiceError::Http(*status),
-                None if error.is::<jcode_base::subscription_notice::QuotaExceeded>() => {
+                None if error.is::<sench_coder_base::subscription_notice::QuotaExceeded>() => {
                     VoiceError::Unavailable
                 }
                 None => VoiceError::InvalidResponse,
@@ -929,7 +929,7 @@ fn word_count(text: &str) -> usize {
 /// the request, or None when the stream ends or the allowance is spent.
 async fn early_trigger(
     mut partials: tokio::sync::watch::Receiver<String>,
-    gate: Option<jcode_base::jev::JevClient>,
+    gate: Option<sench_coder_base::jev::JevClient>,
     threshold: f64,
     require_jev: bool,
     id: u64,

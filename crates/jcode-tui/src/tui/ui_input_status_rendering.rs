@@ -259,7 +259,7 @@ pub(in super::super) fn draw_status(
                 }
 
                 spans.push(Span::styled(
-                    format!(" · {} bg", jcode_tui_core::keybind::alt_chord("B")),
+                    format!(" · {} bg", sench_coder_tui_core::keybind::alt_chord("B")),
                     Style::default().fg(rgb(100, 100, 100)),
                 ));
 

@@ -13,7 +13,7 @@ use std::collections::HashSet;
 /// forwarded. Strict-mode eligibility and normalization stay here: they are
 /// OpenAI-specific and have no dialect equivalent.
 pub fn openai_compatible_schema(schema: &Value) -> Value {
-    jcode_schema_dialect::normalize(schema, &jcode_schema_dialect::registry::OPENAI)
+    sench_coder_schema_dialect::normalize(schema, &sench_coder_schema_dialect::registry::OPENAI)
 }
 
 /// Whether a schema declares enough type information for OpenAI strict mode.

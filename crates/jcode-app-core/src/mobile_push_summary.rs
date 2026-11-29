@@ -149,7 +149,7 @@ pub(super) fn trailing_question(text: &str) -> Option<String> {
 /// the most specific readable cause.
 pub(super) fn summarize_error(text: &str) -> String {
     // A provider failover prompt is machine-readable; say it in plain words.
-    if let Some(prompt) = jcode_provider_core::failover::parse_failover_prompt_message(text) {
+    if let Some(prompt) = sench_coder_provider_core::failover::parse_failover_prompt_message(text) {
         return format!(
             "{} is unavailable. Open the session to continue on {}.",
             prompt.from_label, prompt.to_label

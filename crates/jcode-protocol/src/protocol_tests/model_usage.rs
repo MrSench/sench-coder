@@ -26,7 +26,7 @@ fn model_usage_delta_requires_explicit_catalog_opt_in() {
 fn model_usage_route_metadata_defaults_absent_and_round_trips() {
     let old = serde_json::json!({"model":"m","provider":"OpenAI","api_method":"openai-oauth",
         "available":true,"detail":"ready"});
-    let route: jcode_provider_core::ModelRoute = serde_json::from_value(old.clone()).unwrap();
+    let route: sench_coder_provider_core::ModelRoute = serde_json::from_value(old.clone()).unwrap();
     assert_eq!(route.usage, None);
     assert_eq!(serde_json::to_value(route).unwrap(), old);
     let event = serde_json::json!({"type":"model_usage_updated","route":{

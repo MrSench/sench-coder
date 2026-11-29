@@ -1,9 +1,9 @@
 use super::{SetupHintsState, StartupHints, read_choice};
 use crate::windows_hotkeys::{self, WindowsHotkey};
 use anyhow::{Context, Result};
-use jcode_config_types::{LaunchHotkeyEntry, LaunchHotkeysConfig};
-use jcode_core::{terminal_eprint as eprint, terminal_eprintln as eprintln};
-use jcode_storage as storage;
+use sench_coder_config_types::{LaunchHotkeyEntry, LaunchHotkeysConfig};
+use sench_coder_core::{terminal_eprint as eprint, terminal_eprintln as eprintln};
+use sench_coder_storage as storage;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
@@ -312,13 +312,13 @@ fn launch_windows_hotkey(entry: &WindowsHotkey) -> Result<()> {
     if entry.self_dev {
         args.push("self-dev".to_string());
     }
-    let command = jcode_terminal_launch::TerminalCommand::new(exe, args)
+    let command = sench_coder_terminal_launch::TerminalCommand::new(exe, args)
         .title("jcode")
         .fresh_spawn()
         .kind("launch-hotkey");
 
     let launched =
-        jcode_terminal_launch::spawn_command_in_new_terminal_with(&command, &cwd, |cmd| {
+        sench_coder_terminal_launch::spawn_command_in_new_terminal_with(&command, &cwd, |cmd| {
             cmd.spawn().map(|_| ())
         })?;
     if !launched {
@@ -460,7 +460,7 @@ fn windows_native_hotkey_loop(entries: Vec<WindowsHotkey>) -> Result<()> {
             CloseHandle(mutex);
         }
         if retry_count >= 40 {
-            jcode_logging::warn("previous Windows launch-hotkey listener is still exiting");
+            sench_coder_logging::warn("previous Windows launch-hotkey listener is still exiting");
             return Ok(());
         }
         retry_count += 1;
@@ -482,7 +482,7 @@ fn windows_native_hotkey_loop(entries: Vec<WindowsHotkey>) -> Result<()> {
         if ok {
             registered.push((id, entry));
         } else {
-            jcode_logging::warn(&format!(
+            sench_coder_logging::warn(&format!(
                 "failed to register Windows launch hotkey {}",
                 windows_hotkeys::display_windows_hotkey(&entry)
             ));
@@ -511,7 +511,7 @@ fn windows_native_hotkey_loop(entries: Vec<WindowsHotkey>) -> Result<()> {
             )
         };
         if copilot_hook.is_null() {
-            jcode_logging::warn(&format!(
+            sench_coder_logging::warn(&format!(
                 "failed to install Windows Copilot-key hook: {}",
                 std::io::Error::last_os_error()
             ));
@@ -551,7 +551,7 @@ fn windows_native_hotkey_loop(entries: Vec<WindowsHotkey>) -> Result<()> {
             if let Some(entry) = entry.cloned() {
                 std::thread::spawn(move || {
                     if let Err(err) = launch_windows_hotkey(&entry) {
-                        jcode_logging::warn(&format!(
+                        sench_coder_logging::warn(&format!(
                             "failed to launch jcode from Windows hotkey: {err}"
                         ));
                     }
@@ -627,8 +627,8 @@ pub(super) fn reinstall_windows_launch_hotkeys() {
         return;
     }
     match refresh_windows_launch_hotkeys() {
-        Ok(()) => jcode_logging::info("Reinstalled Windows launch hotkeys after config change"),
-        Err(err) => jcode_logging::warn(&format!(
+        Ok(()) => sench_coder_logging::info("Reinstalled Windows launch hotkeys after config change"),
+        Err(err) => sench_coder_logging::warn(&format!(
             "failed to reinstall Windows launch hotkeys: {err}"
         )),
     }
@@ -1101,7 +1101,7 @@ Write-Output "OK"
         if stdout.contains("OK") {
             state.desktop_shortcut_created = true;
             let _ = state.save();
-            jcode_logging::info(&format!("Created desktop shortcut: {}", shortcut_path));
+            sench_coder_logging::info(&format!("Created desktop shortcut: {}", shortcut_path));
         }
     }
 

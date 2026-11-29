@@ -984,7 +984,7 @@ pub fn choose_default_model(available_models: &[CopilotModelInfo]) -> String {
     // keyed on canonical hyphenated ids (`claude-opus-4-6`). Rank canonical
     // forms, then map the winner back to the original Copilot id.
     let canonical_of = |id: &str| -> String {
-        jcode_provider_core::normalize_copilot_model_name(id)
+        sench_coder_provider_core::normalize_copilot_model_name(id)
             .map(str::to_string)
             .unwrap_or_else(|| {
                 if id.starts_with("claude-") {

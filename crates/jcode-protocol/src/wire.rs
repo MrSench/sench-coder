@@ -324,7 +324,7 @@ pub enum Request {
         id: u64,
         session_id: String,
         instance: String,
-        action: jcode_applet_types::Action,
+        action: sench_coder_applet_types::Action,
         #[serde(default)]
         state: serde_json::Value,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -399,7 +399,7 @@ pub enum Request {
     #[serde(rename = "set_route")]
     SetRoute {
         id: u64,
-        selection: jcode_provider_core::RouteSelection,
+        selection: sench_coder_provider_core::RouteSelection,
         /// Automatic retries must revalidate the server's current account pool.
         #[serde(default, skip_serializing_if = "is_false")]
         automatic_failover: bool,
@@ -480,7 +480,7 @@ pub enum Request {
     #[serde(rename = "set_compaction_mode")]
     SetCompactionMode {
         id: u64,
-        mode: jcode_config_types::CompactionMode,
+        mode: sench_coder_config_types::CompactionMode,
     },
 
     /// Set or clear the active session's custom display title.

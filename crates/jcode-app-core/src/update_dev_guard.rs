@@ -10,7 +10,7 @@ use std::process::Command;
 pub(super) fn should_install_release(release_tag: &str) -> Result<bool> {
     should_install_release_with(
         release_tag,
-        jcode_build_meta::git_hash(),
+        sench_coder_build_meta::git_hash(),
         crate::build::get_repo_dir().as_deref(),
         github_comparison,
     )

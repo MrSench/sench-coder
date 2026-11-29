@@ -5,7 +5,7 @@ fn legacy(tool: &str, input: &Value) -> u64 {
     let mut input = input.clone();
     if let Some(object) = input.as_object_mut() {
         object.remove("intent");
-        object.remove(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY);
+        object.remove(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY);
         object.retain(|_, value| !value.is_null());
     }
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -54,14 +54,14 @@ fn legacy_oracle() {
             );
         }
         object.insert("intent".into(), json!("ignored"));
-        object.insert(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY.into(), json!(true));
+        object.insert(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY.into(), json!(true));
         let value = Value::Object(object);
         assert_eq!(withheld_call_key("read", &value), legacy("read", &value));
         assert_eq!(serde_json::to_string(&IdentityInput(&value)).unwrap(), {
             let mut old = value.clone();
             let map = old.as_object_mut().unwrap();
             map.remove("intent");
-            map.remove(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY);
+            map.remove(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY);
             map.retain(|_, v| !v.is_null());
             old.to_string()
         });
@@ -74,7 +74,7 @@ fn only_top_level_metadata_is_ignored() {
     let mut decorated = base.clone();
     let object = decorated.as_object_mut().unwrap();
     object.insert("intent".into(), json!(["arbitrary"]));
-    object.insert(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY.into(), json!(true));
+    object.insert(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY.into(), json!(true));
     object.insert("omitted".into(), Value::Null);
     assert_eq!(
         withheld_call_key("read", &base),

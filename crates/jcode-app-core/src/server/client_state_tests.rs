@@ -267,7 +267,7 @@ fn model_prefetch_hydrates_capabilities_with_existing_model_names() {
 }
 
 struct IdentityProvider {
-    credential: Option<jcode_provider_core::ResolvedCredential>,
+    credential: Option<sench_coder_provider_core::ResolvedCredential>,
     label: Option<&'static str>,
 }
 
@@ -294,7 +294,7 @@ impl Provider for IdentityProvider {
             label: self.label,
         })
     }
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
         self.credential
     }
     fn oauth_account_label(&self) -> Option<String> {
@@ -308,7 +308,7 @@ impl Provider for IdentityProvider {
 #[test]
 fn provider_oauth_email_uses_exact_live_account() {
     let provider = IdentityProvider {
-        credential: Some(jcode_provider_core::ResolvedCredential::Oauth),
+        credential: Some(sench_coder_provider_core::ResolvedCredential::Oauth),
         label: Some("work"),
     };
     let email = super::selected_provider_oauth_email(&provider, true, || {
@@ -320,7 +320,7 @@ fn provider_oauth_email_uses_exact_live_account() {
 
 #[test]
 fn provider_oauth_email_never_probes_disabled_api_key_or_unknown_accounts() {
-    use jcode_provider_core::ResolvedCredential::{ApiKey, Oauth};
+    use sench_coder_provider_core::ResolvedCredential::{ApiKey, Oauth};
     for (enabled, credential, label) in [
         (false, Some(Oauth), Some("work")),
         (true, Some(ApiKey), Some("work")),
@@ -347,7 +347,7 @@ fn provider_oauth_email_accepts_authoritative_oauth_only_and_skips_unknown_ident
     .unwrap();
     assert_eq!(email.as_str(), "effective@example.test");
     let unknown = IdentityProvider {
-        credential: Some(jcode_provider_core::ResolvedCredential::Oauth),
+        credential: Some(sench_coder_provider_core::ResolvedCredential::Oauth),
         label: None,
     };
     assert!(

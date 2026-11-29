@@ -75,7 +75,7 @@ impl DisplayMessageRoleExt for DisplayMessage {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_tui_messages::DisplayMessage;
+    use sench_coder_tui_messages::DisplayMessage;
 
     #[test]
     fn swarm_await_wake_reports_use_notification_role_without_changing_content() {

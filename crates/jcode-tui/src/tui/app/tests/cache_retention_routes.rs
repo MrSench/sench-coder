@@ -59,13 +59,13 @@ fn cache_timer_openai_routes_distinguish_api_oauth_and_unknown() {
     for (credential, route, identity, has_timer) in [
         (None, None, "openai", false),
         (
-            Some(jcode_provider_core::ResolvedCredential::Oauth),
+            Some(sench_coder_provider_core::ResolvedCredential::Oauth),
             None,
             "openai-oauth",
             false,
         ),
         (
-            Some(jcode_provider_core::ResolvedCredential::ApiKey),
+            Some(sench_coder_provider_core::ResolvedCredential::ApiKey),
             None,
             "openai-api",
             true,
@@ -139,7 +139,7 @@ fn cache_timer_estimate_never_claims_definite_expiry() {
 #[test]
 fn cache_timer_local_explicit_openai_route_does_not_probe_auto_credentials() {
     #[derive(Clone)]
-    struct PinnedOpenAI(Option<jcode_provider_core::ResolvedCredential>);
+    struct PinnedOpenAI(Option<sench_coder_provider_core::ResolvedCredential>);
     #[async_trait::async_trait]
     impl Provider for PinnedOpenAI {
         async fn complete(
@@ -157,21 +157,21 @@ fn cache_timer_local_explicit_openai_route_does_not_probe_auto_credentials() {
         fn fork(&self) -> Arc<dyn Provider> {
             Arc::new(self.clone())
         }
-        fn active_explicit_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
+        fn active_explicit_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
             self.0
         }
-        fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
+        fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
             panic!("cache timer must not read auto credentials from disk on every frame")
         }
     }
     let mut app = create_test_app();
     for (credential, expected) in [
         (
-            Some(jcode_provider_core::ResolvedCredential::ApiKey),
+            Some(sench_coder_provider_core::ResolvedCredential::ApiKey),
             "openai-api",
         ),
         (
-            Some(jcode_provider_core::ResolvedCredential::Oauth),
+            Some(sench_coder_provider_core::ResolvedCredential::Oauth),
             "openai-oauth",
         ),
         (None, "openai"),

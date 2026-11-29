@@ -287,7 +287,7 @@ impl App {
                 assigned != session_id
                     && self.remote_swarm_members.iter().any(|member| {
                         member.session_id == assigned
-                            && jcode_tui_render::swarm_gallery::is_active_status(&member.status)
+                            && sench_coder_tui_render::swarm_gallery::is_active_status(&member.status)
                     })
             })
             || crate::todo::todo_goal_cannot_complete(
@@ -850,7 +850,7 @@ impl App {
         // The row actually on screen, not the stored index (which may exceed
         // the scrollable range after an earlier widen).
         let row = crate::tui::ui::last_resolved_chat_scroll();
-        let Some(target) = jcode_tui_messages::content_pos_at_row(&frame, row) else {
+        let Some(target) = sench_coder_tui_messages::content_pos_at_row(&frame, row) else {
             return;
         };
         let captured_width = crate::tui::ui::last_layout_snapshot()

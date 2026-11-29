@@ -2,7 +2,7 @@ use crate::{
     message::{ContentBlock, Role},
     process_memory::estimate_json_bytes,
 };
-use jcode_session_types::{StoredDisplayRole, StoredMessage, StoredTokenUsage};
+use sench_coder_session_types::{StoredDisplayRole, StoredMessage, StoredTokenUsage};
 
 /// Same ordered envelope and omissions as StoredMessage, without cloning its
 /// id, token metadata, or content Arc just to serialize an empty array.

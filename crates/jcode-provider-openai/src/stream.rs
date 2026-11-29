@@ -2,7 +2,7 @@ use anyhow::Result;
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use bytes::Bytes;
 use futures::Stream;
-use jcode_message_types::{StreamEvent, sanitize_tool_id};
+use sench_coder_message_types::{StreamEvent, sanitize_tool_id};
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -15,7 +15,7 @@ static FALLBACK_TOOL_CALL_COUNTER: AtomicU64 = AtomicU64::new(1);
 static NORMALIZED_NULL_TOOL_ARGUMENTS: AtomicU64 = AtomicU64::new(0);
 
 fn truncated_stream_payload_context(data: &str) -> String {
-    jcode_core::util::truncate_str(&data.trim().replace("\n", "\\n"), 240).to_string()
+    sench_coder_core::util::truncate_str(&data.trim().replace("\n", "\\n"), 240).to_string()
 }
 
 use crate::websocket_health::{is_structured_response_event, is_websocket_fallback_notice};
@@ -119,7 +119,7 @@ fn normalize_openai_tool_arguments(raw_arguments: String) -> String {
     let trimmed = raw_arguments.trim();
     if trimmed.is_empty() || trimmed == "null" {
         let total = NORMALIZED_NULL_TOOL_ARGUMENTS.fetch_add(1, Ordering::Relaxed) + 1;
-        jcode_logging::warn(&format!(
+        sench_coder_logging::warn(&format!(
             "[openai] Normalized empty/null tool arguments to empty object (total={})",
             total
         ));
@@ -346,7 +346,7 @@ fn parse_openai_response_event_inner(
     }
 
     if is_websocket_fallback_notice(data) {
-        jcode_logging::warn(&format!("OpenAI stream transport notice: {}", data.trim()));
+        sench_coder_logging::warn(&format!("OpenAI stream transport notice: {}", data.trim()));
         return None;
     }
 
@@ -364,7 +364,7 @@ fn parse_openai_response_event_inner(
     let event: ResponseSseEvent = match serde_json::from_str(data) {
         Ok(parsed) => parsed,
         Err(error) => {
-            jcode_logging::warn(&format!(
+            sench_coder_logging::warn(&format!(
                 "OpenAI SSE JSON parse failed: {} payload={}",
                 error,
                 truncated_stream_payload_context(data)
@@ -386,7 +386,7 @@ fn parse_openai_response_event_inner(
         "response.completed" | "response.incomplete"
     ) && let Some(response) = event.response.as_ref()
     {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "OPENAI_CACHE_RESPONSE: {}",
             cache_response_evidence(response)
         ));
@@ -423,7 +423,7 @@ fn parse_openai_response_event_inner(
             if let Some(item) = &event.item {
                 if item.get("type").and_then(Value::as_str) == Some("web_search_call") {
                     return Some(StreamEvent::ProviderNative {
-                        provider: jcode_message_types::provider_native::PROVIDER_NATIVE_OPENAI
+                        provider: sench_coder_message_types::provider_native::PROVIDER_NATIVE_OPENAI
                             .to_string(),
                         item: item.clone(),
                     });
@@ -553,7 +553,7 @@ fn parse_openai_response_event_inner(
             return pending.pop_front();
         }
         "response.failed" | "response.error" | "error" => {
-            jcode_logging::warn(&format!(
+            sench_coder_logging::warn(&format!(
                 "OpenAI stream error event (type={}): response={:?}, error={:?}",
                 event.kind, event.response, event.error
             ));
@@ -593,7 +593,7 @@ fn cache_response_evidence(response: &Value) -> Value {
     };
     serde_json::json!({
         "response_id_hash": response.get("id").and_then(Value::as_str)
-            .map(|id| jcode_provider_core::fingerprint::stable_hash_json(&Value::String(id.to_owned()))),
+            .map(|id| sench_coder_provider_core::fingerprint::stable_hash_json(&Value::String(id.to_owned()))),
         "model": identifier("model"),
         "service_tier": identifier("service_tier"),
         "input_tokens": usage.and_then(|value| value.get("input_tokens")).and_then(Value::as_u64),
@@ -720,7 +720,7 @@ pub fn handle_openai_output_item(
             // Hosted web search already ran on OpenAI's side. Keep the item
             // verbatim so it is replayed in later requests.
             return Some(StreamEvent::ProviderNative {
-                provider: jcode_message_types::provider_native::PROVIDER_NATIVE_OPENAI.to_string(),
+                provider: sench_coder_message_types::provider_native::PROVIDER_NATIVE_OPENAI.to_string(),
                 item,
             });
         }
@@ -814,7 +814,7 @@ fn handle_openai_image_generation_item(
     let image_bytes = match BASE64_STANDARD.decode(result_b64) {
         Ok(bytes) => bytes,
         Err(err) => {
-            jcode_logging::warn(&format!(
+            sench_coder_logging::warn(&format!(
                 "OpenAI image_generation_call returned invalid base64: {}",
                 err
             ));
@@ -853,7 +853,7 @@ fn handle_openai_image_generation_item(
         .join(".jcode")
         .join("generated-images");
     if let Err(err) = std::fs::create_dir_all(&dir) {
-        jcode_logging::warn(&format!(
+        sench_coder_logging::warn(&format!(
             "Failed to create OpenAI generated image directory: {}",
             err
         ));
@@ -866,7 +866,7 @@ fn handle_openai_image_generation_item(
     let filename = format!("{}-{}.{}", timestamp_ms, safe_id, extension);
     let path = dir.join(filename);
     if let Err(err) = std::fs::write(&path, image_bytes) {
-        jcode_logging::warn(&format!("Failed to save OpenAI generated image: {}", err));
+        sench_coder_logging::warn(&format!("Failed to save OpenAI generated image: {}", err));
         return Some(StreamEvent::TextDelta(
             "\n[Generated image received, but Jcode could not save it.]\n".to_string(),
         ));
@@ -901,7 +901,7 @@ fn handle_openai_image_generation_item(
     }) {
         Some(path) => Some(path.display().to_string()),
         None => {
-            jcode_logging::warn("Failed to save OpenAI generated image metadata");
+            sench_coder_logging::warn("Failed to save OpenAI generated image metadata");
             None
         }
     };
@@ -934,7 +934,7 @@ pub struct OpenAIResponsesStream {
     buffer: String,
     /// Carries incomplete multi-byte UTF-8 sequences across chunk boundaries
     /// so split CJK characters are not dropped (#609).
-    utf8: jcode_core::util::Utf8StreamDecoder,
+    utf8: sench_coder_core::util::Utf8StreamDecoder,
     pending: VecDeque<StreamEvent>,
     resolved_model: Option<String>,
     saw_text_delta: bool,
@@ -950,7 +950,7 @@ impl OpenAIResponsesStream {
             transport_bytes: 0,
             inner: Box::pin(stream),
             buffer: String::new(),
-            utf8: jcode_core::util::Utf8StreamDecoder::new(),
+            utf8: sench_coder_core::util::Utf8StreamDecoder::new(),
             pending: VecDeque::new(),
             resolved_model: None,
             saw_text_delta: false,
@@ -980,7 +980,7 @@ impl OpenAIResponsesStream {
 
             let mut data_lines = Vec::new();
             for line in event_str.lines() {
-                if let Some(data) = jcode_core::util::sse_data_line(line) {
+                if let Some(data) = sench_coder_core::util::sse_data_line(line) {
                     data_lines.push(data);
                 }
             }

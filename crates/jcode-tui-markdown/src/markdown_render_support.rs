@@ -168,7 +168,7 @@ fn strip_blockquote_gutter(text: &str) -> &str {
 pub(super) fn render_table_aligned(
     rows: &[Vec<String>],
     max_width: Option<usize>,
-    alignments: &[jcode_render_core::Alignment],
+    alignments: &[sench_coder_render_core::Alignment],
 ) -> Vec<Line<'static>> {
     if rows.is_empty() {
         return vec![];
@@ -254,13 +254,13 @@ pub(super) fn render_table_aligned(
                 let text_width = UnicodeWidthStr::width(display_text);
                 let pad = col_width.saturating_sub(text_width);
                 let padded = match alignments.get(i).copied().unwrap_or_default() {
-                    jcode_render_core::Alignment::Left => {
+                    sench_coder_render_core::Alignment::Left => {
                         format!("{}{}", display_text, " ".repeat(pad))
                     }
-                    jcode_render_core::Alignment::Right => {
+                    sench_coder_render_core::Alignment::Right => {
                         format!("{}{}", " ".repeat(pad), display_text)
                     }
-                    jcode_render_core::Alignment::Center => {
+                    sench_coder_render_core::Alignment::Center => {
                         let left = pad / 2;
                         format!(
                             "{}{}{}",

@@ -7,7 +7,7 @@
 //! This is a fallback mechanism for providers like Fireworks (via OpenRouter) that
 //! have automatic caching but don't report cache hit/miss metrics.
 
-use jcode_message_types::{Message, stable_message_hash};
+use sench_coder_message_types::{Message, stable_message_hash};
 use std::collections::VecDeque;
 
 /// Maximum number of prefix hashes to remember (for detecting intermittent violations)
@@ -65,7 +65,7 @@ impl CacheTracker {
             let message_hash = stable_message_hash(message);
             full_hash = Some(
                 full_hash
-                    .map(|previous| jcode_message_types::extend_stable_hash(previous, message_hash))
+                    .map(|previous| sench_coder_message_types::extend_stable_hash(previous, message_hash))
                     .unwrap_or(message_hash),
             );
             if index + 1 == self.previous_message_count {
@@ -212,7 +212,7 @@ impl CacheTracker {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_message_types::{ContentBlock, Role};
+    use sench_coder_message_types::{ContentBlock, Role};
 
     fn make_message(role: Role, text: &str) -> Message {
         Message {
@@ -252,7 +252,7 @@ mod tests {
                     prefixes
                         .last()
                         .copied()
-                        .map(|previous| jcode_message_types::extend_stable_hash(previous, hash))
+                        .map(|previous| sench_coder_message_types::extend_stable_hash(previous, hash))
                         .unwrap_or(hash),
                 );
             }

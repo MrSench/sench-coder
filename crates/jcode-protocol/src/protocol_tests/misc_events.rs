@@ -106,7 +106,7 @@ fn test_input_shell_request_roundtrip() -> Result<()> {
 #[test]
 fn test_input_shell_result_event_roundtrip() -> Result<()> {
     let event = ServerEvent::InputShellResult {
-        result: jcode_message_types::InputShellResult {
+        result: sench_coder_message_types::InputShellResult {
             command: "pwd".to_string(),
             cwd: Some("/tmp/project".to_string()),
             output: "/tmp/project\n".to_string(),
@@ -219,9 +219,9 @@ fn test_structured_set_route_decodes_as_set_route_not_set_model() -> Result<()> 
     let request = Request::SetRoute {
         automatic_failover: false,
         id: 7,
-        selection: jcode_provider_core::RouteSelection {
+        selection: sench_coder_provider_core::RouteSelection {
             model: "gpt-5.5".to_string(),
-            runtime_key: jcode_provider_core::RuntimeKey::OpenAIApiKey,
+            runtime_key: sench_coder_provider_core::RuntimeKey::OpenAIApiKey,
             api_method: "openai-api".to_string(),
             provider_label: "OpenAI".to_string(),
             detail: String::new(),
@@ -252,9 +252,9 @@ fn test_jcode_subscription_set_route_is_wire_safe() -> Result<()> {
     let request = Request::SetRoute {
         automatic_failover: false,
         id: 8,
-        selection: jcode_provider_core::RouteSelection {
+        selection: sench_coder_provider_core::RouteSelection {
             model: "gpt-5.5".to_string(),
-            runtime_key: jcode_provider_core::RuntimeKey::JcodeSubscription,
+            runtime_key: sench_coder_provider_core::RuntimeKey::JcodeSubscription,
             api_method: "jcode-subscription".to_string(),
             provider_label: "Jcode Subscription".to_string(),
             detail: "jcode subscription routing · managed server-side".to_string(),
@@ -279,7 +279,7 @@ fn test_jcode_subscription_set_route_is_wire_safe() -> Result<()> {
     assert_eq!(selection.model, "gpt-5.5");
     assert_eq!(
         selection.runtime_key,
-        jcode_provider_core::RuntimeKey::JcodeSubscription
+        sench_coder_provider_core::RuntimeKey::JcodeSubscription
     );
     assert_eq!(selection.routed_model_spec(), "gpt-5.5");
     Ok(())
@@ -287,9 +287,9 @@ fn test_jcode_subscription_set_route_is_wire_safe() -> Result<()> {
 
 #[test]
 fn test_automatic_failover_set_route_marker_and_legacy_default() -> Result<()> {
-    let selection = jcode_provider_core::RouteSelection {
+    let selection = sench_coder_provider_core::RouteSelection {
         model: "gpt-6.1-sol".to_string(),
-        runtime_key: jcode_provider_core::RuntimeKey::OpenAIOAuth,
+        runtime_key: sench_coder_provider_core::RuntimeKey::OpenAIOAuth,
         api_method: "openai-oauth@work".to_string(),
         provider_label: "OpenAI".to_string(),
         detail: String::new(),
@@ -327,9 +327,9 @@ fn test_grok_build_set_route_is_wire_safe() -> Result<()> {
     let request = Request::SetRoute {
         automatic_failover: false,
         id: 9,
-        selection: jcode_provider_core::RouteSelection {
+        selection: sench_coder_provider_core::RouteSelection {
             model: "grok-build:grok-4.6".to_string(),
-            runtime_key: jcode_provider_core::RuntimeKey::GrokBuild,
+            runtime_key: sench_coder_provider_core::RuntimeKey::GrokBuild,
             api_method: "grok-build-acp".to_string(),
             provider_label: "Grok Build".to_string(),
             detail: "Grok Build subscription via Jcode-managed ACP".to_string(),
@@ -354,7 +354,7 @@ fn test_grok_build_set_route_is_wire_safe() -> Result<()> {
     assert_eq!(selection.model, "grok-build:grok-4.6");
     assert_eq!(
         selection.runtime_key,
-        jcode_provider_core::RuntimeKey::GrokBuild
+        sench_coder_provider_core::RuntimeKey::GrokBuild
     );
     assert_eq!(selection.routed_model_spec(), "grok-build:grok-4.6");
     Ok(())
@@ -365,9 +365,9 @@ fn test_unknown_runtime_key_other_set_route_is_wire_safe() -> Result<()> {
     let request = Request::SetRoute {
         automatic_failover: false,
         id: 10,
-        selection: jcode_provider_core::RouteSelection {
+        selection: sench_coder_provider_core::RouteSelection {
             model: "custom-model".to_string(),
-            runtime_key: jcode_provider_core::RuntimeKey::Other {
+            runtime_key: sench_coder_provider_core::RuntimeKey::Other {
                 method: "custom-acp".to_string(),
             },
             api_method: "custom-acp".to_string(),
@@ -388,7 +388,7 @@ fn test_unknown_runtime_key_other_set_route_is_wire_safe() -> Result<()> {
     };
     assert_eq!(
         selection.runtime_key,
-        jcode_provider_core::RuntimeKey::Other {
+        sench_coder_provider_core::RuntimeKey::Other {
             method: "custom-acp".to_string()
         }
     );

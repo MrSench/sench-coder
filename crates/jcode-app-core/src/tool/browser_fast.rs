@@ -740,7 +740,7 @@ pub(super) async fn run(
             let retained=retain_result(retained,&mut trace);
             trace.last_mut().unwrap()["result"]=retained;
             anyhow::ensure!(!sensitive_result,"Browser action returned credential material; requires the main agent/user");
-            let image_bytes:usize=images.iter().map(|i: &jcode_tool_types::ToolImage|i.data.len()).sum();
+            let image_bytes:usize=images.iter().map(|i: &sench_coder_tool_types::ToolImage|i.data.len()).sum();
             if image_bytes+executed.images.iter().map(|i|i.data.len()).sum::<usize>()<=16_000_000 && images.len()+executed.images.len()<=4 {
                 images.extend(executed.images);
             } else {anyhow::bail!("Image result exceeds handoff limits; retrieve using direct browser action");}

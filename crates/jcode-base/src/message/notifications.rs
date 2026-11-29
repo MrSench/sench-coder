@@ -303,7 +303,7 @@ pub fn format_background_task_progress_markdown(task: &BackgroundTaskProgressEve
         "**Background task progress** `{}` · {}\n\n{}",
         task.task_id,
         background_task_header_label(&task.tool_name, task.display_name.as_deref()),
-        jcode_background_types::format_progress_display(&task.progress, 12)
+        sench_coder_background_types::format_progress_display(&task.progress, 12)
     )
 }
 
@@ -330,7 +330,7 @@ pub fn parse_background_task_started_notification_markdown(
 }
 
 pub fn format_background_task_stalled_markdown(
-    task: &jcode_background_types::BackgroundTaskStalled,
+    task: &sench_coder_background_types::BackgroundTaskStalled,
 ) -> String {
     let label = background_task_header_label(&task.tool_name, task.display_name.as_deref());
     let mut message = if task.elapsed_review {

@@ -27,13 +27,13 @@ fn pty_child() {
         .build()
         .unwrap();
     runtime.block_on(async {
-        jcode_tui_style::set_theme_mode(ThemeMode::Dark);
+        sench_coder_tui_style::set_theme_mode(ThemeMode::Dark);
         let mut events = EventStream::new();
         assert!(matches!(
             next_event(&mut events).await,
             Event::Resize(80, 24)
         ));
-        assert_eq!(jcode_tui_style::theme_mode(), ThemeMode::Light);
+        assert_eq!(sench_coder_tui_style::theme_mode(), ThemeMode::Light);
         assert_eq!(
             next_event(&mut events).await,
             Event::Key(crossterm::event::KeyEvent::new(
@@ -47,7 +47,7 @@ fn pty_child() {
             next_event(&mut events).await,
             Event::Resize(80, 24)
         ));
-        assert_eq!(jcode_tui_style::theme_mode(), ThemeMode::Dark);
+        assert_eq!(sench_coder_tui_style::theme_mode(), ThemeMode::Dark);
         // Terminal paste must remain ordinary input, even when it contains a
         // string resembling a color report.
         assert_eq!(

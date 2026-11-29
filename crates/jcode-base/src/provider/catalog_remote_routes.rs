@@ -394,7 +394,7 @@ pub(super) fn remote_openai_compatible_profile_models(
     };
 
     if let Some(cache) =
-        jcode_provider_openrouter::load_disk_cache_entry_for_namespace(&resolved.id)
+        sench_coder_provider_openrouter::load_disk_cache_entry_for_namespace(&resolved.id)
     {
         let source_matches = cache
             .source_api_base

@@ -250,7 +250,7 @@ impl App {
         // Mac keyboards have no "Alt" key; show the ⌥ keycap instead.
         let help = help.replace(
             "Alt+",
-            &format!("{}+", jcode_tui_core::keybind::alt_label()),
+            &format!("{}+", sench_coder_tui_core::keybind::alt_label()),
         );
         Some(help)
     }

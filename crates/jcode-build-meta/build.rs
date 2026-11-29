@@ -9,7 +9,7 @@ mod build_inputs;
 // This is the single source of truth for the JCODE_* compile-time values that
 // previously lived in the root `jcode` crate's build.rs. It is hosted in the
 // leaf `jcode-build-meta` crate so every workspace crate can read identical
-// values (via `jcode_build_meta::*`) without duplicating this script.
+// values (via `sench_coder_build_meta::*`) without duplicating this script.
 //
 // NOTE: because this crate's own package version is unrelated to jcode's, we
 // parse the root `Cargo.toml` `[package].version` for the base semver instead

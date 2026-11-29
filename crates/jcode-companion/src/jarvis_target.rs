@@ -66,7 +66,7 @@ pub(crate) fn live_jarvis() -> Option<JarvisTarget> {
         &status_dir()?,
         SystemTime::now(),
         is_always_on_jarvis,
-        jcode_base::client_focus::registered_client_session,
+        sench_coder_base::client_focus::registered_client_session,
     )
 }
 
@@ -81,7 +81,7 @@ fn find(
         Ok(entries) => entries,
         Err(error) => {
             if error.kind() != std::io::ErrorKind::NotFound {
-                jcode_base::logging::debug(&format!(
+                sench_coder_base::logging::debug(&format!(
                     "cannot scan Jarvis status {}: {error}",
                     dir.display()
                 ));

@@ -377,15 +377,15 @@ impl SessionPicker {
     }
 
     pub(super) fn session_is_claude_code(session: &SessionInfo) -> bool {
-        jcode_tui_session_picker::session_is_claude_code(session.source, &session.id)
+        sench_coder_tui_session_picker::session_is_claude_code(session.source, &session.id)
     }
 
     pub(super) fn session_is_codex(session: &SessionInfo) -> bool {
-        jcode_tui_session_picker::session_is_codex(session.source, session.model.as_deref())
+        sench_coder_tui_session_picker::session_is_codex(session.source, session.model.as_deref())
     }
 
     pub(super) fn session_is_pi(session: &SessionInfo) -> bool {
-        jcode_tui_session_picker::session_is_pi(
+        sench_coder_tui_session_picker::session_is_pi(
             session.source,
             session.provider_key.as_deref(),
             session.model.as_deref(),
@@ -393,14 +393,14 @@ impl SessionPicker {
     }
 
     pub(super) fn session_is_open_code(session: &SessionInfo) -> bool {
-        jcode_tui_session_picker::session_is_open_code(
+        sench_coder_tui_session_picker::session_is_open_code(
             session.source,
             session.provider_key.as_deref(),
         )
     }
 
     pub(super) fn session_is_cursor(session: &SessionInfo) -> bool {
-        jcode_tui_session_picker::session_is_cursor(session.source, session.provider_key.as_deref())
+        sench_coder_tui_session_picker::session_is_cursor(session.source, session.provider_key.as_deref())
     }
 
     fn session_matches_filter_mode(

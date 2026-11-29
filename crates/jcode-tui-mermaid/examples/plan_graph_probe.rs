@@ -3,12 +3,12 @@
 //! and report success/error. Useful when iterating on the renderer:
 //!   cargo run -p jcode-tui-mermaid --features renderer --example plan_graph_probe
 fn probe(name: &str, src: &str) -> bool {
-    match jcode_tui_mermaid::render_mermaid_untracked(src, Some(100)) {
-        jcode_tui_mermaid::RenderResult::Image { width, height, .. } => {
+    match sench_coder_tui_mermaid::render_mermaid_untracked(src, Some(100)) {
+        sench_coder_tui_mermaid::RenderResult::Image { width, height, .. } => {
             println!("OK   {name}: {width}x{height}");
             true
         }
-        jcode_tui_mermaid::RenderResult::Error(err) => {
+        sench_coder_tui_mermaid::RenderResult::Error(err) => {
             println!("FAIL {name}: {err}");
             false
         }

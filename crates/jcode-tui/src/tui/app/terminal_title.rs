@@ -20,7 +20,7 @@ pub(super) fn edit_line_counts(message: &DisplayMessage) -> (usize, usize) {
     let Some(tool) = message.tool_data.as_ref().filter(|tool| {
         message.role == "tool"
             && crate::tui::ui::tools_ui::is_edit_tool_name(&tool.name)
-            && jcode_tui_tool_display::concise_tool_error_summary(&message.content).is_none()
+            && sench_coder_tui_tool_display::concise_tool_error_summary(&message.content).is_none()
     }) else {
         return (0, 0);
     };

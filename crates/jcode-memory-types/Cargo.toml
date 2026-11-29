@@ -1,5 +1,5 @@
 [package]
-name = "jcode-memory-types"
+name = "sench-coder-memory-types"
 version = "0.1.0"
 edition = "2024"
 publish = false

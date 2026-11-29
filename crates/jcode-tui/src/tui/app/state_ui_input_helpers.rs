@@ -802,7 +802,7 @@ impl App {
                 (format!("{base} export"), "Print the palette as config TOML"),
             ];
             suggestions.extend(
-                jcode_tui_style::ALL_ROLES
+                sench_coder_tui_style::ALL_ROLES
                     .iter()
                     .map(|role| (format!("{base} {} #", role.key()), "Set this color role")),
             );

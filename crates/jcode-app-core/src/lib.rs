@@ -14,14 +14,14 @@
 //! This crate holds the server/tool/agent layer and its presentation-adjacent
 //! leaves. The foundational layer it builds on (provider, auth, config, session,
 //! message, memory, telemetry, ...) lives in the `jcode-base` crate and is
-//! re-exported here via `pub use jcode_base::*`, so every existing
+//! re-exported here via `pub use sench_coder_base::*`, so every existing
 //! `crate::<module>` path (e.g. `crate::config`, `crate::provider`) keeps
 //! resolving unchanged across this crate and the root `jcode` crate, which in
-//! turn re-exports this crate via `pub use jcode_app_core::*`.
+//! turn re-exports this crate via `pub use sench_coder_app_core::*`.
 
 // Foundational layer: re-export every `jcode-base` module so `crate::<module>`
 // paths resolve here exactly as they did before the split.
-pub use jcode_base::*;
+pub use sench_coder_base::*;
 
 // Upper layer (server / tool / agent and supporting leaves).
 pub mod agent;
@@ -31,7 +31,7 @@ pub mod ambient_scheduler;
 pub mod build;
 pub mod catchup;
 pub mod channel;
-pub use jcode_base::external_auth;
+pub use sench_coder_base::external_auth;
 pub mod agents_status;
 pub mod mission;
 pub mod mobile_push;

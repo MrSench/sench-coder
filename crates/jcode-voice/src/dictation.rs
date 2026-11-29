@@ -10,11 +10,11 @@ const CLIENT_TITLE_PREFIXES: &[&str] = &["jcode:d:", "jcode:c:"];
 #[derive(Debug, Clone)]
 pub struct DictationRun {
     pub text: String,
-    pub mode: jcode_base::protocol::TranscriptMode,
+    pub mode: sench_coder_base::protocol::TranscriptMode,
 }
 
 pub async fn run_configured() -> Result<DictationRun> {
-    let cfg = jcode_base::config::config().dictation.clone();
+    let cfg = sench_coder_base::config::config().dictation.clone();
     let command = cfg.command.trim();
     if command.is_empty() {
         anyhow::bail!(
@@ -98,13 +98,13 @@ pub fn focused_cli_session() -> Result<Option<String>> {
         return Ok(None);
     };
     let registry_stamp = match (|| -> Result<std::time::SystemTime> {
-        let dir = jcode_base::storage::jcode_dir()?;
+        let dir = sench_coder_base::storage::jcode_dir()?;
         Ok(std::fs::metadata(dir.join("client_sessions"))?.modified()?)
     })() {
         Ok(stamp) => Some(stamp),
         Err(error) => {
             // A missing registry is normal until a CLI first registers.
-            jcode_base::logging::debug(&format!(
+            sench_coder_base::logging::debug(&format!(
                 "Cannot read client registry timestamp: {error:#}"
             ));
             None
@@ -149,7 +149,7 @@ fn process_read<T>(result: std::io::Result<T>, pid: u32, field: &str) -> Option<
         // Processes may exit between enumeration and inspection.
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
         Err(error) => {
-            jcode_base::logging::debug(&format!("Cannot inspect process {pid} {field}: {error}"));
+            sench_coder_base::logging::debug(&format!("Cannot inspect process {pid} {field}: {error}"));
             None
         }
     }
@@ -170,7 +170,7 @@ fn process_exe_name(pid: u32) -> Option<String> {
 #[cfg(unix)]
 pub fn send_transcript_blocking(
     text: &str,
-    mode: jcode_base::protocol::TranscriptMode,
+    mode: sench_coder_base::protocol::TranscriptMode,
     session_id: Option<String>,
     timeout: std::time::Duration,
 ) -> Result<()> {
@@ -180,7 +180,7 @@ pub fn send_transcript_blocking(
         .with_context(|| format!("failed to connect to {}", path.display()))?;
     stream.set_read_timeout(Some(timeout))?;
     stream.set_write_timeout(Some(timeout))?;
-    let request = jcode_base::protocol::Request::Transcript {
+    let request = sench_coder_base::protocol::Request::Transcript {
         id: 1,
         text: text.to_string(),
         mode,
@@ -195,9 +195,9 @@ pub fn send_transcript_blocking(
         if reader.read_line(&mut line)? == 0 {
             anyhow::bail!("jcode server closed the connection");
         }
-        match serde_json::from_str::<jcode_base::protocol::ServerEvent>(line.trim()) {
-            Ok(jcode_base::protocol::ServerEvent::Done { id: 1 }) => return Ok(()),
-            Ok(jcode_base::protocol::ServerEvent::Error { id: 1, message, .. }) => {
+        match serde_json::from_str::<sench_coder_base::protocol::ServerEvent>(line.trim()) {
+            Ok(sench_coder_base::protocol::ServerEvent::Done { id: 1 }) => return Ok(()),
+            Ok(sench_coder_base::protocol::ServerEvent::Error { id: 1, message, .. }) => {
                 anyhow::bail!(message)
             }
             _ => {}
@@ -210,7 +210,7 @@ pub fn send_transcript_blocking(
 #[cfg(unix)]
 pub fn send_voice_activity_blocking(
     session_id: &str,
-    activity: jcode_base::protocol::VoiceActivity,
+    activity: sench_coder_base::protocol::VoiceActivity,
     timeout: std::time::Duration,
 ) -> Result<()> {
     use std::io::{BufRead, BufReader, Write};
@@ -219,7 +219,7 @@ pub fn send_voice_activity_blocking(
         .with_context(|| format!("failed to connect to {}", path.display()))?;
     stream.set_read_timeout(Some(timeout))?;
     stream.set_write_timeout(Some(timeout))?;
-    let request = jcode_base::protocol::Request::VoiceActivity {
+    let request = sench_coder_base::protocol::Request::VoiceActivity {
         id: 1,
         session_id: session_id.to_string(),
         activity,
@@ -235,7 +235,7 @@ pub fn send_voice_activity_blocking(
 fn debug_socket_path() -> std::path::PathBuf {
     let main = std::env::var_os("JCODE_SOCKET")
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| jcode_base::storage::runtime_dir().join("jcode.sock"));
+        .unwrap_or_else(|| sench_coder_base::storage::runtime_dir().join("jcode.sock"));
     let name = main
         .file_name()
         .and_then(|name| name.to_str())
@@ -298,7 +298,7 @@ fn focused_window_niri_socket() -> Option<Option<NiriFocusedWindow>> {
     match focused_window_niri_socket_at(&path) {
         Ok(window) => Some(window),
         Err(error) => {
-            jcode_base::logging::debug(&format!(
+            sench_coder_base::logging::debug(&format!(
                 "Niri socket focus lookup failed, falling back to command: {error:#}"
             ));
             None
@@ -417,7 +417,7 @@ fn resolve_session_for_window(window: &NiriFocusedWindow) -> Option<String> {
     let children = match proc_children_map() {
         Ok(children) => Some(children),
         Err(error) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Cannot inspect foreground process tree, falling back to window title: {error:#}"
             ));
             None
@@ -437,7 +437,7 @@ fn resolve_session_for_window(window: &NiriFocusedWindow) -> Option<String> {
     // Exact: a client in this window registered the session it shows.
     let registered: Vec<String> = tree
         .iter()
-        .filter_map(|&pid| jcode_base::client_focus::registered_client_session(pid))
+        .filter_map(|&pid| sench_coder_base::client_focus::registered_client_session(pid))
         .collect();
     if registered.len() == 1 {
         return registered.into_iter().next();
@@ -470,10 +470,10 @@ fn resolve_session_for_window(window: &NiriFocusedWindow) -> Option<String> {
     // this window. The TUI records its session on focus, so the last-focused
     // session belongs to it.
     if tree.iter().any(|&pid| is_jcode_client_process(pid)) {
-        return match jcode_base::client_focus::last_focused_session() {
+        return match sench_coder_base::client_focus::last_focused_session() {
             Ok(session) => session,
             Err(error) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Cannot read last-focused CLI session: {error:#}"
                 ));
                 None
@@ -484,11 +484,11 @@ fn resolve_session_for_window(window: &NiriFocusedWindow) -> Option<String> {
 }
 
 fn pick_last_focused(registered: &[String]) -> Option<String> {
-    match jcode_base::client_focus::last_focused_session() {
+    match sench_coder_base::client_focus::last_focused_session() {
         Ok(Some(session)) if registered.contains(&session) => Some(session),
         Ok(_) => None,
         Err(error) => {
-            jcode_base::logging::warn(&format!("Cannot read last-focused CLI session: {error:#}"));
+            sench_coder_base::logging::warn(&format!("Cannot read last-focused CLI session: {error:#}"));
             None
         }
     }
@@ -496,10 +496,10 @@ fn pick_last_focused(registered: &[String]) -> Option<String> {
 
 fn resolve_session_from_window_title(title: &str) -> Option<String> {
     let short_name = extract_session_short_name_from_window_title(title)?;
-    let mut matching: Vec<String> = jcode_base::storage::active_session_ids()
+    let mut matching: Vec<String> = sench_coder_base::storage::active_session_ids()
         .into_iter()
         .filter(|session_id| {
-            jcode_base::id::extract_session_name(session_id)
+            sench_coder_base::id::extract_session_name(session_id)
                 .map(|name| name.eq_ignore_ascii_case(&short_name))
                 .unwrap_or(false)
         })
@@ -540,7 +540,7 @@ struct ClientCandidate {
 
 fn inspect_client_process(pid: u32) -> Option<ClientCandidate> {
     if let Some(session_id) = read_resumed_session_id(pid) {
-        let short_name = jcode_base::id::extract_session_name(&session_id)
+        let short_name = sench_coder_base::id::extract_session_name(&session_id)
             .unwrap_or(session_id.as_str())
             .to_string();
         return Some(ClientCandidate {
@@ -612,10 +612,10 @@ fn resolve_candidate_session_id(candidate: &ClientCandidate) -> Option<String> {
         return Some(session_id.clone());
     }
 
-    let mut matching: Vec<String> = jcode_base::storage::active_session_ids()
+    let mut matching: Vec<String> = sench_coder_base::storage::active_session_ids()
         .into_iter()
         .filter(|session_id| {
-            jcode_base::id::extract_session_name(session_id)
+            sench_coder_base::id::extract_session_name(session_id)
                 .map(|name| name.eq_ignore_ascii_case(&candidate.short_name))
                 .unwrap_or(false)
         })
@@ -641,7 +641,7 @@ fn proc_children_map() -> Result<HashMap<u32, Vec<u32>>> {
         let pid = match name.parse::<u32>() {
             Ok(pid) => pid,
             Err(error) => {
-                jcode_base::logging::debug(&format!(
+                sench_coder_base::logging::debug(&format!(
                     "Ignoring out-of-range process directory: {error}"
                 ));
                 continue;
@@ -667,7 +667,7 @@ fn parse_ppid(status: &str) -> Option<u32> {
         match value.trim().parse::<u32>() {
             Ok(ppid) => Some(ppid),
             Err(error) => {
-                jcode_base::logging::debug(&format!("Cannot parse process parent PID: {error}"));
+                sench_coder_base::logging::debug(&format!("Cannot parse process parent PID: {error}"));
                 None
             }
         }

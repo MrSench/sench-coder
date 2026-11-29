@@ -6,7 +6,7 @@
 
 use super::tests::{ENV_LOCK, EnvVarGuard};
 use super::*;
-use jcode_provider_core::Provider;
+use sench_coder_provider_core::Provider;
 
 #[test]
 fn ollama_context_window_does_not_over_report_before_the_catalog_is_probed() {
@@ -17,9 +17,9 @@ fn ollama_context_window_does_not_over_report_before_the_catalog_is_probed() {
     // conversation look like it lost its history.
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
-    let mut config = jcode_base::config::NamedProviderConfig {
+    let mut config = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://localhost:11434/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         // A model id whose family heuristics advertise a very large window.
         default_model: Some("qwen3:35b".to_string()),
         ..Default::default()
@@ -45,11 +45,11 @@ fn explicit_context_window_still_wins_over_the_ollama_clamp() {
     // believed, otherwise the fix for over-reporting becomes under-reporting.
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
-    let mut config = jcode_base::config::NamedProviderConfig {
+    let mut config = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://localhost:11434/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         default_model: Some("qwen3:35b".to_string()),
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "qwen3:35b".to_string(),
             context_window: Some(65_536),
             reasoning: None,
@@ -71,9 +71,9 @@ fn explicit_context_window_still_wins_over_the_ollama_clamp() {
 fn ollama_cloud_model_is_not_clamped_to_the_local_runner_default() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
-    let mut config = jcode_base::config::NamedProviderConfig {
+    let mut config = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://localhost:11434/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         default_model: Some("glm-5.2:cloud".to_string()),
         ..Default::default()
     };

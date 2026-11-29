@@ -1,8 +1,8 @@
 use super::{ALL_OPENAI_MODELS, openrouter};
 use crate::auth;
 use crate::provider::models::provider_for_model;
-use jcode_provider_core::pricing as core_pricing;
-use jcode_provider_core::{RouteCheapnessEstimate, RouteCostConfidence, RouteCostSource};
+use sench_coder_provider_core::pricing as core_pricing;
+use sench_coder_provider_core::{RouteCheapnessEstimate, RouteCostConfidence, RouteCostSource};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -306,7 +306,7 @@ pub(crate) fn cheapness_for_route(
     provider: &str,
     api_method: &str,
 ) -> Option<RouteCheapnessEstimate> {
-    use jcode_provider_core::{AuthMode, AuthRoute, DualAuthProvider};
+    use sench_coder_provider_core::{AuthMode, AuthRoute, DualAuthProvider};
 
     // Dual-auth (Anthropic/OpenAI OAuth-vs-API) methods are recognized through
     // the single shared parser so pricing never disagrees with the routing
@@ -369,7 +369,7 @@ pub(crate) fn cheapness_for_route(
 mod tests {
     use super::*;
     use crate::env;
-    use jcode_provider_core::{RouteBillingKind, RouteCostConfidence, RouteCostSource};
+    use sench_coder_provider_core::{RouteBillingKind, RouteCostConfidence, RouteCostSource};
 
     #[test]
     fn metered_usage_cost_prices_split_and_subset_accounting() {

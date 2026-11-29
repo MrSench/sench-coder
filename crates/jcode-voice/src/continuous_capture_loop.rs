@@ -12,10 +12,10 @@ pub(super) async fn run(
     restoration: RestorationWait,
     paused: Arc<AtomicBool>,
     capturing: Arc<AtomicBool>,
-    gate: Option<jcode_base::jev::JevClient>,
+    gate: Option<sench_coder_base::jev::JevClient>,
 ) -> Result<(), VoiceError> {
     emit(&events, ContinuousEvent::State(VoiceState::Starting));
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "JARVIS_CAPTURE settings pause_ms={PAUSE_MS} commit_grace_ms={COMMIT_GRACE_MS} hard_limit_ms={HARD_LIMIT_MS}"
     ));
     let mut segmenter = Segmenter::default();

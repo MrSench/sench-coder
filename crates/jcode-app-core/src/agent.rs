@@ -59,7 +59,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
 use interrupts::{NoToolCallOutcome, PostToolInterruptOutcome};
-pub use jcode_agent_runtime::{
+pub use sench_coder_agent_runtime::{
     BackgroundToolSignal, GracefulShutdownSignal, InterruptSignal, SoftInterruptMessage,
     SoftInterruptQueue, SoftInterruptSource, StreamError,
 };
@@ -92,8 +92,8 @@ impl Agent {
             return name;
         }
         match self.provider.active_explicit_credential() {
-            Some(jcode_provider_core::ResolvedCredential::ApiKey) => "openai-api".into(),
-            Some(jcode_provider_core::ResolvedCredential::Oauth) => "openai-oauth".into(),
+            Some(sench_coder_provider_core::ResolvedCredential::ApiKey) => "openai-api".into(),
+            Some(sench_coder_provider_core::ResolvedCredential::Oauth) => "openai-oauth".into(),
             None => name,
         }
     }
@@ -103,17 +103,17 @@ impl Agent {
     /// unexplained provider eviction.
     fn kv_cache_account_identity(&self) -> Option<String> {
         if self.provider.active_resolved_credential()
-            != Some(jcode_provider_core::ResolvedCredential::Oauth)
+            != Some(sench_coder_provider_core::ResolvedCredential::Oauth)
         {
             return None;
         }
         // An unbound runtime authenticates with the globally active account.
         self.provider.oauth_account_label().or_else(|| {
-            match jcode_provider_core::parse_provider_hint(self.provider.name()) {
-                Some(jcode_provider_core::ActiveProvider::Claude) => {
+            match sench_coder_provider_core::parse_provider_hint(self.provider.name()) {
+                Some(sench_coder_provider_core::ActiveProvider::Claude) => {
                     crate::auth::claude::active_account_label()
                 }
-                Some(jcode_provider_core::ActiveProvider::OpenAI) => {
+                Some(sench_coder_provider_core::ActiveProvider::OpenAI) => {
                     crate::auth::codex::active_account_label()
                 }
                 _ => None,
@@ -1190,7 +1190,7 @@ impl Agent {
             .working_dir
             .as_deref()
             .map(std::path::Path::new)
-            .and_then(jcode_selfdev_types::desktop_repo_root)
+            .and_then(sench_coder_selfdev_types::desktop_repo_root)
             .is_some()
     }
 

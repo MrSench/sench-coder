@@ -62,7 +62,7 @@ use crate::tool::Registry;
 use crate::transport::Stream;
 use anyhow::Result;
 use futures::FutureExt;
-use jcode_agent_runtime::{InterruptSignal, SoftInterruptSource, StreamError};
+use sench_coder_agent_runtime::{InterruptSignal, SoftInterruptSource, StreamError};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::{
@@ -2337,8 +2337,8 @@ pub(super) async fn handle_client(
                         }
                         return super::runtime_ssh_host::execute(&mut guard, &command, &args).await;
                     }
-                    let parsed: jcode_harness_api::RuntimeCommand = serde_json::from_value(serde_json::json!(command))?;
-                    if parsed == jcode_harness_api::RuntimeCommand::ServerReload {
+                    let parsed: sench_coder_harness_api::RuntimeCommand = serde_json::from_value(serde_json::json!(command))?;
+                    if parsed == sench_coder_harness_api::RuntimeCommand::ServerReload {
                         if !args.is_empty() { anyhow::bail!("Server reload accepts no arguments. Forced reload is intentionally not exposed."); }
                         let _ = client_event_tx.send(ServerEvent::RuntimeCommandResult { id, command: command.clone(),
                             data: serde_json::json!({"requested": true, "force": false}),
@@ -2346,7 +2346,7 @@ pub(super) async fn handle_client(
                         handle_reload(id, false, &client_session_id, &agent, &swarm_members, &client_event_tx).await;
                         return Ok((serde_json::Value::Null, String::new()));
                     }
-                    if matches!(parsed, jcode_harness_api::RuntimeCommand::Continue | jcode_harness_api::RuntimeCommand::ResumeAll) {
+                    if matches!(parsed, sench_coder_harness_api::RuntimeCommand::Continue | sench_coder_harness_api::RuntimeCommand::ResumeAll) {
                         if !args.is_empty() { anyhow::bail!("This command accepts no arguments"); }
                         let (tx, mut rx) = mpsc::unbounded_channel();
                         super::client_actions::handle_resume_all_sessions(id, &sessions, &swarm_members, &swarms_by_id,
@@ -2358,7 +2358,7 @@ pub(super) async fn handle_client(
                         }
                         anyhow::bail!("Runtime did not report continuation outcome");
                     }
-                    if parsed == jcode_harness_api::RuntimeCommand::RefreshModelList {
+                    if parsed == sench_coder_harness_api::RuntimeCommand::RefreshModelList {
                         if !args.is_empty() { anyhow::bail!("This command accepts no arguments"); }
                         provider.refresh_model_catalog().await?;
                         crate::bus::Bus::global().publish_models_updated();
@@ -2366,7 +2366,7 @@ pub(super) async fn handle_client(
                         let data = serde_json::json!({"refreshed": true, "models": guard.available_models_for_switching(), "routes": guard.model_routes()});
                         return Ok((data, "Provider model catalog refreshed.".into()));
                     }
-                    if parsed == jcode_harness_api::RuntimeCommand::Swarm {
+                    if parsed == sench_coder_harness_api::RuntimeCommand::Swarm {
                         if let Some(enabled) = super::runtime_commands::boolean_action(&args, swarm_enabled, false)? {
                             if reject_if_agent_busy_for_request(id, "runtime_command", &client_session_id, client_is_processing, &agent, &client_event_tx) {
                                 return Ok((serde_json::Value::Null, String::new()));
@@ -2385,7 +2385,7 @@ pub(super) async fn handle_client(
                             "swarm_id": member.and_then(|m| m.swarm_id.as_deref()), "role": member.map(|m| &m.role)});
                         return Ok((data.clone(), serde_json::to_string_pretty(&data)?));
                     }
-                    if parsed == jcode_harness_api::RuntimeCommand::Subscription {
+                    if parsed == sench_coder_harness_api::RuntimeCommand::Subscription {
                         if !args.is_empty() && args != ["status".to_string()] { anyhow::bail!("Usage: subscription [status]"); }
                         let data = if crate::subscription_catalog::has_credentials() {
                             serde_json::to_value(crate::subscription_api::fetch_subscription_me().await?)?

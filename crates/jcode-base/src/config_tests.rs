@@ -828,7 +828,7 @@ fn test_generated_default_config_has_expected_user_defaults() {
     );
     assert_eq!(
         parsed.display.reasoning_display(),
-        jcode_config_types::ReasoningDisplayMode::Full,
+        sench_coder_config_types::ReasoningDisplayMode::Full,
         "freshly created user config should show the full reasoning trace"
     );
 
@@ -928,8 +928,8 @@ fn config_cache_reloads_after_resume_open_elsewhere_changes() {
     restore_env_var("JCODE_RESUME_OPEN_ELSEWHERE", prev_resume);
     Config::invalidate_cache();
 
-    assert_eq!(before, jcode_config_types::ResumeOpenElsewhere::Off);
-    assert_eq!(after, jcode_config_types::ResumeOpenElsewhere::Replace);
+    assert_eq!(before, sench_coder_config_types::ResumeOpenElsewhere::Off);
+    assert_eq!(after, sench_coder_config_types::ResumeOpenElsewhere::Replace);
 }
 
 #[test]

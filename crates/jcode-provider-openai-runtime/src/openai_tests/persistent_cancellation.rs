@@ -1,7 +1,7 @@
 // Synthetic loopback regressions. No live account, model, or transcript data.
 #[tokio::test]
 async fn persistent_cancellation_completed_unseen_tool_forces_full_replay() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let input = vec![
@@ -72,7 +72,7 @@ async fn persistent_cancellation_completed_unseen_tool_forces_full_replay() {
 
 #[tokio::test]
 async fn persistent_cancellation_old_keepalive_preserves_replacement() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let (state, server) = test_persistent_ws_state().await;
     let old_connection = state.connected_at - Duration::from_secs(1);
     let persistent = Arc::new(Mutex::new(Some(state)));
@@ -95,7 +95,7 @@ async fn persistent_cancellation_old_keepalive_preserves_replacement() {
 
 #[tokio::test]
 async fn persistent_cancellation_keepalive_abort_invalidates_before_handoff() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let (ping_tx, ping_rx) = tokio::sync::oneshot::channel();
@@ -150,13 +150,13 @@ async fn persistent_cancellation_keepalive_abort_invalidates_before_handoff() {
 
 #[tokio::test]
 async fn persistent_cancellation_waiting_lock_preserves_current_owner() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let (state, server) = test_persistent_ws_state().await;
     let provider = OpenAIProvider::new(prewarm_test_credentials());
     *provider.credentials.write().await = prewarm_test_credentials();
     provider.set_model("gpt-5.6-sol").unwrap();
     provider.set_transport("websocket").unwrap();
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &provider.catalog_scope(),
         vec!["gpt-5.6-sol".to_string()],
     );
@@ -182,7 +182,7 @@ async fn persistent_cancellation_waiting_lock_preserves_current_owner() {
 
 #[tokio::test]
 async fn persistent_cancellation_drains_unseen_tools_and_replays_on_same_socket() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let messages = vec![
@@ -248,7 +248,7 @@ async fn persistent_cancellation_drains_unseen_tools_and_replays_on_same_socket(
     *provider.credentials.write().await = prewarm_test_credentials();
     provider.set_model("gpt-5.6-sol").unwrap();
     provider.set_transport("websocket").unwrap();
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &provider.catalog_scope(),
         vec!["gpt-5.6-sol".to_string()],
     );
@@ -316,7 +316,7 @@ async fn persistent_cancellation_drains_unseen_tools_and_replays_on_same_socket(
 
 #[tokio::test]
 async fn persistent_cancellation_public_drop_releases_chain_and_reconnects() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let _base = EnvVarGuard::set("JCODE_OPENAI_API_BASE", &format!("http://{addr}/v1"));
@@ -380,7 +380,7 @@ async fn persistent_cancellation_public_drop_releases_chain_and_reconnects() {
     *provider.credentials.write().await = prewarm_test_credentials();
     provider.set_model("gpt-5.6-sol").unwrap();
     provider.set_transport("websocket").unwrap();
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &provider.catalog_scope(),
         vec!["gpt-5.6-sol".to_string()],
     );
@@ -455,7 +455,7 @@ async fn persistent_cancellation_public_drop_releases_chain_and_reconnects() {
 
 #[tokio::test]
 async fn persistent_cancellation_aborted_future_invalidates_before_handoff() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let (accepted_tx, accepted_rx) = tokio::sync::oneshot::channel();

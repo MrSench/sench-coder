@@ -144,7 +144,7 @@ fn cache_accounting_openai_app() -> App {
     app.runtime_mode = AppRuntimeMode::RemoteClient;
     app.remote_provider_name = Some("OpenAI".to_string());
     app.remote_provider_model = Some("gpt-5.6".to_string());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
     app
 }
 
@@ -323,7 +323,7 @@ fn cache_accounting_legacy_history_does_not_guess_from_writes_or_current_provide
             .hit_ratio()
             .is_none()
     );
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
     let stats = cache_accounting_stats(&mut app);
     assert!(
         stats.contains("active_route_cache_retention: unknown, provider-managed retention"),

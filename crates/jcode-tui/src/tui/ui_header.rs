@@ -28,7 +28,7 @@ fn fit_header_lines(lines: Vec<Line<'static>>, width: u16) -> Vec<Line<'static>>
                 }
             }
             line = account_router::fit_account_row(line, budget);
-            let mut fitted = jcode_tui_render::truncate_line_with_ellipsis_to_width(&line, budget);
+            let mut fitted = sench_coder_tui_render::truncate_line_with_ellipsis_to_width(&line, budget);
             fitted.style = line.style;
             fitted.alignment = line.alignment;
             fitted
@@ -110,7 +110,7 @@ fn model_header_line(
 
 fn standalone_version_line() -> Line<'static> {
     let text = if is_running_stable_release() {
-        let tag = jcode_build_meta::git_tag();
+        let tag = sench_coder_build_meta::git_tag();
         if tag.is_empty() || tag.contains('-') {
             format!("{} · release", semver())
         } else {
@@ -494,18 +494,18 @@ pub(super) struct ActiveCredentialOverrides {
 impl ActiveCredentialOverrides {
     fn from_app(app: &dyn TuiState) -> Self {
         Self {
-            anthropic: app.active_dual_credential(jcode_provider_core::ActiveProvider::Claude),
-            openai: app.active_dual_credential(jcode_provider_core::ActiveProvider::OpenAI),
+            anthropic: app.active_dual_credential(sench_coder_provider_core::ActiveProvider::Claude),
+            openai: app.active_dual_credential(sench_coder_provider_core::ActiveProvider::OpenAI),
         }
     }
 
     fn get(
         &self,
-        provider: jcode_provider_core::ActiveProvider,
+        provider: sench_coder_provider_core::ActiveProvider,
     ) -> Option<crate::auth::ActiveCredential> {
         match provider {
-            jcode_provider_core::ActiveProvider::Claude => self.anthropic,
-            jcode_provider_core::ActiveProvider::OpenAI => self.openai,
+            sench_coder_provider_core::ActiveProvider::Claude => self.anthropic,
+            sench_coder_provider_core::ActiveProvider::OpenAI => self.openai,
             _ => None,
         }
     }
@@ -523,7 +523,7 @@ fn header_provider_auth_tag(
     // route through the canonical ActiveProvider rather than matching display
     // strings, which is how this surface previously broke (name == "claude"
     // never matched a "anthropic"-only arm and the tag silently vanished).
-    if let Some(provider) = jcode_provider_core::parse_provider_hint(name) {
+    if let Some(provider) = sench_coder_provider_core::parse_provider_hint(name) {
         use crate::auth::{ActiveCredential, resolve_dual_credential_auth};
         match resolve_dual_credential_auth(provider, auth, runtime_provider.as_deref()) {
             Some(resolved) => {
@@ -543,8 +543,8 @@ fn header_provider_auth_tag(
             // Provider recognized but no credentials configured: no tag.
             None if matches!(
                 provider,
-                jcode_provider_core::ActiveProvider::Claude
-                    | jcode_provider_core::ActiveProvider::OpenAI
+                sench_coder_provider_core::ActiveProvider::Claude
+                    | sench_coder_provider_core::ActiveProvider::OpenAI
             ) =>
             {
                 return "";
@@ -749,7 +749,7 @@ fn build_persistent_header_with_auth(
     let server_version_full = app.server_display_version();
     let client_version_full = server_name
         .as_ref()
-        .map(|_| jcode_build_meta::version().to_string());
+        .map(|_| sench_coder_build_meta::version().to_string());
     let version_mismatch = matches!(
         (&server_version_full, &client_version_full),
         (Some(server), Some(client)) if server.trim() != client.trim()

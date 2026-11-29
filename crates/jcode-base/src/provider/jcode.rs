@@ -356,7 +356,7 @@ mod tests {
             .iter()
             .find(|route| route.model == "claude-sonnet-5-5")
             .expect("Plus tier includes Claude Sonnet 5.5");
-        let route_selection = jcode_provider_core::RouteSelection::from_model_route(claude_route);
+        let route_selection = sench_coder_provider_core::RouteSelection::from_model_route(claude_route);
         let flagship_routes = JcodeProvider::model_routes_for(JcodeTier::Flagship);
         let expected_models = vec![
             "claude-opus-5-5",
@@ -390,7 +390,7 @@ mod tests {
         assert_eq!(route_selection.routed_model_spec(), "claude-sonnet-5-5");
         assert_eq!(
             route_selection.runtime_key,
-            jcode_provider_core::RuntimeKey::JcodeSubscription
+            sench_coder_provider_core::RuntimeKey::JcodeSubscription
         );
         assert_eq!(route_selection.api_method, "jcode-subscription");
         assert_eq!(route_selection.provider_label, "Jcode Subscription");

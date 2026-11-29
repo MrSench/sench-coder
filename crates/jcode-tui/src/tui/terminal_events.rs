@@ -8,7 +8,7 @@
 
 use crossterm::event::{Event, KeyCode, KeyEventKind, KeyModifiers};
 use futures::Stream;
-use jcode_tui_style::ThemeMode;
+use sench_coder_tui_style::ThemeMode;
 use std::collections::VecDeque;
 use std::future::Future;
 use std::io::{self, Write};
@@ -388,9 +388,9 @@ fn write_background_query(state: &mut RuntimeTheme, now: Instant, passthrough: b
 fn take_event(state: &mut RuntimeTheme) -> Option<Event> {
     if let Some(mode) = state.reports.mode.take()
         && super::theme_detect::auto_theme_enabled()
-        && mode != jcode_tui_style::theme_mode()
+        && mode != sench_coder_tui_style::theme_mode()
     {
-        jcode_tui_style::set_theme_mode(mode);
+        sench_coder_tui_style::set_theme_mode(mode);
         THEME_REDRAW_PENDING.store(true, Ordering::Relaxed);
         // Reuse the existing resize invalidation/redraw path without inventing
         // a keypress or changing focus state. The actual dimensions stay intact.

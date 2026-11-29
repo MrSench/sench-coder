@@ -1,10 +1,10 @@
 [package]
-name = "jcode-provider-metadata"
+name = "sench-coder-provider-metadata"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "jcode_provider_metadata"
+name = "sench_coder_provider_metadata"
 path = "src/lib.rs"
 
 [dependencies]

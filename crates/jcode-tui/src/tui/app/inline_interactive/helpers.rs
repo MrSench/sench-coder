@@ -120,7 +120,7 @@ pub(super) fn openrouter_route_model_id(model: &str) -> String {
 }
 
 pub(super) fn picker_route_model_spec(entry: &PickerEntry, route: &PickerOption) -> String {
-    if jcode_provider_core::oauth_account_label(&route.api_method).is_some() {
+    if sench_coder_provider_core::oauth_account_label(&route.api_method).is_some() {
         return picker_route_selection(entry, route).routed_model_spec();
     }
     let bare_name = model_entry_base_name(entry);
@@ -254,7 +254,7 @@ pub(super) fn agent_model_default_summary(target: AgentModelTarget, app: &App) -
 
 impl App {
     pub(in crate::tui::app) fn picker_fuzzy_score(pattern: &str, text: &str) -> Option<i32> {
-        jcode_fuzzy::fuzzy_score_tokens(pattern, text)
+        sench_coder_fuzzy::fuzzy_score_tokens(pattern, text)
     }
 
     pub(in crate::tui::app) fn is_login_starter_entry(entry: &crate::tui::PickerEntry) -> bool {
@@ -296,7 +296,7 @@ impl App {
             let query = picker.filter.trim();
             // Prepare the query once per keystroke instead of re-parsing and
             // re-lowercasing it for every entry.
-            let prepared = jcode_fuzzy::PreparedTokenQuery::new(&picker.filter);
+            let prepared = sench_coder_fuzzy::PreparedTokenQuery::new(&picker.filter);
             let query_words: Vec<String> =
                 query.split_whitespace().map(|w| w.to_lowercase()).collect();
             let mut scored: Vec<(usize, bool, i32)> = picker

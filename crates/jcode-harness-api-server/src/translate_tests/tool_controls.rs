@@ -275,7 +275,7 @@ fn detach_waits_for_release_barrier_and_drops_late_callbacks() {
 
 #[test]
 fn abnormal_stop_precedes_error_and_done_and_preserves_specific_reason() {
-    use jcode_harness_api::TurnStopReason;
+    use sench_coder_harness_api::TurnStopReason;
     for (reason, expected) in [
         ("failure", TurnStopReason::Failure),
         ("crash", TurnStopReason::Crash),
@@ -323,7 +323,7 @@ fn guardrail_stop_preserves_provider_reason_and_finishes_observer_turn() {
         &json!({"type":"provider_guardrail","stop_reason":"refusal","message":"Provider refused"}),
     );
     assert!(
-        matches!(&frames[0].event, ApiEvent::TurnStopped { reason: jcode_harness_api::TurnStopReason::ProviderGuardrail, provider_stop_reason: Some(reason), .. } if reason == "refusal")
+        matches!(&frames[0].event, ApiEvent::TurnStopped { reason: sench_coder_harness_api::TurnStopReason::ProviderGuardrail, provider_stop_reason: Some(reason), .. } if reason == "refusal")
     );
     assert!(matches!(
         &state.legacy_event_to_api(&json!({"type":"done","id":0}))[0].event,
@@ -344,7 +344,7 @@ fn legacy_interrupt_finishes_observer_turn_but_idle_cancel_is_not_a_stop() {
     assert!(matches!(
         &stopped[0].event,
         ApiEvent::TurnStopped {
-            reason: jcode_harness_api::TurnStopReason::Interrupted,
+            reason: sench_coder_harness_api::TurnStopReason::Interrupted,
             ..
         }
     ));

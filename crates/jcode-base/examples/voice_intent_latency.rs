@@ -1,6 +1,6 @@
 //! Measure real Jev voice routing latency with a realistic 20-candidate list.
 //! Run: cargo run -p jcode-base --example voice_intent_latency
-use jcode_base::voice_intent::{SessionCandidate, classify_with_report};
+use sench_coder_base::voice_intent::{SessionCandidate, classify_with_report};
 use std::time::Instant;
 
 #[tokio::main]
@@ -12,7 +12,7 @@ async fn main() -> anyhow::Result<()> {
             working_dir: Some("/home/jeremy/jcode-desktop".into()),
         })
         .collect();
-    let client = jcode_base::jev::JevClient::for_voice()?;
+    let client = sench_coder_base::jev::JevClient::for_voice()?;
     eprintln!(
         "provider={} model={}",
         client.provider_name(),

@@ -20,7 +20,7 @@ impl App {
     pub(super) fn poll_oauth_account_telemetry(&mut self) -> bool {
         if self.is_remote
             && self.remote_resolved_credential
-                == Some(jcode_provider_core::ResolvedCredential::Oauth)
+                == Some(sench_coder_provider_core::ResolvedCredential::Oauth)
             && let (Some(provider), Some(email)) = (
                 &self.remote_provider_name,
                 &self.remote_provider_oauth_email,

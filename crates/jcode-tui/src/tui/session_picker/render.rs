@@ -27,7 +27,7 @@ impl SessionPicker {
             .unwrap_or_default()
             .as_millis()
             .saturating_div(u128::from(
-                jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAME_MS,
+                sench_coder_tui_render::swarm_gallery::STRIP_SPINNER_FRAME_MS,
             )) as usize
     }
 
@@ -328,7 +328,7 @@ impl SessionPicker {
         // A running turn is a state, not an age: show a spinner instead of
         // a stale "x ago" that would count up while the agent is busy.
         if self.session_is_streaming(session) {
-            let frames = jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES;
+            let frames = sench_coder_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES;
             detail_spans.push(Span::styled(
                 format!("  {} running", frames[spinner_frame % frames.len()]),
                 Style::default().fg(rgb(255, 193, 7)),
@@ -419,13 +419,13 @@ impl SessionPicker {
                         .truncate(line.spans.len() - session.todo_statuses.len().min(64));
                     let dots = Self::todo_dot_spans(session, width.saturating_sub(8) / 2);
                     if dots.is_empty() {
-                        return jcode_tui_render::truncate_line_with_ellipsis_to_width(
+                        return sench_coder_tui_render::truncate_line_with_ellipsis_to_width(
                             &line, width,
                         );
                     }
                     let left_width = width.saturating_sub(dots.len() + 2);
                     let mut left =
-                        jcode_tui_render::truncate_line_with_ellipsis_to_width(&line, left_width);
+                        sench_coder_tui_render::truncate_line_with_ellipsis_to_width(&line, left_width);
                     left.spans
                         .push(Span::raw(" ".repeat(width - dots.len() - left.width())));
                     left.spans.extend(dots);
@@ -438,7 +438,7 @@ impl SessionPicker {
                     // Tiny terminals prioritize a truncated identity/directory.
                     if suffix.width() + 8 <= width {
                         let left_width = width - suffix.width();
-                        let mut left = jcode_tui_render::truncate_line_with_ellipsis_to_width(
+                        let mut left = sench_coder_tui_render::truncate_line_with_ellipsis_to_width(
                             &line, left_width,
                         );
                         left.spans
@@ -448,7 +448,7 @@ impl SessionPicker {
                     }
                     line.spans.push(suffix);
                 }
-                jcode_tui_render::truncate_line_with_ellipsis_to_width(&line, width)
+                sench_coder_tui_render::truncate_line_with_ellipsis_to_width(&line, width)
             })
             .collect();
         let mut item = ListItem::new(rows);
@@ -488,7 +488,7 @@ impl SessionPicker {
                 warning.to_string(),
                 Style::default().fg(rgb(255, 200, 100)),
             ));
-            let line = jcode_tui_render::truncate_line_with_ellipsis_to_width(
+            let line = sench_coder_tui_render::truncate_line_with_ellipsis_to_width(
                 &line,
                 usize::from(area.width),
             );
@@ -531,8 +531,8 @@ impl SessionPicker {
         let server_color: Color = rgb(255, 200, 100);
         let dim: Color = rgb(100, 100, 100);
         let spinner_frame = Self::running_spinner_frame();
-        let spinner = jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES
-            [spinner_frame % jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES.len()];
+        let spinner = sench_coder_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES
+            [spinner_frame % sench_coder_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES.len()];
 
         let items: Vec<ListItem> = if let Some(message) = self.loading_message.as_deref() {
             vec![
@@ -551,7 +551,7 @@ impl SessionPicker {
                 )])),
             ]
         } else if self.items.is_empty()
-            && self.filter_mode == jcode_tui_session_picker::SessionFilterMode::Active
+            && self.filter_mode == sench_coder_tui_session_picker::SessionFilterMode::Active
         {
             vec![
                 ListItem::new(Line::from(vec![Span::styled(
@@ -667,7 +667,7 @@ impl SessionPicker {
                     .fg(rgb(255, 200, 100))
                     .add_modifier(Modifier::BOLD),
             ));
-        } else if self.filter_mode == jcode_tui_session_picker::SessionFilterMode::Active {
+        } else if self.filter_mode == sench_coder_tui_session_picker::SessionFilterMode::Active {
             // The Active view breaks the count down into "still working" vs
             // "ready for input" so the user can triage at a glance. Counts are
             // derived from the visible rows so search/debug filters stay honest.

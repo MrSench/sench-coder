@@ -38,12 +38,12 @@ fn dm_total_ignores_collapsible_summary_and_stays_stable_after_toggle() {
     markdown::set_center_code_blocks(false);
     let body = "Message body with private details";
     let encoded =
-        jcode_tui_messages::encode_collapsible_swarm_content("Summary adds no real tokens", body);
+        sench_coder_tui_messages::encode_collapsible_swarm_content("Summary adds no real tokens", body);
     assert_eq!(
         swarm_notification_token_count(&encoded),
         crate::util::estimate_tokens(body)
     );
-    let toggled = jcode_tui_messages::toggle_collapsible_swarm_content(&encoded).unwrap();
+    let toggled = sench_coder_tui_messages::toggle_collapsible_swarm_content(&encoded).unwrap();
     assert_eq!(
         swarm_notification_token_count(&toggled),
         swarm_notification_token_count(body)
@@ -68,7 +68,7 @@ fn collapsed_completion_lanes_match_pinned_todo_style() {
         let body = format!(
             "Agent tulip finished their work and is ready for more.\n\nLane plan:\nPhase 1 · restart-acceptance: {done}/1 completed\n\nFinal response:\nResult retained."
         );
-        let content = jcode_tui_messages::encode_collapsible_swarm_content(
+        let content = sench_coder_tui_messages::encode_collapsible_swarm_content(
             &format!("restart-acceptance {done}/1 · Result retained."),
             &body,
         );
@@ -144,7 +144,7 @@ fn completion_lanes_use_pinned_todo_palette_and_dots() {
         .unwrap();
     assert_eq!(
         missing_span.style.fg,
-        Some(jcode_tui_style::role_color(jcode_tui_style::Role::Dim))
+        Some(sench_coder_tui_style::role_color(sench_coder_tui_style::Role::Dim))
     );
 }
 
@@ -174,11 +174,11 @@ fn swarm_agent_color_tracks_identity_not_delivery_kind_or_restart() {
 fn swarm_agent_collapsed_and_expanded_reports_share_identity_foreground() {
     markdown::set_center_code_blocks(false);
     let report = "Agent daisy finished their work and is ready for more.\n\nLane plan: Phase 2 · release-candidate-validation: 0/1 completed\n\n- [in_progress] release-candidate-validation\n\nFinal response: **Blocked pending source freeze.**\n\n*Coordinator notified with concrete fixes.*";
-    let collapsed = jcode_tui_messages::encode_collapsible_swarm_content(
+    let collapsed = sench_coder_tui_messages::encode_collapsible_swarm_content(
         "Release validation needs a source freeze",
         report,
     );
-    let expanded = jcode_tui_messages::toggle_collapsible_swarm_content(&collapsed).unwrap();
+    let expanded = sench_coder_tui_messages::toggle_collapsible_swarm_content(&collapsed).unwrap();
     let accent = swarm_agent_color("daisy");
     for content in [collapsed, expanded] {
         let message = DisplayMessage::swarm("Swarm · daisy", content);
@@ -206,8 +206,8 @@ fn swarm_agent_collapsed_and_expanded_reports_share_identity_foreground() {
 fn swarm_agent_expansion_preserves_markdown_modifiers_and_semantic_code_colors() {
     markdown::set_center_code_blocks(false);
     let body = "**Strong identity prose**\n\n*Italic identity prose*\n\n`inline_code`\n\n```rust\nlet answer = 42;\n```";
-    let content = jcode_tui_messages::encode_collapsible_swarm_content("Validation report", body);
-    let expanded = jcode_tui_messages::toggle_collapsible_swarm_content(&content).unwrap();
+    let content = sench_coder_tui_messages::encode_collapsible_swarm_content("Validation report", body);
+    let expanded = sench_coder_tui_messages::toggle_collapsible_swarm_content(&content).unwrap();
     let message = DisplayMessage::swarm("Swarm · tulip", expanded);
     let rows = render_swarm_message(&message, 100, crate::config::DiffDisplayMode::Off);
     let spans: Vec<_> = rows.iter().flat_map(|row| &row.spans).collect();
@@ -240,7 +240,7 @@ fn swarm_agent_expansion_preserves_markdown_modifiers_and_semantic_code_colors()
 #[test]
 fn swarm_agent_collapsed_rows_remain_single_line_and_cell_width_safe() {
     markdown::set_center_code_blocks(false);
-    let content = jcode_tui_messages::encode_collapsible_swarm_content(
+    let content = sench_coder_tui_messages::encode_collapsible_swarm_content(
         "界界界 release candidate needs validation",
         "Full report from daisy\n\nMore report text.",
     );

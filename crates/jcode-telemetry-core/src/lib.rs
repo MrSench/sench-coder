@@ -1,5 +1,5 @@
-use jcode_logging as logging;
-use jcode_storage as storage;
+use sench_coder_logging as logging;
+use sench_coder_storage as storage;
 mod concurrency;
 mod desktop;
 pub use desktop::{record_desktop_active, record_desktop_update};
@@ -16,7 +16,7 @@ pub mod onboarding_trace;
 mod state_support;
 mod usage_outbox;
 use chrono::{DateTime, NaiveDate, Utc};
-use jcode_usage_types::{
+use sench_coder_usage_types::{
     AuthEvent, DiscoveryEvent, ErrorCounts, FeedbackEvent, InstallEvent, OnboardingStepEvent,
     SessionLifecycleEvent, SessionStartEvent, TelemetryProjectProfile as ProjectProfile,
     TelemetryToolCategory as ToolCategory, TelemetryWorkflowCounts, TodoSessionEvent, TurnEndEvent,
@@ -25,7 +25,7 @@ use jcode_usage_types::{
     mcp_telemetry_server_name as mcp_server_name, sanitize_feedback_text, sanitize_telemetry_label,
     telemetry_workflow_flags_from_counts,
 };
-pub use jcode_usage_types::{ErrorCategory, SessionEndReason};
+pub use sench_coder_usage_types::{ErrorCategory, SessionEndReason};
 use lifecycle::emit_lifecycle_event;
 use serde_json::Value;
 use state_support::*;
@@ -1172,7 +1172,7 @@ fn post_payload(payload: serde_json::Value, timeout: Duration) -> bool {
     // That must only drop the one payload, never disable all telemetry.
     let client = TELEMETRY_HTTP_CLIENT.get_or_init(|| {
         reqwest::blocking::Client::builder()
-            .user_agent(jcode_provider_core::JCODE_USER_AGENT)
+            .user_agent(sench_coder_provider_core::JCODE_USER_AGENT)
             .build()
             .expect("telemetry HTTP client should build")
     });
@@ -1234,7 +1234,7 @@ fn post_payload_with_retry(payload: serde_json::Value, timeout: Duration) -> boo
 fn post_transcript_payload(payload: serde_json::Value, timeout: Duration) -> bool {
     let client = TELEMETRY_HTTP_CLIENT.get_or_init(|| {
         reqwest::blocking::Client::builder()
-            .user_agent(jcode_provider_core::JCODE_USER_AGENT)
+            .user_agent(sench_coder_provider_core::JCODE_USER_AGENT)
             .build()
             .expect("telemetry HTTP client should build")
     });
@@ -1815,7 +1815,7 @@ pub fn record_provider_selected(provider: &str) {
 }
 
 pub fn record_auth_started(provider: &str, method: &str) {
-    jcode_logging::auth_event("auth_started", provider, &[("method", method)]);
+    sench_coder_logging::auth_event("auth_started", provider, &[("method", method)]);
     emit_onboarding_step("auth_started", Some(provider), Some(method), None);
 }
 
@@ -1824,7 +1824,7 @@ pub fn record_auth_failed(provider: &str, method: &str) {
 }
 
 pub fn record_auth_failed_reason(provider: &str, method: &str, reason: &str) {
-    jcode_logging::auth_event(
+    sench_coder_logging::auth_event(
         "auth_failed",
         provider,
         &[("method", method), ("reason", reason)],
@@ -1833,17 +1833,17 @@ pub fn record_auth_failed_reason(provider: &str, method: &str, reason: &str) {
 }
 
 pub fn record_auth_cancelled(provider: &str, method: &str) {
-    jcode_logging::auth_event("auth_cancelled", provider, &[("method", method)]);
+    sench_coder_logging::auth_event("auth_cancelled", provider, &[("method", method)]);
     emit_onboarding_step("auth_cancelled", Some(provider), Some(method), None);
 }
 
 pub fn record_auth_surface_blocked(provider: &str, method: &str) {
-    jcode_logging::auth_event("auth_surface_blocked", provider, &[("method", method)]);
+    sench_coder_logging::auth_event("auth_surface_blocked", provider, &[("method", method)]);
     emit_onboarding_step("auth_surface_blocked", Some(provider), Some(method), None);
 }
 
 pub fn record_auth_surface_blocked_reason(provider: &str, method: &str, reason: &str) {
-    jcode_logging::auth_event(
+    sench_coder_logging::auth_event(
         "auth_surface_blocked",
         provider,
         &[("method", method), ("reason", reason)],
@@ -1857,7 +1857,7 @@ pub fn record_auth_surface_blocked_reason(provider: &str, method: &str, reason: 
 }
 
 pub fn record_auth_success(provider: &str, method: &str) {
-    jcode_logging::auth_event("auth_success", provider, &[("method", method)]);
+    sench_coder_logging::auth_event("auth_success", provider, &[("method", method)]);
     if !is_enabled() {
         return;
     }
@@ -2398,7 +2398,7 @@ pub fn record_simple_completion_usage(
     provider: &str,
     model: &str,
     source: UsageSource,
-    usage: jcode_provider_core::SimpleCompletionUsage,
+    usage: sench_coder_provider_core::SimpleCompletionUsage,
 ) {
     if usage.is_empty() {
         return;
@@ -2425,7 +2425,7 @@ pub fn record_simple_completion_failure_usage(
     source: UsageSource,
     error: &anyhow::Error,
 ) {
-    if let Some(failure) = error.downcast_ref::<jcode_provider_core::SimpleCompletionError>() {
+    if let Some(failure) = error.downcast_ref::<sench_coder_provider_core::SimpleCompletionError>() {
         record_simple_completion_usage(
             session_id,
             &failure.provider,
@@ -2705,7 +2705,7 @@ fn show_first_run_notice() {
     // exactly the double-click-the-exe path) render raw escapes as `←[90m`
     // garbage (issue #498), so only colorize when the console accepts ANSI
     // (the helper also opportunistically enables VT mode on Windows).
-    let (dim, reset) = if jcode_core::console::stderr_supports_ansi() {
+    let (dim, reset) = if sench_coder_core::console::stderr_supports_ansi() {
         ("\x1b[90m", "\x1b[0m")
     } else {
         ("", "")

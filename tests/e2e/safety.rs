@@ -5,36 +5,36 @@
 /// Test safety system: action classification
 #[test]
 fn test_safety_classification() {
-    use jcode::safety::SafetySystem;
+    use sench_coder::safety::SafetySystem;
 
     let safety = SafetySystem::new();
 
     // Tier 1: auto-allowed
-    assert!(safety.classify("read") == jcode::safety::ActionTier::AutoAllowed);
-    assert!(safety.classify("glob") == jcode::safety::ActionTier::AutoAllowed);
-    assert!(safety.classify("grep") == jcode::safety::ActionTier::AutoAllowed);
-    assert!(safety.classify("memory") == jcode::safety::ActionTier::AutoAllowed);
-    assert!(safety.classify("todoread") == jcode::safety::ActionTier::AutoAllowed);
-    assert!(safety.classify("todowrite") == jcode::safety::ActionTier::AutoAllowed);
+    assert!(safety.classify("read") == sench_coder::safety::ActionTier::AutoAllowed);
+    assert!(safety.classify("glob") == sench_coder::safety::ActionTier::AutoAllowed);
+    assert!(safety.classify("grep") == sench_coder::safety::ActionTier::AutoAllowed);
+    assert!(safety.classify("memory") == sench_coder::safety::ActionTier::AutoAllowed);
+    assert!(safety.classify("todoread") == sench_coder::safety::ActionTier::AutoAllowed);
+    assert!(safety.classify("todowrite") == sench_coder::safety::ActionTier::AutoAllowed);
 
     // Tier 2: requires permission
-    assert!(safety.classify("bash") == jcode::safety::ActionTier::RequiresPermission);
-    assert!(safety.classify("edit") == jcode::safety::ActionTier::RequiresPermission);
-    assert!(safety.classify("write") == jcode::safety::ActionTier::RequiresPermission);
+    assert!(safety.classify("bash") == sench_coder::safety::ActionTier::RequiresPermission);
+    assert!(safety.classify("edit") == sench_coder::safety::ActionTier::RequiresPermission);
+    assert!(safety.classify("write") == sench_coder::safety::ActionTier::RequiresPermission);
     assert!(
-        safety.classify("create_pull_request") == jcode::safety::ActionTier::RequiresPermission
+        safety.classify("create_pull_request") == sench_coder::safety::ActionTier::RequiresPermission
     );
-    assert!(safety.classify("send_email") == jcode::safety::ActionTier::RequiresPermission);
+    assert!(safety.classify("send_email") == sench_coder::safety::ActionTier::RequiresPermission);
 
     // Case insensitive
-    assert!(safety.classify("READ") == jcode::safety::ActionTier::AutoAllowed);
-    assert!(safety.classify("Bash") == jcode::safety::ActionTier::RequiresPermission);
+    assert!(safety.classify("READ") == sench_coder::safety::ActionTier::AutoAllowed);
+    assert!(safety.classify("Bash") == sench_coder::safety::ActionTier::RequiresPermission);
 }
 
 /// Test safety system: permission request queue + decision flow
 #[test]
 fn test_safety_permission_flow() {
-    use jcode::safety::{PermissionRequest, PermissionResult, SafetySystem, Urgency};
+    use sench_coder::safety::{PermissionRequest, PermissionResult, SafetySystem, Urgency};
 
     let safety = SafetySystem::new();
 
@@ -80,7 +80,7 @@ fn test_safety_permission_flow() {
 /// Test safety system: transcript saving
 #[test]
 fn test_safety_transcript() {
-    use jcode::safety::{AmbientTranscript, SafetySystem, TranscriptStatus};
+    use sench_coder::safety::{AmbientTranscript, SafetySystem, TranscriptStatus};
 
     let safety = SafetySystem::new();
 
@@ -107,7 +107,7 @@ fn test_safety_transcript() {
 /// Test safety system: summary generation
 #[test]
 fn test_safety_summary_generation() {
-    use jcode::safety::{ActionLog, ActionTier, SafetySystem};
+    use sench_coder::safety::{ActionLog, ActionTier, SafetySystem};
 
     let safety = SafetySystem::new();
 

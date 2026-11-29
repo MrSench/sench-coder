@@ -120,7 +120,7 @@ impl App {
                         }
                         drop(base_tx);
                         let display =
-                            jcode_tui_messages::display_messages_from_rendered_messages(rendered);
+                            sench_coder_tui_messages::display_messages_from_rendered_messages(rendered);
                         crate::logging::info(&format!(
                             "[TIMING] startup_transcript_background: session={}, messages={}, total={}ms",
                             id,

@@ -1,7 +1,7 @@
 use super::opencode_go_responses::model_uses_responses_api;
 use super::openrouter_sse_stream::run_stream_with_retries;
 use super::*;
-use jcode_base::provider::{ModelCatalogRefreshSummary, summarize_model_catalog_refresh};
+use sench_coder_base::provider::{ModelCatalogRefreshSummary, summarize_model_catalog_refresh};
 
 fn canonical_input_parts(request: &Value) -> (&[Value], Option<&Value>, Option<&Value>, usize) {
     let items = request
@@ -57,9 +57,9 @@ impl Provider for OpenRouterProvider {
         _resume_session_id: Option<&str>,
     ) -> Result<EventStream> {
         if self.profile_id.as_deref() == Some("muse-subscription") {
-            jcode_base::auth::muse::ensure_enabled()?;
-            let client = jcode_base::auth::muse::http_client()?;
-            jcode_base::auth::muse::refresh_if_needed(&client).await?;
+            sench_coder_base::auth::muse::ensure_enabled()?;
+            let client = sench_coder_base::auth::muse::http_client()?;
+            sench_coder_base::auth::muse::refresh_if_needed(&client).await?;
         }
         if self.builtin_azure {
             return self.complete_azure_responses(messages, tools, system).await;
@@ -119,7 +119,7 @@ impl Provider for OpenRouterProvider {
             false
         };
 
-        let api_messages = jcode_provider_openrouter::request::build_chat_messages(
+        let api_messages = sench_coder_provider_openrouter::request::build_chat_messages(
             &effective_messages,
             system,
             allow_reasoning,
@@ -140,7 +140,7 @@ impl Provider for OpenRouterProvider {
                         "description": t.description,
                         // Sanitized so bare `{"type":"object"}` MCP tool
                         // schemas do not 400 on strict endpoints (issue #446).
-                        "parameters": jcode_provider_openrouter::request::sanitize_tool_parameters_schema(&t.input_schema),
+                        "parameters": sench_coder_provider_openrouter::request::sanitize_tool_parameters_schema(&t.input_schema),
                     }
                 })
             })
@@ -165,7 +165,7 @@ impl Provider for OpenRouterProvider {
 
         let sent_reasoning_config = reasoning_effort.as_deref().is_some_and(|effort| {
             let resolved =
-                jcode_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort);
+                sench_coder_base::prompt::swarm_root_reasoning_effort(effort).unwrap_or(effort);
             self.apply_resolved_reasoning_effort(&mut request, resolved, strict_openai_schema)
         });
 
@@ -254,7 +254,7 @@ impl Provider for OpenRouterProvider {
                 &model,
                 reasoning_effort.as_deref(),
                 self.max_tokens,
-                jcode_provider_openrouter::request::sanitize_tool_parameters_schema,
+                sench_coder_provider_openrouter::request::sanitize_tool_parameters_schema,
             );
             if let Some(extra) = self.extra_body.as_ref()
                 && let Some(request_obj) = request.as_object_mut()
@@ -267,7 +267,7 @@ impl Provider for OpenRouterProvider {
 
         let (message_items, system_value, tools_value, tool_count) =
             canonical_input_parts(&request);
-        jcode_provider_core::fingerprint::log_provider_canonical_input(
+        sench_coder_provider_core::fingerprint::log_provider_canonical_input(
             if self.supports_provider_features {
                 "openrouter"
             } else {
@@ -296,7 +296,7 @@ impl Provider for OpenRouterProvider {
         );
 
         // OpenRouter uses HTTPS/SSE transport only
-        jcode_base::logging::info("OpenRouter transport: HTTPS (SSE)");
+        sench_coder_base::logging::info("OpenRouter transport: HTTPS (SSE)");
 
         let (tx, rx) = mpsc::channel::<Result<StreamEvent>>(100);
         let client = self.client.clone();
@@ -417,7 +417,7 @@ impl Provider for OpenRouterProvider {
         let (model_id, provider) = if self.supports_provider_features {
             let (model_id, provider) = parse_model_spec(trimmed);
             let model_id = if provider.is_some() {
-                jcode_base::provider::openrouter_catalog_model_id(&model_id).unwrap_or(model_id)
+                sench_coder_base::provider::openrouter_catalog_model_id(&model_id).unwrap_or(model_id)
             } else {
                 model_id
             };
@@ -429,7 +429,7 @@ impl Provider for OpenRouterProvider {
             (trimmed.to_string(), None)
         };
         if let Some(profile_id) = self.profile_id.as_deref()
-            && !jcode_base::provider_catalog::openai_compatible_profile_model_supports_chat(
+            && !sench_coder_base::provider_catalog::openai_compatible_profile_model_supports_chat(
                 profile_id, &model_id,
             )
         {
@@ -475,7 +475,7 @@ impl Provider for OpenRouterProvider {
             .ok()
             .and_then(|effort| effort.clone());
         if let Some(stored_effort) = stored_effort
-            && !jcode_base::prompt::is_swarm_effort(&stored_effort)
+            && !sench_coder_base::prompt::is_swarm_effort(&stored_effort)
             && !self.available_efforts().contains(&stored_effort.as_str())
             && let Ok(mut effort) = self.reasoning_effort.try_write()
         {
@@ -526,14 +526,14 @@ impl Provider for OpenRouterProvider {
 
     fn available_efforts(&self) -> Vec<&'static str> {
         if self.supports_deepseek_reasoning_effort() {
-            jcode_provider_core::DEEPSEEK_SELECTABLE_EFFORTS.to_vec()
+            sench_coder_provider_core::DEEPSEEK_SELECTABLE_EFFORTS.to_vec()
         } else if self.supports_openai_reasoning_effort() {
-            jcode_provider_core::OPENAI_SELECTABLE_EFFORTS.to_vec()
+            sench_coder_provider_core::OPENAI_SELECTABLE_EFFORTS.to_vec()
         } else if Self::profile_supports_unified_reasoning(
             self.profile_id.as_deref(),
             self.send_openrouter_headers,
         ) {
-            jcode_provider_core::OPENROUTER_SELECTABLE_EFFORTS.to_vec()
+            sench_coder_provider_core::OPENROUTER_SELECTABLE_EFFORTS.to_vec()
         } else {
             vec![]
         }
@@ -635,7 +635,7 @@ impl Provider for OpenRouterProvider {
         self.available_models_display()
     }
 
-    fn model_routes(&self) -> Vec<jcode_provider_core::ModelRoute> {
+    fn model_routes(&self) -> Vec<sench_coder_provider_core::ModelRoute> {
         let (provider_label, api_method, detail) = self
             .direct_openai_compatible_route_parts()
             .unwrap_or_else(|| {
@@ -651,7 +651,7 @@ impl Provider for OpenRouterProvider {
 
         self.available_models_display()
             .into_iter()
-            .filter(|model| jcode_base::provider::is_listable_model_name(model))
+            .filter(|model| sench_coder_base::provider::is_listable_model_name(model))
             .map(|model| {
                 let fallback_not_live = is_direct_profile
                     && live_model_ids
@@ -667,7 +667,7 @@ impl Provider for OpenRouterProvider {
                 } else {
                     detail.clone()
                 };
-                jcode_provider_core::ModelRoute {
+                sench_coder_provider_core::ModelRoute {
                     model,
                     provider: provider_label.clone(),
                     api_method: api_method.clone(),
@@ -800,7 +800,7 @@ impl Provider for OpenRouterProvider {
         // Config loading seeds explicit per-model context windows here. They
         // must outrank built-in profile family guesses. See #1087.
         if let Some(limit) =
-            jcode_base::provider::cached_context_limit_for_model(&normalized_model_id)
+            sench_coder_base::provider::cached_context_limit_for_model(&normalized_model_id)
         {
             return limit;
         }
@@ -822,14 +822,14 @@ impl Provider for OpenRouterProvider {
         }
         if let Some(profile_id) = self.profile_id.as_deref()
             && let Some(limit) =
-                jcode_base::provider_catalog::openai_compatible_profile_context_limit(
+                sench_coder_base::provider_catalog::openai_compatible_profile_context_limit(
                     profile_id, &model_id,
                 )
         {
             return limit;
         }
-        jcode_provider_core::context_limit_for_model_with_provider(&model_id, Some(self.name()))
-            .unwrap_or(jcode_provider_core::DEFAULT_CONTEXT_LIMIT)
+        sench_coder_provider_core::context_limit_for_model_with_provider(&model_id, Some(self.name()))
+            .unwrap_or(sench_coder_provider_core::DEFAULT_CONTEXT_LIMIT)
     }
 
     fn fork(&self) -> Arc<dyn Provider> {
@@ -884,7 +884,7 @@ impl OpenRouterProvider {
         tools: &[ToolDefinition],
         system: &str,
     ) -> Result<EventStream> {
-        use jcode_provider_openai::request::{
+        use sench_coder_provider_openai::request::{
             build_responses_input, build_tools, downgrade_web_search_calls, insert_additional_tools,
         };
 
@@ -910,7 +910,7 @@ impl OpenRouterProvider {
         }
         if let Some(effort) = self.reasoning_effort() {
             let effort =
-                jcode_base::prompt::swarm_root_reasoning_effort(&effort).unwrap_or(effort.as_str());
+                sench_coder_base::prompt::swarm_root_reasoning_effort(&effort).unwrap_or(effort.as_str());
             request["reasoning"] = serde_json::json!({"effort": effort});
         }
         if let Some(extra) = self.extra_body.as_ref()
@@ -921,7 +921,7 @@ impl OpenRouterProvider {
             }
         }
 
-        jcode_provider_core::fingerprint::log_provider_canonical_input(
+        sench_coder_provider_core::fingerprint::log_provider_canonical_input(
             "azure-openai",
             &model,
             "openai_responses_full",
@@ -988,7 +988,7 @@ impl OpenRouterProvider {
     /// (#607) and a `source_api_base` that matches this endpoint.
     pub(crate) fn load_usable_model_disk_cache_entry(
         &self,
-    ) -> Option<jcode_provider_openrouter::DiskCache> {
+    ) -> Option<sench_coder_provider_openrouter::DiskCache> {
         self.load_disk_cache_entry_for_this_profile()
             .filter(|entry| self.model_disk_cache_source_matches(entry))
     }
@@ -997,12 +997,12 @@ impl OpenRouterProvider {
     /// namespace env var for user-named profiles (#607).
     pub(crate) fn load_disk_cache_entry_for_this_profile(
         &self,
-    ) -> Option<jcode_provider_openrouter::DiskCache> {
+    ) -> Option<sench_coder_provider_openrouter::DiskCache> {
         match self.foreground_cache_namespace() {
             Some(namespace) => {
-                jcode_provider_openrouter::load_disk_cache_entry_for_namespace(&namespace)
+                sench_coder_provider_openrouter::load_disk_cache_entry_for_namespace(&namespace)
             }
-            None => jcode_provider_openrouter::load_disk_cache_entry(),
+            None => sench_coder_provider_openrouter::load_disk_cache_entry(),
         }
     }
 
@@ -1016,7 +1016,7 @@ impl OpenRouterProvider {
         if self.builtin_azure {
             return false;
         }
-        match jcode_base::provider_catalog::openai_compatible_profile_by_id(id) {
+        match sench_coder_base::provider_catalog::openai_compatible_profile_by_id(id) {
             // A `[providers.<name>]` block that shadows a built-in profile name
             // but points somewhere else is still a user-declared endpoint, so
             // its explicit model list must be preserved.
@@ -1083,7 +1083,7 @@ impl OpenRouterProvider {
 }
 
 /// Whether one catalog entry declares `image` as an accepted input modality.
-fn declares_image_input(model: &jcode_provider_openrouter::ModelInfo) -> bool {
+fn declares_image_input(model: &sench_coder_provider_openrouter::ModelInfo) -> bool {
     model
         .input
         .iter()

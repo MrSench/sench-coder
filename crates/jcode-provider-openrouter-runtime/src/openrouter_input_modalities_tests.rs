@@ -24,7 +24,7 @@ fn catalog_declared_image_modality_enables_image_input() {
 
     {
         let mut cache = provider.models_cache.blocking_write();
-        cache.models = vec![jcode_provider_openrouter::ModelInfo {
+        cache.models = vec![sench_coder_provider_openrouter::ModelInfo {
             id: "vendor/vision-model".to_string(),
             name: "vision model".to_string(),
             context_length: Some(128_000),
@@ -56,7 +56,7 @@ fn catalog_without_image_modality_keeps_legacy_behaviour() {
 
     {
         let mut cache = provider.models_cache.blocking_write();
-        cache.models = vec![jcode_provider_openrouter::ModelInfo {
+        cache.models = vec![sench_coder_provider_openrouter::ModelInfo {
             id: "vendor/text-only-model".to_string(),
             name: "text only model".to_string(),
             context_length: Some(128_000),
@@ -156,7 +156,7 @@ fn cold_start_uses_the_persisted_catalog_for_image_support() {
     let _key = EnvVarGuard::set("TEST_COLD_START_KEY", "test-key");
 
     let api_base = "https://coldstart.models.test/v1";
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: api_base.to_string(),
         api_key_env: Some("TEST_COLD_START_KEY".to_string()),
         model_catalog: true,

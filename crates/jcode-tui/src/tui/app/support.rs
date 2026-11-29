@@ -68,10 +68,10 @@ pub(super) fn build_mailto_url(body: &str) -> String {
 }
 
 fn build_channel() -> String {
-    if std::env::var(jcode_selfdev_types::CLIENT_SELFDEV_ENV).is_ok() {
+    if std::env::var(sench_coder_selfdev_types::CLIENT_SELFDEV_ENV).is_ok() {
         return "selfdev".to_string();
     }
-    if jcode_build_meta::is_release_build() {
+    if sench_coder_build_meta::is_release_build() {
         return "release".to_string();
     }
     if let Ok(exe) = std::env::current_exe() {
@@ -130,8 +130,8 @@ fn gather_diagnostics(app: &App) -> SupportDiagnostics {
         });
 
     SupportDiagnostics {
-        version: jcode_build_meta::version().to_string(),
-        git_hash: jcode_build_meta::git_hash().to_string(),
+        version: sench_coder_build_meta::version().to_string(),
+        git_hash: sench_coder_build_meta::git_hash().to_string(),
         build_channel: build_channel(),
         os: std::env::consts::OS.to_string(),
         arch: std::env::consts::ARCH.to_string(),

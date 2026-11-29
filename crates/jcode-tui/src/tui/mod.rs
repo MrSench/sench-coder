@@ -43,7 +43,7 @@ mod info_widget_cloud_directories;
 // Terminal image display + metadata helpers now live in the dependency-free
 // `jcode-terminal-image` crate (shared with the `read` tool). Re-exported here
 // so existing `crate::tui::image` paths keep working.
-pub use jcode_terminal_image::display as image;
+pub use sench_coder_terminal_image::display as image;
 #[path = "tui_text_filter.rs"]
 mod text_filter;
 
@@ -60,7 +60,7 @@ pub mod markdown;
 mod memory_profile;
 pub mod mermaid;
 pub mod permissions {
-    pub use jcode_tui_permissions::*;
+    pub use sench_coder_tui_permissions::*;
 }
 mod redraw_schedule;
 #[allow(unused_imports)]
@@ -86,8 +86,8 @@ pub mod usage_overlay;
 pub mod visual_debug;
 pub(crate) mod window_visibility;
 pub mod workspace_client;
-pub use jcode_tui_workspace::workspace_map;
-pub use jcode_tui_workspace::workspace_map_widget;
+pub use sench_coder_tui_workspace::workspace_map;
+pub use sench_coder_tui_workspace::workspace_map_widget;
 
 pub use crate::generated_image::{
     generated_image_side_panel_markdown, generated_image_side_panel_page_id,
@@ -119,10 +119,10 @@ pub(crate) fn scheduled_notification_text(
 }
 
 pub(crate) use self::core::DisplayMessageRoleExt;
-pub use jcode_tui_core::{
+pub use sench_coder_tui_core::{
     CopySelectionPane, CopySelectionPoint, CopySelectionRange, CopySelectionStatus,
 };
-pub use jcode_tui_messages::DisplayMessage;
+pub use sench_coder_tui_messages::DisplayMessage;
 
 fn keyboard_enhancement_flags() -> crossterm::event::KeyboardEnhancementFlags {
     use crossterm::event::KeyboardEnhancementFlags;
@@ -817,7 +817,7 @@ pub trait TuiState {
     /// Content-coordinate reading position captured before a resize rewrapped
     /// the transcript. The renderer resolves it against the frame it is drawing
     /// so the anchored message stays under the reader.
-    fn pending_resize_anchor(&self) -> Option<jcode_tui_messages::ContentPos> {
+    fn pending_resize_anchor(&self) -> Option<sench_coder_tui_messages::ContentPos> {
         None
     }
     /// When older compacted history is being loaded in, this is the reader's
@@ -858,7 +858,7 @@ pub trait TuiState {
     /// determined, in which case callers fall back to the cached `AuthStatus`.
     fn active_dual_credential(
         &self,
-        _provider: jcode_provider_core::ActiveProvider,
+        _provider: sench_coder_provider_core::ActiveProvider,
     ) -> Option<crate::auth::ActiveCredential> {
         None
     }
@@ -2136,7 +2136,7 @@ pub(crate) fn subscribe_metadata(
         // Never infer a remote project (or self-dev mode) from the laptop cwd.
         return (
             remote_working_dir.map(str::to_string),
-            jcode_selfdev_types::client_selfdev_requested().then_some(true),
+            sench_coder_selfdev_types::client_selfdev_requested().then_some(true),
         );
     }
     let working_dir = std::env::current_dir().map_or_else(
@@ -2151,7 +2151,7 @@ pub(crate) fn subscribe_metadata(
     resolve_subscribe_metadata(
         working_dir.as_deref(),
         remote_working_dir,
-        jcode_selfdev_types::client_selfdev_requested(),
+        sench_coder_selfdev_types::client_selfdev_requested(),
     )
 }
 
@@ -2192,7 +2192,7 @@ pub use ui::{
 };
 
 pub fn display_messages_from_session(session: &crate::session::Session) -> Vec<DisplayMessage> {
-    let mut messages = jcode_tui_messages::display_messages_from_rendered_messages(
+    let mut messages = sench_coder_tui_messages::display_messages_from_rendered_messages(
         crate::session::render_messages(session),
     );
     app::compact_display_messages_for_storage(&mut messages);

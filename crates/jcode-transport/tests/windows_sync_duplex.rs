@@ -1,7 +1,7 @@
 //! Native Windows regression for the SDK's reader-before-hello startup order.
 #![cfg(windows)]
 
-use jcode_transport::{Listener, SyncStream};
+use sench_coder_transport::{Listener, SyncStream};
 use std::io::{Read, Write};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};

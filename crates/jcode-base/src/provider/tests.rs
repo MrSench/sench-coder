@@ -164,16 +164,16 @@ fn save_test_openrouter_model_cache(namespace: &str, source_api_base: &str, mode
     let jcode_home = std::env::var_os("JCODE_HOME").expect("test JCODE_HOME should be set");
     let cache_dir = std::path::PathBuf::from(jcode_home).join("cache");
     std::fs::create_dir_all(&cache_dir).expect("create model cache dir");
-    let cache = jcode_provider_openrouter::DiskCache {
-        cached_at: jcode_provider_openrouter::current_unix_secs().expect("current unix time"),
+    let cache = sench_coder_provider_openrouter::DiskCache {
+        cached_at: sench_coder_provider_openrouter::current_unix_secs().expect("current unix time"),
         source_api_base: Some(source_api_base.to_string()),
         models: model_ids
             .iter()
-            .map(|id| jcode_provider_openrouter::ModelInfo {
+            .map(|id| sench_coder_provider_openrouter::ModelInfo {
                 id: (*id).to_string(),
                 name: String::new(),
                 context_length: None,
-                pricing: jcode_provider_openrouter::ModelPricing::default(),
+                pricing: sench_coder_provider_openrouter::ModelPricing::default(),
                 created: None,
                 ..Default::default()
             })
@@ -445,7 +445,7 @@ fn openai_model_route_roundtrip_preserves_auth_method_for_model_switches() {
 
 #[test]
 fn active_explicit_credential_reflects_openai_switch_immediately_and_none_for_auto() {
-    use jcode_provider_core::{Provider, ResolvedCredential};
+    use sench_coder_provider_core::{Provider, ResolvedCredential};
     with_clean_provider_test_env(|| {
         let rt = enter_test_runtime();
         let _runtime_guard = rt.enter();
@@ -510,7 +510,7 @@ fn openai_model_routes_cover_oauth_api_and_no_auth_state_space() {
         assert!(
             methods.iter().any(|(method, available)| {
                 ModelRouteApiMethod::parse(method) == ModelRouteApiMethod::OpenAIOAuth
-                    && jcode_provider_core::oauth_account_label(method)
+                    && sench_coder_provider_core::oauth_account_label(method)
                         == Some(account_label.as_str())
                     && *available
             }),
@@ -542,7 +542,7 @@ fn openai_model_routes_cover_oauth_api_and_no_auth_state_space() {
             ModelRouteApiMethod::OpenAIOAuth
         );
         assert_eq!(
-            jcode_provider_core::oauth_account_label(oauth_only_methods[0]),
+            sench_coder_provider_core::oauth_account_label(oauth_only_methods[0]),
             Some(account_label.as_str())
         );
 
@@ -761,7 +761,7 @@ fn standard_openrouter_catalog_refresh_fires_when_named_profile_owns_slot() {
             // running) an `openrouter` catalog refresh; clear the process-wide
             // backoff/in-flight tracker or this assertion is flaky under
             // parallel test execution.
-            jcode_provider_openrouter_runtime::reset_profile_catalog_refresh_tracker_for_tests();
+            sench_coder_provider_openrouter_runtime::reset_profile_catalog_refresh_tracker_for_tests();
 
             assert!(
                 openrouter::maybe_schedule_standard_openrouter_catalog_refresh(
@@ -784,7 +784,7 @@ struct StubExternalRuntime {
     api_method: &'static str,
     models: &'static [&'static str],
     model: std::sync::RwLock<String>,
-    credential_mode: std::sync::RwLock<jcode_provider_core::CredentialMode>,
+    credential_mode: std::sync::RwLock<sench_coder_provider_core::CredentialMode>,
     oauth_account: std::sync::RwLock<Option<String>>,
 }
 
@@ -801,7 +801,7 @@ impl StubExternalRuntime {
             api_method,
             models,
             model: std::sync::RwLock::new(models[0].to_string()),
-            credential_mode: std::sync::RwLock::new(jcode_provider_core::CredentialMode::Auto),
+            credential_mode: std::sync::RwLock::new(sench_coder_provider_core::CredentialMode::Auto),
             oauth_account: std::sync::RwLock::new(None),
         }
     }
@@ -907,13 +907,13 @@ impl Provider for StubExternalRuntime {
             })
             .collect()
     }
-    fn credential_mode(&self) -> jcode_provider_core::CredentialMode {
+    fn credential_mode(&self) -> sench_coder_provider_core::CredentialMode {
         *self
             .credential_mode
             .read()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
-    fn set_credential_mode(&self, mode: jcode_provider_core::CredentialMode) -> anyhow::Result<()> {
+    fn set_credential_mode(&self, mode: sench_coder_provider_core::CredentialMode) -> anyhow::Result<()> {
         *self
             .credential_mode
             .write()
@@ -977,7 +977,7 @@ fn register_test_external_runtimes() {
     // composition root does. The dev-dependency cycle is test-only.
     external::register_openrouter_factory(|spec| {
         use external::OpenRouterRuntimeSpec;
-        use jcode_provider_openrouter_runtime::OpenRouterProvider;
+        use sench_coder_provider_openrouter_runtime::OpenRouterProvider;
         let provider: Arc<dyn Provider> = match spec {
             OpenRouterRuntimeSpec::Default => Arc::new(OpenRouterProvider::new()?),
             OpenRouterRuntimeSpec::OpenRouterApiKey => {
@@ -993,10 +993,10 @@ fn register_test_external_runtimes() {
         Ok(provider)
     });
     external::register_profile_catalog_refresh(
-        jcode_provider_openrouter_runtime::maybe_schedule_openai_compatible_profile_catalog_refresh,
+        sench_coder_provider_openrouter_runtime::maybe_schedule_openai_compatible_profile_catalog_refresh,
     );
     external::register_standard_openrouter_catalog_refresh(
-        jcode_provider_openrouter_runtime::maybe_schedule_standard_openrouter_catalog_refresh,
+        sench_coder_provider_openrouter_runtime::maybe_schedule_standard_openrouter_catalog_refresh,
     );
 }
 
@@ -1188,7 +1188,7 @@ fn new_session_fork_reloads_changed_config_provider_and_model() {
             assert_eq!(fresh.model(), "gpt-5.5");
             assert_eq!(
                 fresh.active_resolved_credential(),
-                Some(jcode_provider_core::ResolvedCredential::ApiKey)
+                Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
             );
 
             // Ordinary forks still preserve the existing session's selection.

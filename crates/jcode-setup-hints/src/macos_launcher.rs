@@ -158,7 +158,7 @@ fn macos_notification_broker_is_valid(app_dir: &Path) -> bool {
         && macos_notification_broker_executable_path(app_dir).is_file()
         && macos_notification_broker_icon_path(app_dir).is_file()
         && std::fs::read_to_string(macos_notification_broker_marker_path(app_dir))
-            .is_ok_and(|version| version.trim() == jcode_build_meta::version())
+            .is_ok_and(|version| version.trim() == sench_coder_build_meta::version())
 }
 
 /// Install a faceless Notification Center owner using the already-built jcode
@@ -203,7 +203,7 @@ fn install_macos_notification_broker(jcode_executable: &Path) -> Result<PathBuf>
     )?;
     std::fs::write(
         resources.join(MACOS_NOTIFICATION_VERSION_MARKER),
-        format!("{}\n", jcode_build_meta::version()),
+        format!("{}\n", sench_coder_build_meta::version()),
     )?;
     std::fs::write(contents.join("Info.plist"), macos_notification_info_plist())?;
 
@@ -257,7 +257,7 @@ fn macos_notification_info_plist() -> String {
 </dict>
 </plist>
 "#,
-        version = jcode_build_meta::version(),
+        version = sench_coder_build_meta::version(),
         executable = MACOS_NOTIFICATION_EXECUTABLE,
         icon = MACOS_APP_ICON_FILE_NAME,
         bundle_id = MACOS_NOTIFICATION_BUNDLE_ID,

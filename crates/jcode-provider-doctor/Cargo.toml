@@ -1,5 +1,5 @@
 [package]
-name = "jcode-provider-doctor"
+name = "sench-coder-provider-doctor"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -12,7 +12,7 @@ publish = false
 # memory.
 
 [lib]
-name = "jcode_provider_doctor"
+name = "sench_coder_provider_doctor"
 path = "src/lib.rs"
 
 [dependencies]
@@ -26,17 +26,17 @@ tokio = { version = "1", features = ["time"] }
 # default-features = false: the doctor only needs base's always-on surface
 # (auth, provider runtimes, provider_catalog, live_tests). Feature unification
 # in the root binary re-enables embeddings/bedrock there.
-jcode-base = { path = "../jcode-base", default-features = false }
-jcode-provider-gemini-runtime = { path = "../jcode-provider-gemini-runtime" }
-jcode-provider-anthropic-runtime = { path = "../jcode-provider-anthropic-runtime" }
-jcode-provider-openai-runtime = { path = "../jcode-provider-openai-runtime" }
-jcode-provider-openrouter-runtime = { path = "../jcode-provider-openrouter-runtime" }
-jcode-provider-cursor-runtime = { path = "../jcode-provider-cursor-runtime" }
-jcode-provider-antigravity-runtime = { path = "../jcode-provider-antigravity-runtime" }
-jcode-provider-copilot-runtime = { path = "../jcode-provider-copilot-runtime" }
+sench-coder-base = { path = "../jcode-base", default-features = false }
+sench-coder-provider-gemini-runtime = { path = "../jcode-provider-gemini-runtime" }
+sench-coder-provider-anthropic-runtime = { path = "../jcode-provider-anthropic-runtime" }
+sench-coder-provider-openai-runtime = { path = "../jcode-provider-openai-runtime" }
+sench-coder-provider-openrouter-runtime = { path = "../jcode-provider-openrouter-runtime" }
+sench-coder-provider-cursor-runtime = { path = "../jcode-provider-cursor-runtime" }
+sench-coder-provider-antigravity-runtime = { path = "../jcode-provider-antigravity-runtime" }
+sench-coder-provider-copilot-runtime = { path = "../jcode-provider-copilot-runtime" }
 
 [dev-dependencies]
 # The auth-lifecycle driver tests run inside jcode-base's auth test sandbox.
-jcode-base = { path = "../jcode-base", version = "0.1.0", default-features = false, features = ["test-support"] }
-jcode-provider-metadata = { path = "../jcode-provider-metadata", version = "0.1.0" }
+sench-coder-base = { path = "../jcode-base", version = "0.1.0", default-features = false, features = ["test-support"] }
+sench-coder-provider-metadata = { path = "../jcode-provider-metadata", version = "0.1.0" }
 tokio = { version = "1", features = ["macros", "rt"] }

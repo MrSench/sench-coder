@@ -784,7 +784,7 @@ fn save_default_provider_setting(app: &mut App, provider: Option<&str>) {
         // honors them as a routing + OAuth-vs-API decision. Rejecting them here
         // was itself an inconsistency: the picker could save a default the
         // `/account` command refused to set.
-        Some(other) if jcode_provider_core::AuthRoute::parse(other).is_some() => normalized,
+        Some(other) if sench_coder_provider_core::AuthRoute::parse(other).is_some() => normalized,
         Some(other) => {
             app.push_display_message(DisplayMessage::error(format!(
                 "Unsupported default provider {}. Use claude, openai, anthropic-api, openai-api, copilot, gemini, openrouter, or auto.",

@@ -1,12 +1,12 @@
 use crate::message::ToolCall;
 use crate::side_panel::SidePanelSnapshot;
 use crate::todo::TodoItem;
-pub use jcode_background_types::{
+pub use sench_coder_background_types::{
     BackgroundTaskCompleted, BackgroundTaskProgress, BackgroundTaskProgressEvent,
     BackgroundTaskProgressKind, BackgroundTaskProgressSource, BackgroundTaskStalled,
     BackgroundTaskStatus,
 };
-pub use jcode_batch_types::{BatchProgress, BatchSubcallProgress, BatchSubcallState};
+pub use sench_coder_batch_types::{BatchProgress, BatchSubcallProgress, BatchSubcallState};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -199,7 +199,7 @@ pub struct ClipboardPasteCompleted {
 #[derive(Clone, Debug)]
 pub struct ModelRefreshCompleted {
     pub session_id: String,
-    pub result: std::result::Result<jcode_provider_core::ModelCatalogRefreshSummary, String>,
+    pub result: std::result::Result<sench_coder_provider_core::ModelCatalogRefreshSummary, String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -345,7 +345,7 @@ pub struct SidePanelUpdated {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct AppletsUpdated {
     pub session_id: String,
-    pub snapshot: jcode_applet_types::AgentApplets,
+    pub snapshot: sench_coder_applet_types::AgentApplets,
 }
 
 #[derive(Clone, Debug)]
@@ -452,9 +452,9 @@ pub enum BusEvent {
     /// A spawned worker finished and its owner needs to coordinate next steps.
     SwarmWorkerReported(SwarmWorkerReported),
     /// Usage report fetched from providers
-    UsageReport(Vec<jcode_usage_types::ProviderUsage>),
+    UsageReport(Vec<sench_coder_usage_types::ProviderUsage>),
     /// Progressive usage report update while providers are still loading
-    UsageReportProgress(jcode_usage_types::ProviderUsageProgress),
+    UsageReportProgress(sench_coder_usage_types::ProviderUsageProgress),
     /// OAuth/login flow completed in the background
     LoginCompleted(LoginCompleted),
     /// First-run onboarding finished validating the auto-selected default model.

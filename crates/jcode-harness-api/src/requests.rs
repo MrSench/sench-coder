@@ -248,11 +248,11 @@ pub enum ApiRequest {
     GetTodoState { session_id: String },
 
     /// Apply the persistent effects of a follow-up decision made with
-    /// `jcode_todo_policy::FollowUpPolicy` (consume the gate observation log,
+    /// `sench_coder_todo_policy::FollowUpPolicy` (consume the gate observation log,
     /// mark the long-session review delivered). Replies with `Ok`.
     AckTodoFollowUp {
         session_id: String,
-        effects: jcode_todo_policy::TodoEffects,
+        effects: sench_coder_todo_policy::TodoEffects,
     },
 
     /// Switch the session to a different model.
@@ -307,7 +307,7 @@ pub enum ApiRequest {
     AppletAction {
         session_id: String,
         instance: String,
-        action: jcode_applet_types::Action,
+        action: sench_coder_applet_types::Action,
         #[serde(default)]
         state: serde_json::Value,
         #[serde(default, skip_serializing_if = "Option::is_none")]

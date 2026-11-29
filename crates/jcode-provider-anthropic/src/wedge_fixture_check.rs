@@ -1,5 +1,5 @@
 use super::*;
-use jcode_message_types::Message;
+use sench_coder_message_types::Message;
 
 #[test]
 fn real_wedged_session_becomes_sendable() {

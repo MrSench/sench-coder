@@ -33,7 +33,7 @@ fn http_events(frames: Vec<Value>) -> Vec<StreamEvent> {
 
 #[test]
 fn hosted_search_starts_before_completion_and_only_replays_final_item() {
-    use jcode_message_types::provider_native::{
+    use sench_coder_message_types::provider_native::{
         ProviderNativeItems, ProviderNativeToolEvent, ProviderNativeTracker,
     };
 
@@ -136,7 +136,7 @@ fn sequential_messages_apply_late_metadata_to_only_their_own_suffix() {
         done(vec![annotated_part("C. ", "C")]),
     ]);
     let mut text = String::new();
-    let mut native = jcode_message_types::provider_native::ProviderNativeItems::default();
+    let mut native = sench_coder_message_types::provider_native::ProviderNativeItems::default();
     for event in events {
         match event {
             StreamEvent::TextDelta(delta) => text.push_str(&delta),
@@ -151,9 +151,9 @@ fn sequential_messages_apply_late_metadata_to_only_their_own_suffix() {
     }
     let blocks = native.interleave(&text);
     assert!(matches!(&blocks[..], [
-        jcode_message_types::ContentBlock::Text { text: a, .. },
-        jcode_message_types::ContentBlock::ProviderNative { .. },
-        jcode_message_types::ContentBlock::Text { text: bc, .. },
+        sench_coder_message_types::ContentBlock::Text { text: a, .. },
+        sench_coder_message_types::ContentBlock::ProviderNative { .. },
+        sench_coder_message_types::ContentBlock::Text { text: bc, .. },
     ] if a == "Earlier commentary." && bc ==
         "B. [B](<https://www.apple.com/legal/sla/docs/macOSTahoe.pdf>)C. [C](<https://www.apple.com/legal/sla/docs/macOSTahoe.pdf>)"));
 }

@@ -1,5 +1,5 @@
 //! Public widget snapshots remain constructible by downstream TUI clients.
-use jcode_tui::tui::info_widget::{
+use sench_coder_tui::tui::info_widget::{
     CloudDirectoryEntry, CloudDirectorySnapshot, CloudMachineStats, CloudProbeState,
     CloudStatusInfo, InfoWidgetData, WidgetKind,
 };

@@ -64,8 +64,8 @@ pub(super) fn codemode_preview(tool: &ToolCall, width: usize) -> Vec<Line<'stati
     rows
 }
 
-pub(super) use jcode_tui_tool_display::parse_tool_failure;
-pub(crate) use jcode_tui_tool_display::{
+pub(super) use sench_coder_tui_tool_display::parse_tool_failure;
+pub(crate) use sench_coder_tui_tool_display::{
     canonical_tool_name, edit_render_name, is_edit_tool_name, resolve_display_tool_name,
     tool_output_looks_failed,
 };
@@ -1394,7 +1394,7 @@ pub(super) fn get_tool_summary_with_budget(
 pub(super) fn tool_usage_label(tokens: &str, seconds: Option<f32>, output: &str) -> String {
     let duration = seconds
         .filter(|seconds| seconds.is_finite() && *seconds >= 0.0)
-        .or_else(|| jcode_tui_messages::DisplayMessage::tool_duration_from_output(output))
+        .or_else(|| sench_coder_tui_messages::DisplayMessage::tool_duration_from_output(output))
         .map(|seconds| {
             crate::message::Message::format_duration((seconds as f64 * 1000.0).round() as u64)
         });
@@ -1413,7 +1413,7 @@ pub(super) fn tool_usage_spans(
 ) -> Vec<Span<'static>> {
     let duration = seconds
         .filter(|seconds| seconds.is_finite() && *seconds >= 0.0)
-        .or_else(|| jcode_tui_messages::DisplayMessage::tool_duration_from_output(output));
+        .or_else(|| sench_coder_tui_messages::DisplayMessage::tool_duration_from_output(output));
     let Some(seconds) = duration else {
         return vec![Span::styled(label, Style::default().fg(token_color))];
     };

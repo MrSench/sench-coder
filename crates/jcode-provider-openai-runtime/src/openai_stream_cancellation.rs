@@ -1,6 +1,6 @@
 //! Consumer cancellation at transport boundaries, outside credential rotation.
 use anyhow::Result;
-use jcode_message_types::StreamEvent;
+use sench_coder_message_types::StreamEvent;
 use std::future::Future;
 use tokio::sync::mpsc;
 

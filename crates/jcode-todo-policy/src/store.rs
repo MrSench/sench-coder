@@ -97,7 +97,7 @@ fn warn_state_read_failure() {
     // process, without paths, todo content, or serde error excerpts.
     static WARNING: std::sync::Once = std::sync::Once::new();
     WARNING.call_once(|| {
-        jcode_logging::warn("todo state could not be read or decoded; using an empty snapshot")
+        sench_coder_logging::warn("todo state could not be read or decoded; using an empty snapshot")
     });
 }
 
@@ -199,7 +199,7 @@ fn running_dependencies(
 ) -> Vec<String> {
     let mut running = std::collections::BTreeSet::new();
     for id in todos.iter().flat_map(|todo| &todo.waiting_on) {
-        if crate::await_dependency::running(&jcode_storage::runtime_dir(), id, session_id) {
+        if crate::await_dependency::running(&sench_coder_storage::runtime_dir(), id, session_id) {
             running.insert(id.clone());
             continue;
         }

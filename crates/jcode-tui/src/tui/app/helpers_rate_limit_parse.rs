@@ -13,7 +13,7 @@ pub(crate) const MAX_TURN_HOLD_SECS: u64 = 24 * 60 * 60;
 /// `retry_after_seconds`. Sibling limit fields such as `max_rpm` are ignored.
 fn structured_retry_after_seconds(error: &str) -> Option<u64> {
     error.match_indices('{').take(8).find_map(|(idx, _)| {
-        jcode_provider_core::retry_after::retry_after_body_seconds(&error[idx..])
+        sench_coder_provider_core::retry_after::retry_after_body_seconds(&error[idx..])
     })
 }
 
@@ -172,7 +172,7 @@ mod rate_limit_parse_tests {
 
     #[test]
     fn account_pool_failover_prompt_never_schedules_same_account_retry() {
-        let prompt = jcode_provider_core::ProviderFailoverPrompt {
+        let prompt = sench_coder_provider_core::ProviderFailoverPrompt {
             from_provider: "claude".into(),
             from_label: "Anthropic".into(),
             to_provider: "openai".into(),

@@ -1413,7 +1413,7 @@ pub async fn run_transcript_command(
     // Focused-window lookup needs the user's compositor, so it happens here in
     // the client rather than in the (possibly remote) server.
     let session = session.or_else(|| {
-        jcode_voice::dictation::focused_jcode_session()
+        sench_coder_voice::dictation::focused_jcode_session()
             .ok()
             .flatten()
     });
@@ -1448,7 +1448,7 @@ pub struct CompanionFlags {
 }
 
 impl CompanionFlags {
-    pub fn apply(self, options: &mut jcode_companion::CompanionOptions) {
+    pub fn apply(self, options: &mut sench_coder_companion::CompanionOptions) {
         options.voice &= !self.no_voice;
         options.voice_waveform &= !self.no_voice_waveform;
         options.voice_notifications &= !self.no_voice_notifications;
@@ -1477,16 +1477,16 @@ pub async fn run_companion_command(status: bool, flags: CompanionFlags) -> Resul
             Err(error) => anyhow::bail!("{error}"),
         }
     }
-    let mut options = jcode_companion::CompanionOptions::from_config();
+    let mut options = sench_coder_companion::CompanionOptions::from_config();
     flags.apply(&mut options);
-    jcode_companion::run(options).await
+    sench_coder_companion::run(options).await
 }
 
 pub async fn run_dictate_command(type_output: bool) -> Result<()> {
-    let run = jcode_voice::dictation::run_configured().await?;
+    let run = sench_coder_voice::dictation::run_configured().await?;
 
     if type_output {
-        jcode_voice::dictation::type_text(&run.text)
+        sench_coder_voice::dictation::type_text(&run.text)
     } else {
         run_transcript_command(Some(run.text), run.mode, None).await
     }
@@ -1874,7 +1874,7 @@ pub fn run_pair_command(list: bool, revoke: Option<String>) -> Result<()> {
 
     eprintln!();
     eprintln!("  \x1b[1mScan with the jcode iOS app:\x1b[0m\n");
-    match jcode_terminal_prompt::qr::render_unicode_qr(&pair_uri) {
+    match sench_coder_terminal_prompt::qr::render_unicode_qr(&pair_uri) {
         Ok(qr) => {
             for line in qr.lines() {
                 eprintln!("  {line}");

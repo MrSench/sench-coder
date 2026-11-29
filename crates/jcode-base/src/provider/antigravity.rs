@@ -16,8 +16,8 @@ use crate::auth::antigravity as antigravity_auth;
 use anyhow::{Context, Result};
 use chrono::Utc;
 
-pub use jcode_provider_antigravity::is_known_model;
-pub use jcode_provider_antigravity::{
+pub use sench_coder_provider_antigravity::is_known_model;
+pub use sench_coder_provider_antigravity::{
     AVAILABLE_MODELS, CatalogModel, CatalogSnapshot, DEFAULT_FALLBACK_MODEL,
     FetchAvailableModelsResponse, PersistedCatalog, X_GOOG_API_CLIENT,
     antigravity_compatible_schema, antigravity_user_agent, catalog_is_stale, catalog_model_detail,
@@ -43,7 +43,7 @@ pub fn load_persisted_catalog() -> Option<PersistedCatalog> {
         .ok()
         .filter(|catalog: &PersistedCatalog| {
             !catalog.models.is_empty()
-                && jcode_provider_antigravity::catalog_matches_current_endpoint(catalog)
+                && sench_coder_provider_antigravity::catalog_matches_current_endpoint(catalog)
         })
 }
 
@@ -84,7 +84,7 @@ pub fn persist_catalog(snapshot: &CatalogSnapshot) {
         models: &snapshot.models,
         fetched_at_rfc3339: Utc::now().to_rfc3339(),
         default_model_id: snapshot.default_model_id.as_deref(),
-        endpoint: Some(jcode_provider_antigravity::antigravity_endpoint()),
+        endpoint: Some(sench_coder_provider_antigravity::antigravity_endpoint()),
     };
     if let Err(error) = crate::storage::write_json(&path, &payload) {
         crate::logging::warn(&format!(

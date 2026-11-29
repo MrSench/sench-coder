@@ -15,7 +15,7 @@
 //! A trimmed result ends with a note giving both sizes (parsed by Desktop for
 //! its token badge) and how to get the full result.
 
-use jcode_core::util::estimate_tokens;
+use sench_coder_core::util::estimate_tokens;
 use serde_json::Value;
 
 /// Default budget for one MCP tool result.

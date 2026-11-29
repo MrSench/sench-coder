@@ -204,7 +204,7 @@ fn cloud_environment_hydrates_commands_without_transcript_values() {
             ctx.working_dir = Some(repo.join("subdir"));
             if persistent {
                 ctx.execution_mode = crate::tool::ToolExecutionMode::AgentTurn;
-                ctx.graceful_shutdown_signal = Some(jcode_agent_runtime::InterruptSignal::new());
+                ctx.graceful_shutdown_signal = Some(sench_coder_agent_runtime::InterruptSignal::new());
             }
             let result = BashTool::new().execute(json!({
                 "command": "test \"${CLOUD_TEST_RESOURCE_TOKEN:+present}\" = present && printf resource-ready"
@@ -274,7 +274,7 @@ async fn background_handoff_names_reason_task_and_productive_wait_without_bg_tut
         .await;
 }
 
-fn make_agent_ctx(signal: jcode_agent_runtime::InterruptSignal) -> ToolContext {
+fn make_agent_ctx(signal: sench_coder_agent_runtime::InterruptSignal) -> ToolContext {
     ToolContext {
         session_id: "test-session".to_string(),
         message_id: "test-msg".to_string(),
@@ -447,7 +447,7 @@ async fn test_foreground_timeout_promotes_and_command_keeps_running() {
 #[tokio::test]
 async fn test_reload_persistable_bash_continues_in_background() {
     let tool = BashTool::new();
-    let signal = jcode_agent_runtime::InterruptSignal::new();
+    let signal = sench_coder_agent_runtime::InterruptSignal::new();
     let ctx = make_agent_ctx(signal.clone());
 
     let signal_task = tokio::spawn(async move {
@@ -502,7 +502,7 @@ async fn test_reload_persistable_bash_continues_in_background() {
 #[tokio::test]
 async fn test_reload_persistable_bash_timeout_promotes_to_background() {
     let tool = BashTool::new();
-    let signal = jcode_agent_runtime::InterruptSignal::new();
+    let signal = sench_coder_agent_runtime::InterruptSignal::new();
     let ctx = make_agent_ctx(signal);
 
     let result = tool

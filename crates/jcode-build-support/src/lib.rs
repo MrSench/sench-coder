@@ -36,7 +36,7 @@ pub use version_gc::{
 
 use anyhow::Result;
 use chrono::Utc;
-use jcode_storage as storage;
+use sench_coder_storage as storage;
 use serde::{Deserialize, Serialize};
 #[cfg(unix)]
 use std::io::{BufRead, BufReader, Write};
@@ -45,7 +45,7 @@ use std::process::Command;
 #[cfg(unix)]
 use std::time::{Duration, Instant};
 
-pub use jcode_selfdev_types::{
+pub use sench_coder_selfdev_types::{
     BinaryChoice, BinaryVersionReport, BuildInfo, CanaryStatus, CrashInfo, DevBinarySourceMetadata,
     MigrationContext, PendingActivation, PublishedBuild, SelfDevBuildCommand, SelfDevBuildTarget,
     SourceState,

@@ -31,7 +31,7 @@ pub(crate) static STYLE_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(
 /// paths. See issue #599 (and #129, the same class via another path).
 pub fn restore_terminal_quietly() {
     if let Err(error) = ratatui::try_restore() {
-        jcode_logging::warn(&format!("failed to restore terminal: {error}"));
+        sench_coder_logging::warn(&format!("failed to restore terminal: {error}"));
     }
 }
 
@@ -71,7 +71,7 @@ fn install_panic_hook_with(restore: fn()) {
         if panic_will_be_recovered() {
             // The TUI is still live on the alternate screen. Restoring the
             // terminal or printing a backtrace here would corrupt it.
-            jcode_logging::error(&format!("recovered panic: {info}"));
+            sench_coder_logging::error(&format!("recovered panic: {info}"));
             return;
         }
         restore();

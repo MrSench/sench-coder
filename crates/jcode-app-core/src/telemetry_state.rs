@@ -230,7 +230,7 @@ pub(super) fn is_first_run() -> bool {
 }
 
 pub(super) fn version() -> String {
-    jcode_build_meta::pkg_version().to_string()
+    sench_coder_build_meta::pkg_version().to_string()
 }
 
 pub(super) fn install_recorded_for_id(id: &str) -> bool {
@@ -264,7 +264,7 @@ pub(super) fn new_event_id() -> String {
 }
 
 pub(super) fn build_channel() -> String {
-    if std::env::var(jcode_selfdev_types::CLIENT_SELFDEV_ENV).is_ok() {
+    if std::env::var(sench_coder_selfdev_types::CLIENT_SELFDEV_ENV).is_ok() {
         return "selfdev".to_string();
     }
     if let Ok(exe) = std::env::current_exe() {

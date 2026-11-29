@@ -1,6 +1,6 @@
 //! Live model pricing catalog backed by <https://models.dev>.
 //!
-//! jcode's static pricing tables (`jcode_provider_core::pricing`) only cover
+//! jcode's static pricing tables (`sench_coder_provider_core::pricing`) only cover
 //! first-party Anthropic/OpenAI models and go stale whenever a provider ships
 //! new models or changes prices. models.dev publishes a free, no-auth JSON
 //! catalog (`https://models.dev/api.json`) with per-model `input`/`output`/
@@ -149,7 +149,7 @@ pub fn models_dev_provider_id(jcode_provider: &str) -> Option<&'static str> {
 /// Strip jcode-local suffixes/prefixes a model id may carry before catalog
 /// lookup (`[1m]` long-context alias, `provider/` prefixes for OpenRouter ids).
 fn normalize_model_id(model: &str) -> &str {
-    let model = jcode_provider_core::model_id::strip_long_context_suffix(model).trim();
+    let model = sench_coder_provider_core::model_id::strip_long_context_suffix(model).trim();
     model
         .rsplit_once('@')
         .map_or(model, |(bare, _)| bare.trim())

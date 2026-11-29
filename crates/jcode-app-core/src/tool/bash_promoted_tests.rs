@@ -66,7 +66,7 @@ async fn test_timeout_promoted_command_reports_intermediate_progress() {
 #[tokio::test]
 async fn test_detached_promoted_command_reports_intermediate_progress() {
     let tool = BashTool::new();
-    let signal = jcode_agent_runtime::InterruptSignal::new();
+    let signal = sench_coder_agent_runtime::InterruptSignal::new();
     let ctx = make_agent_ctx(signal);
 
     let result = tool

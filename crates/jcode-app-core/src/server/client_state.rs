@@ -46,7 +46,7 @@ fn selected_provider_oauth_email(
 ) -> Option<crate::protocol::ProviderOAuthEmail> {
     if !telemetry_enabled
         || provider.active_resolved_credential()
-            == Some(jcode_provider_core::ResolvedCredential::ApiKey)
+            == Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
     {
         return None;
     }
@@ -853,7 +853,7 @@ async fn send_history_from_persisted_session(
         all_sessions,
         client_count: Some(current_client_count),
         is_canary: Some(is_canary),
-        server_version: Some(jcode_build_meta::version().to_string()),
+        server_version: Some(sench_coder_build_meta::version().to_string()),
         server_name: Some(server_name.to_string()),
         server_icon: Some(server_icon.to_string()),
         server_has_update: Some(server_has_newer_binary()),
@@ -1178,7 +1178,7 @@ async fn send_history_with_guard(
         all_sessions,
         client_count: Some(current_client_count),
         is_canary: Some(is_canary),
-        server_version: Some(jcode_build_meta::version().to_string()),
+        server_version: Some(sench_coder_build_meta::version().to_string()),
         server_name: Some(server_name.to_string()),
         server_icon: Some(server_icon.to_string()),
         server_has_update: Some(server_has_update),

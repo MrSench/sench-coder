@@ -1,9 +1,9 @@
-pub use jcode_provider_env::{
+pub use sench_coder_provider_env::{
     load_api_key_from_env_or_config, load_env_value_from_config_file,
     load_env_value_from_env_or_config, register_api_key_fallback_resolver,
     save_env_value_to_env_file, save_named_api_key,
 };
-pub use jcode_provider_metadata::*;
+pub use sench_coder_provider_metadata::*;
 use std::collections::{HashMap, HashSet};
 
 pub const OPENAI_COMPAT_LOCAL_ENABLED_ENV: &str = "JCODE_OPENAI_COMPAT_LOCAL_ENABLED";
@@ -155,7 +155,7 @@ fn newest_released_model_for_resolved_openai_compatible_profile(
     resolved: &ResolvedOpenAiCompatibleProfile,
 ) -> Option<String> {
     openai_compatible_profile_by_id(profile_id)?;
-    let cache = jcode_provider_openrouter::load_disk_cache_entry_for_namespace(&resolved.id)?;
+    let cache = sench_coder_provider_openrouter::load_disk_cache_entry_for_namespace(&resolved.id)?;
     // Ranking is a pure function of the profile, its API base, and the cached
     // catalog, but costs ~8ms for OpenRouter's catalog. Every provider fork
     // (each client reconnect) resolves it, so remember the answer for this
@@ -662,7 +662,7 @@ pub fn openai_compatible_profile_context_limit(profile_id: &str, model: &str) ->
     match profile_id.as_str() {
         "muse-subscription" if model == "muse-wonder-1.0" => Some(1_048_576),
         "conifer" => conifer_context_limit(&model)
-            .or_else(|| jcode_provider_core::models::open_weight_family_context_limit(&model)),
+            .or_else(|| sench_coder_provider_core::models::open_weight_family_context_limit(&model)),
         // The selected upstream model may vary. Use Jcode's conservative
         // compatible-provider context budget for the Belvedir auto router.
         "belvedir" if model == "auto" => Some(128_000),
@@ -675,7 +675,7 @@ pub fn openai_compatible_profile_context_limit(profile_id: &str, model: &str) ->
         // etc.) serve `/v1/models` entries without a `context_length`, so this
         // static table is the only reliable source before a live catalog (or an
         // explicit user `context_window` override) is available.
-        _ => jcode_provider_core::models::open_weight_family_context_limit(&model),
+        _ => sench_coder_provider_core::models::open_weight_family_context_limit(&model),
     }
 }
 

@@ -1,10 +1,10 @@
 [package]
-name = "jcode-embedding"
+name = "sench-coder-embedding"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "jcode_embedding"
+name = "sench_coder_embedding"
 path = "src/lib.rs"
 
 [dependencies]

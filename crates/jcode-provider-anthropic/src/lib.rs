@@ -1,7 +1,7 @@
-use jcode_message_types::{
+use sench_coder_message_types::{
     ContentBlock, Message, Role, TOOL_OUTPUT_MISSING_TEXT, ToolDefinition, sanitize_tool_id,
 };
-use jcode_provider_core::anthropic_map_tool_name_for_oauth as map_tool_name_for_oauth;
+use sench_coder_provider_core::anthropic_map_tool_name_for_oauth as map_tool_name_for_oauth;
 use serde::Serialize;
 use serde_json::Value;
 #[cfg(test)]
@@ -126,7 +126,7 @@ pub fn format_messages_with_native(
     // Find dangling tool_uses (no matching tool_result)
     let dangling: HashSet<_> = tool_use_ids.difference(&tool_result_ids).cloned().collect();
     if !dangling.is_empty() {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[anthropic] Repairing {} dangling tool_use(s) by injecting synthetic tool_results",
             dangling.len()
         ));
@@ -192,7 +192,7 @@ pub fn format_messages_with_native(
     }
 
     if merged.len() != pre_merge_count {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "[anthropic] Merged {} consecutive same-role messages",
             pre_merge_count - merged.len()
         ));
@@ -242,7 +242,7 @@ pub fn format_messages_with_native(
         .last()
         .is_some_and(|last| last.role == "assistant" && !is_paused_server_tool_turn(last))
     {
-        jcode_logging::warn(
+        sench_coder_logging::warn(
             "[anthropic] Conversation ended with an assistant message; appending a \
              continuation user turn to avoid a model prefill rejection (400)",
         );
@@ -274,7 +274,7 @@ pub fn format_messages_with_native(
                 // Check next message
                 if let Some(next) = merged.get(i + 1) {
                     if next.role != "user" {
-                        jcode_logging::warn(&format!(
+                        sench_coder_logging::warn(&format!(
                             "[anthropic] Message {} has tool_use but next message is {} (should be user)",
                             i, next.role
                         ));
@@ -293,7 +293,7 @@ pub fn format_messages_with_native(
 
                         for tu_id in &tool_uses {
                             if !tool_results.contains(*tu_id) {
-                                jcode_logging::warn(&format!(
+                                sench_coder_logging::warn(&format!(
                                     "[anthropic] Message {} has tool_use {} but no matching tool_result in message {}",
                                     i,
                                     tu_id,
@@ -303,7 +303,7 @@ pub fn format_messages_with_native(
                         }
                     }
                 } else {
-                    jcode_logging::warn(&format!(
+                    sench_coder_logging::warn(&format!(
                         "[anthropic] Message {} has tool_use but no next message",
                         i
                     ));
@@ -329,7 +329,7 @@ pub fn is_invalid_native_replay_error(error: &str) -> bool {
 /// summary. Used to recover from [`is_invalid_native_replay_error`]. Returns
 /// true when anything changed.
 pub fn downgrade_native_replay(messages: &mut [ApiMessage]) -> bool {
-    use jcode_message_types::provider_native;
+    use sench_coder_message_types::provider_native;
     let mut changed = false;
     for message in messages.iter_mut() {
         let mut call_inputs: std::collections::HashMap<String, Value> =
@@ -401,7 +401,7 @@ pub fn format_content_blocks_with_native(
     for block in blocks {
         match block {
             ContentBlock::ProviderNative { provider, item } => {
-                use jcode_message_types::provider_native;
+                use sench_coder_message_types::provider_native;
                 // Replay raw blocks without constructing discarded result summaries.
                 // Call starts must still update the shared same-id map, including
                 // collisions with later cross-provider items.
@@ -738,14 +738,14 @@ pub fn format_messages_with_identity(
 ///
 /// Budget: system (1) + tools (1) + messages (up to 2) = 4 total, within Anthropic's limit.
 pub fn add_message_cache_breakpoint(messages: &mut [ApiMessage], cache_ttl_1h: bool) {
-    jcode_logging::info(&format!(
+    sench_coder_logging::info(&format!(
         "Conversation caching: {} messages to process",
         messages.len()
     ));
 
     if messages.len() < 3 {
         // Need at least: user + assistant + user to be worth caching
-        jcode_logging::info("Conversation caching: too few messages, skipping");
+        sench_coder_logging::info("Conversation caching: too few messages, skipping");
         return;
     }
 
@@ -761,7 +761,7 @@ pub fn add_message_cache_breakpoint(messages: &mut [ApiMessage], cache_ttl_1h: b
     }
 
     if assistant_indices.is_empty() {
-        jcode_logging::info("Conversation caching: no assistant message found");
+        sench_coder_logging::info("Conversation caching: no assistant message found");
         return;
     }
 
@@ -788,7 +788,7 @@ pub fn add_message_cache_breakpoint(messages: &mut [ApiMessage], cache_ttl_1h: b
             }
         }
         if added {
-            jcode_logging::info(&format!(
+            sench_coder_logging::info(&format!(
                 "Conversation caching: breakpoint {}/{} at message {} [{}]",
                 slot + 1,
                 total,
@@ -796,7 +796,7 @@ pub fn add_message_cache_breakpoint(messages: &mut [ApiMessage], cache_ttl_1h: b
                 label
             ));
         } else {
-            jcode_logging::info(&format!(
+            sench_coder_logging::info(&format!(
                 "Conversation caching: no cacheable block in assistant message {} [{}]",
                 idx, label
             ));
@@ -920,7 +920,7 @@ mod cache_prefix_invariant_tests {
     //! These tests pin that invariant so a refactor cannot silently break the cache.
 
     use super::*;
-    use jcode_message_types::{ContentBlock, Message, Role};
+    use sench_coder_message_types::{ContentBlock, Message, Role};
 
     fn text_msg(role: Role, text: &str) -> Message {
         Message {

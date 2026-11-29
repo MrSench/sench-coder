@@ -1,5 +1,5 @@
 [package]
-name = "jcode-tui-core"
+name = "sench-coder-tui-core"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -7,4 +7,4 @@ publish = false
 [dependencies]
 crossterm = "0.29"
 serde = { version = "1", features = ["derive"] }
-jcode-memory-types = { path = "../jcode-memory-types" }
+sench-coder-memory-types = { path = "../jcode-memory-types" }

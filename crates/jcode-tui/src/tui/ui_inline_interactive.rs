@@ -39,14 +39,14 @@ fn pad_left_display(text: &str, width: usize) -> String {
 
 fn api_method_display(raw: &str) -> String {
     let method = crate::provider::ModelRouteApiMethod::parse(raw).display_label();
-    match jcode_provider_core::oauth_account_label(raw) {
+    match sench_coder_provider_core::oauth_account_label(raw) {
         Some(label) => format!("{method} · {label}"),
         None => method,
     }
 }
 
 fn route_method_display(route: &crate::tui::PickerOption) -> String {
-    let Some(label) = jcode_provider_core::oauth_account_label(&route.api_method) else {
+    let Some(label) = sench_coder_provider_core::oauth_account_label(&route.api_method) else {
         return api_method_display(&route.api_method);
     };
     // Only the catalog identity prefix is authoritative, not later diagnostics.
@@ -334,7 +334,7 @@ fn account_priority_color(
     }
     let (r, g, b) = match base {
         Color::Rgb(r, g, b) => (r, g, b),
-        Color::Indexed(index) => jcode_tui_style::indexed_to_rgb(index),
+        Color::Indexed(index) => sench_coder_tui_style::indexed_to_rgb(index),
         _ => return base,
     };
     let scale = |value: u8| (usize::from(value) * (100 - dimming) / 100) as u8;
@@ -459,7 +459,7 @@ pub(super) fn format_elapsed(secs: f32) -> String {
 }
 
 fn fuzzy_match_positions(pattern: &str, text: &str) -> Vec<usize> {
-    jcode_fuzzy::fuzzy_match_token_positions(pattern, text)
+    sench_coder_fuzzy::fuzzy_match_token_positions(pattern, text)
 }
 
 /// Compact, borderless model choices for the command-suggestion surface.

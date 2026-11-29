@@ -123,7 +123,7 @@ fn agent_completion_wakes_never_become_user_prompts() {
     let content = "Agent jaguar finished their work and is ready for more.\n\nRecent output (automatically captured):\nAll tests passed.\n\nUse assign_task to give them more work.";
     app.push_display_message(DisplayMessage::swarm(
         "Swarm · jaguar",
-        jcode_tui_messages::collapse_long_swarm_content(content),
+        sench_coder_tui_messages::collapse_long_swarm_content(content),
     ));
     let before = app.display_messages().len();
     for (index, role) in [None, Some("user"), Some("system")].into_iter().enumerate() {
@@ -284,8 +284,8 @@ fn restored_display_snapshot_normalizes_only_raw_swarm_deliveries() {
     use crate::tui::DisplayMessage;
     let mut app = create_test_app();
     let body = "Detailed implementation report. ".repeat(40);
-    let encoded = jcode_tui_messages::encode_collapsible_swarm_content("report", &body);
-    let expanded = jcode_tui_messages::toggle_collapsible_swarm_content(&encoded).unwrap();
+    let encoded = sench_coder_tui_messages::encode_collapsible_swarm_content("report", &body);
+    let expanded = sench_coder_tui_messages::toggle_collapsible_swarm_content(&encoded).unwrap();
     app.replace_display_messages(vec![
         DisplayMessage::system(format!("DM from hatchling: {body}")),
         DisplayMessage::user(format!("#parser from owl: {body}")),

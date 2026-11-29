@@ -115,7 +115,7 @@ pub(super) fn copy_selection_text_from_wrapped_lines(
 /// inline-math span with its `$source$` LaTeX form. A span that is only partly
 /// highlighted copies the highlighted glyphs, like any other text.
 fn semantic_slice(text: &str, start_col: usize, end_col: usize) -> std::borrow::Cow<'_, str> {
-    let Some(spans) = jcode_tui_markdown::inline_math_spans_for_plain_line(text) else {
+    let Some(spans) = sench_coder_tui_markdown::inline_math_spans_for_plain_line(text) else {
         return std::borrow::Cow::Borrowed(display_col_slice_copy(text, start_col, end_col));
     };
     let mut out = String::new();
@@ -163,7 +163,7 @@ fn frame_chrome_for_selection(
     start: crate::tui::CopySelectionPoint,
     end: crate::tui::CopySelectionPoint,
 ) -> Vec<(usize, FrameChrome)> {
-    use jcode_tui_markdown::CopyTargetKind;
+    use sench_coder_tui_markdown::CopyTargetKind;
     let CopyViewportData::ChatFrame { prepared } = &snapshot.data else {
         return Vec::new();
     };
@@ -297,7 +297,7 @@ fn copy_selection_text_from_raw_lines_base(
 /// body is highlighted. A partial highlight copies the highlighted glyphs.
 fn math_target_copies_source(
     snapshot: &CopyViewportSnapshot,
-    target: &jcode_tui_messages::CopyTarget,
+    target: &sench_coder_tui_messages::CopyTarget,
     start: crate::tui::CopySelectionPoint,
     end: crate::tui::CopySelectionPoint,
 ) -> bool {
@@ -357,7 +357,7 @@ fn copy_selection_text_with_math_targets(
         .filter(|target| {
             matches!(
                 &target.kind,
-                jcode_tui_markdown::CopyTargetKind::Math { .. }
+                sench_coder_tui_markdown::CopyTargetKind::Math { .. }
             )
                 // Selection points are half-open display positions. Ending at
                 // column zero of the label does not select the image; dragging
@@ -501,8 +501,8 @@ fn raw_selection_point(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_tui_markdown::CopyTargetKind;
-    use jcode_tui_messages::{CopyTarget, PreparedChatFrame, PreparedMessages, WrappedLineMap};
+    use sench_coder_tui_markdown::CopyTargetKind;
+    use sench_coder_tui_messages::{CopyTarget, PreparedChatFrame, PreparedMessages, WrappedLineMap};
     use ratatui::layout::Rect;
     use ratatui::text::Line;
     use std::sync::Arc;
@@ -592,7 +592,7 @@ mod tests {
     #[test]
     fn selection_over_unicode_inline_math_copies_latex_source() {
         let rendered =
-            jcode_tui_markdown::render_markdown(r"Identity $e^{i\pi_{7}} + 1 = 0$ holds");
+            sench_coder_tui_markdown::render_markdown(r"Identity $e^{i\pi_{7}} + 1 = 0$ holds");
         let line = rendered
             .iter()
             .map(|line| {

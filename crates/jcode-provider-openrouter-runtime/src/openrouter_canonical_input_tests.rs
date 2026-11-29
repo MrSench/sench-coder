@@ -36,8 +36,8 @@ fn borrowed_canonical_parts_match_owned_fingerprints_and_nulls() {
                 .unwrap_or(0)
         );
         assert_eq!(
-            jcode_provider_core::fingerprint::stable_hash_json(items),
-            jcode_provider_core::fingerprint::stable_hash_json(&owned_items)
+            sench_coder_provider_core::fingerprint::stable_hash_json(items),
+            sench_coder_provider_core::fingerprint::stable_hash_json(&owned_items)
         );
         assert_eq!(before, serde_json::to_vec(&request).unwrap());
         if let Some(tool_value) = tools {

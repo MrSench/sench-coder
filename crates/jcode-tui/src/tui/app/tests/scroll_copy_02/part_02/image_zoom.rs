@@ -5,7 +5,7 @@ fn test_ctrl_wheel_over_inline_image_zooms_without_wrapping() {
     use crate::tui::ui::inline_image_ui::{
         AllFit, ImageExpandLevel, InlineImageItem, build_section,
     };
-    use jcode_tui_messages::PreparedChatFrame;
+    use sench_coder_tui_messages::PreparedChatFrame;
 
     let _render_lock = scroll_render_test_lock();
     let mut app = create_test_app();

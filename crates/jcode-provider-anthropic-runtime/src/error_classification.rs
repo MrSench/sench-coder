@@ -29,7 +29,7 @@ pub(super) fn should_retry_recoverable_rate_limit(
     enabled: bool,
 ) -> bool {
     enabled
-        && !jcode_provider_core::failover::is_definitive_usage_exhaustion(error)
+        && !sench_coder_provider_core::failover::is_definitive_usage_exhaustion(error)
         && (error.contains("429 too many requests")
             || error.contains("rate limit")
             || error.contains("rate_limit"))
@@ -38,7 +38,7 @@ pub(super) fn should_retry_recoverable_rate_limit(
 
 /// Check if an error is transient and should be retried
 pub(super) fn is_retryable_error(error_str: &str) -> bool {
-    jcode_provider_core::is_transient_transport_error(error_str)
+    sench_coder_provider_core::is_transient_transport_error(error_str)
         // Server errors (5xx)
         || error_str.contains("500 internal server error")
         || error_str.contains("502 bad gateway")
@@ -70,7 +70,7 @@ pub(super) fn should_retry_transient(
         return false;
     }
     attempt + 1 < MAX_RETRIES
-        || (jcode_provider_core::is_transient_transport_error(error_str)
+        || (sench_coder_provider_core::is_transient_transport_error(error_str)
             && attempt + 1 < TRANSPORT_MAX_RETRIES
             && since_first_failure < TRANSPORT_RETRY_WINDOW)
 }
@@ -156,21 +156,21 @@ pub(super) fn anthropic_model_quality_rank(model: &str) -> usize {
     if anthropic_model_is_retired(model) {
         return usize::MAX;
     }
-    let normalized = jcode_provider_core::model_id::strip_date_suffix(
-        &jcode_provider_core::model_id::canonical(model),
+    let normalized = sench_coder_provider_core::model_id::strip_date_suffix(
+        &sench_coder_provider_core::model_id::canonical(model),
     )
     .to_string();
-    jcode_provider_core::ALL_CLAUDE_MODELS
+    sench_coder_provider_core::ALL_CLAUDE_MODELS
         .iter()
         .position(|candidate| {
-            jcode_provider_core::model_id::strip_date_suffix(
-                &jcode_provider_core::model_id::canonical(candidate),
+            sench_coder_provider_core::model_id::strip_date_suffix(
+                &sench_coder_provider_core::model_id::canonical(candidate),
             ) == normalized
         })
         // Curated models keep their position; unknown-but-not-retired models sort
         // just after the curated list so they only win when nothing curated is
         // available.
-        .unwrap_or(jcode_provider_core::ALL_CLAUDE_MODELS.len())
+        .unwrap_or(sench_coder_provider_core::ALL_CLAUDE_MODELS.len())
 }
 
 /// Parse a server-recommended replacement model from a 404 body, e.g.
@@ -211,7 +211,7 @@ pub(super) fn anthropic_recommended_model_from_error(error_str: &str) -> Option<
         return None;
     }
     // Score each known catalog model by how many hint tokens it contains.
-    jcode_base::provider::known_anthropic_model_ids()
+    sench_coder_base::provider::known_anthropic_model_ids()
         .into_iter()
         .filter(|candidate| !anthropic_model_is_retired(candidate))
         .map(|candidate| {
@@ -270,7 +270,7 @@ pub(super) fn anthropic_fallback_model(tried: &[String], error_str: &str) -> Opt
     }
 
     // 2. Best available by curated quality order, skipping retired and tried.
-    jcode_base::provider::known_anthropic_model_ids()
+    sench_coder_base::provider::known_anthropic_model_ids()
         .into_iter()
         .filter(|candidate| !already_tried(candidate) && !anthropic_model_is_retired(candidate))
         .min_by_key(|candidate| anthropic_model_quality_rank(candidate))

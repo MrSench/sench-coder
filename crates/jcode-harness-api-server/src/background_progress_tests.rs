@@ -63,10 +63,10 @@ fn a_percent_over_a_hundred_is_clamped() {
 /// API client's progress bar off, and nothing would fail.
 #[test]
 fn the_daemons_own_formatter_round_trips() {
-    use jcode_background_types::{
+    use sench_coder_background_types::{
         BackgroundTaskProgress, BackgroundTaskProgressKind, BackgroundTaskProgressSource,
     };
-    use jcode_base::bus::BackgroundTaskProgressEvent;
+    use sench_coder_base::bus::BackgroundTaskProgressEvent;
 
     let event = BackgroundTaskProgressEvent {
         session_id: "s1".into(),
@@ -85,7 +85,7 @@ fn the_daemons_own_formatter_round_trips() {
             updated_at: "2026-07-31T21:00:00Z".into(),
         },
     };
-    let rendered = jcode_base::message::format_background_task_progress_markdown(&event);
+    let rendered = sench_coder_base::message::format_background_task_progress_markdown(&event);
     let parsed = parse(&rendered);
     assert_eq!(parsed.task_id, "t42");
     assert_eq!(parsed.label, "workspace tests");
@@ -97,13 +97,13 @@ fn the_daemons_own_formatter_round_trips() {
     assert!(!parsed.done);
 
     // And the completion shape, from the same source of truth.
-    let done = jcode_base::message::format_background_task_notification_markdown(
-        &jcode_base::bus::BackgroundTaskCompleted {
+    let done = sench_coder_base::message::format_background_task_notification_markdown(
+        &sench_coder_base::bus::BackgroundTaskCompleted {
             session_id: "s1".into(),
             task_id: "t42".into(),
             tool_name: "bash".into(),
             display_name: Some("workspace tests".into()),
-            status: jcode_background_types::BackgroundTaskStatus::Completed,
+            status: sench_coder_background_types::BackgroundTaskStatus::Completed,
             exit_code: Some(0),
             duration_secs: 12.5,
             output_preview: String::new(),

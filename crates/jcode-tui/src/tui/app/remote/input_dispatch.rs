@@ -699,7 +699,7 @@ fn stash_draft_for_voice(app: &mut App, transcript: &str) -> StashedDraft {
         pending_images: std::mem::take(&mut app.pending_images),
         undo: std::mem::take(&mut app.input_undo_stack),
     };
-    app.input = jcode_session_types::wrap_transcription(transcript);
+    app.input = sench_coder_session_types::wrap_transcription(transcript);
     app.cursor_pos = app.input.len();
     stash
 }

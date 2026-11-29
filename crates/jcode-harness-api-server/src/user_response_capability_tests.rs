@@ -32,8 +32,8 @@ fn user_response_hello_defaults_off_for_older_clients() {
         if enabled {
             value["supports_user_response"] = json!(true);
         }
-        let request: jcode_harness_api::ApiRequest = serde_json::from_value(value).unwrap();
-        let jcode_harness_api::ApiRequest::Hello {
+        let request: sench_coder_harness_api::ApiRequest = serde_json::from_value(value).unwrap();
+        let sench_coder_harness_api::ApiRequest::Hello {
             supports_user_response,
             ..
         } = request

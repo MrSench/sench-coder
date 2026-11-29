@@ -3,7 +3,7 @@ use super::available_models_dedup::available_models_dedup_key;
 use crate::agent::Agent;
 use crate::protocol::ServerEvent;
 use crate::provider::Provider;
-use jcode_provider_core::ModelCatalogSnapshot;
+use sench_coder_provider_core::ModelCatalogSnapshot;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};

@@ -1,5 +1,5 @@
 [package]
-name = "jcode"
+name = "sench-coder"
 version = "1.1.0"
 authors = ["Mstr_Sench"]
 description = "Possibly the greatest coding agent ever built — blazing-fast TUI, multi-model, swarm coordination, 30+ tools"
@@ -103,11 +103,11 @@ members = [
 ]
 
 [lib]
-name = "jcode"
+name = "sench_coder"
 path = "src/lib.rs"
 
 [[bin]]
-name = "jcode"
+name = "sench-coder"
 path = "src/main.rs"
 
 [[bin]]
@@ -115,7 +115,7 @@ name = "test_api"
 path = "src/bin/test_api.rs"
 
 [[bin]]
-name = "jcode-harness"
+name = "sench-coder-harness"
 path = "src/bin/harness.rs"
 
 [[bin]]
@@ -175,8 +175,8 @@ chrono = { version = "0.4", features = ["serde"] }
 sha2 = "0.10"
 hex = "0.4"
 open = "5"               # Open URLs in browser
-jcode-tui-style = { path = "crates/jcode-tui-style" }
-jcode-tui-session-picker = { path = "crates/jcode-tui-session-picker", features = ["serde"] }
+sench-coder-tui-style = { path = "crates/jcode-tui-style" }
+sench-coder-tui-session-picker = { path = "crates/jcode-tui-session-picker", features = ["serde"] }
 
 # Streaming
 tokio-stream = "0.1"
@@ -189,8 +189,8 @@ unicode-width = "0.2"
 # Markdown & syntax highlighting
 
 # PDF parsing (behind feature flag)
-jcode-build-meta = { path = "crates/jcode-build-meta" }
-jcode-docs-data = { path = "crates/jcode-docs-data" }
+sench-coder-build-meta = { path = "crates/jcode-build-meta" }
+sench-coder-docs-data = { path = "crates/jcode-docs-data" }
 # Tiny leaf helpers (console/env/fs/id) used directly by the cli layer.
 # Presentation layer: the terminal UI (`tui`) + offline replay (`video_export`),
 # compiled as a separate rustc unit. It re-exports the application core
@@ -198,25 +198,25 @@ jcode-docs-data = { path = "crates/jcode-docs-data" }
 # bin) re-exports everything via `pub use jcode_tui::*`. default-features=false
 # so the root feature set fully controls the downstream features (see
 # [features]).
-jcode-tui = { path = "crates/jcode-tui", default-features = false }
-jcode-terminal-prompt = { path = "crates/jcode-terminal-prompt" }
-jcode-voice = { path = "crates/jcode-voice" }
-jcode-companion = { path = "crates/jcode-companion" }
+sench-coder-tui = { path = "crates/jcode-tui", default-features = false }
+sench-coder-terminal-prompt = { path = "crates/jcode-terminal-prompt" }
+sench-coder-voice = { path = "crates/jcode-voice" }
+sench-coder-companion = { path = "crates/jcode-companion" }
 # `jcode provider-doctor` / provider diagnostics; sits downstream of jcode-base
 # so doctor edits do not rebuild the base -> app-core -> tui spine.
-jcode-provider-doctor = { path = "crates/jcode-provider-doctor" }
+sench-coder-provider-doctor = { path = "crates/jcode-provider-doctor" }
 # Gemini provider runtime; sits downstream of jcode-base so gemini edits do
 # not rebuild the base -> app-core -> tui spine. Registered with the external
 # provider registry at startup (src/cli/startup.rs).
-jcode-provider-gemini-runtime = { path = "crates/jcode-provider-gemini-runtime" }
-jcode-provider-cursor-runtime = { path = "crates/jcode-provider-cursor-runtime" }
-jcode-provider-antigravity-runtime = { path = "crates/jcode-provider-antigravity-runtime" }
-jcode-provider-copilot-runtime = { path = "crates/jcode-provider-copilot-runtime" }
-jcode-provider-openrouter-runtime = { path = "crates/jcode-provider-openrouter-runtime" }
-jcode-provider-anthropic-runtime = { path = "crates/jcode-provider-anthropic-runtime" }
-jcode-provider-openai-runtime = { path = "crates/jcode-provider-openai-runtime" }
-jcode-provider-grok-build-runtime = { path = "crates/jcode-provider-grok-build-runtime" }
-jcode-selfdev-types = { path = "crates/jcode-selfdev-types" }
+sench-coder-provider-gemini-runtime = { path = "crates/jcode-provider-gemini-runtime" }
+sench-coder-provider-cursor-runtime = { path = "crates/jcode-provider-cursor-runtime" }
+sench-coder-provider-antigravity-runtime = { path = "crates/jcode-provider-antigravity-runtime" }
+sench-coder-provider-copilot-runtime = { path = "crates/jcode-provider-copilot-runtime" }
+sench-coder-provider-openrouter-runtime = { path = "crates/jcode-provider-openrouter-runtime" }
+sench-coder-provider-anthropic-runtime = { path = "crates/jcode-provider-anthropic-runtime" }
+sench-coder-provider-openai-runtime = { path = "crates/jcode-provider-openai-runtime" }
+sench-coder-provider-grok-build-runtime = { path = "crates/jcode-provider-grok-build-runtime" }
+sench-coder-selfdev-types = { path = "crates/jcode-selfdev-types" }
 
 # Archive extraction (for auto-update)
 tempfile = "3"
@@ -225,28 +225,28 @@ tempfile = "3"
 # Memory recall uses Jev Decisions and needs no local inference stack.
 # Keep embeddings opt-in for historical benchmarks/debugging only.
 default = ["pdf", "bedrock"]
-dev-bins = ["jcode-tui/dev-bins"]
+dev-bins = ["sench-coder-tui/dev-bins"]
 jemalloc = [
     "dep:tikv-jemallocator",
     "tikv-jemallocator/stats",
-    "jcode-tui/jemalloc",
+    "sench-coder-tui/jemalloc",
 ]
 jemalloc-prof = [
     "jemalloc",
     "tikv-jemallocator/profiling",
-    "jcode-tui/jemalloc-prof",
+    "sench-coder-tui/jemalloc-prof",
 ]
 # Local embeddings and PDF extraction live in jcode-base / jcode-app-core;
 # these features just forward down the stack.
-embeddings = ["jcode-tui/embeddings"]
+embeddings = ["sench-coder-tui/embeddings"]
 # Live AWS Bedrock support (the AWS SDK stack) lives in jcode-provider-bedrock;
 # forwards down through jcode-tui -> jcode-app-core -> jcode-base.
-bedrock = ["jcode-tui/bedrock"]
+bedrock = ["sench-coder-tui/bedrock"]
 # Internal release feature: build a supported OpenSSL inside the CentOS 7
 # compatibility image while preserving the glibc 2.17 runtime baseline.
-linux-compat-vendored-openssl = ["jcode-tui/linux-compat-vendored-openssl"]
-mmdr-size-api = ["jcode-tui/mmdr-size-api"]
-pdf = ["jcode-tui/pdf"]
+linux-compat-vendored-openssl = ["sench-coder-tui/linux-compat-vendored-openssl"]
+mmdr-size-api = ["sench-coder-tui/mmdr-size-api"]
+pdf = ["sench-coder-tui/pdf"]
 
 # The harness API bridge ships inside the released binary as `jcode api-bridge`.
 # SDK users must not need a Rust toolchain to reach the API: requiring
@@ -254,7 +254,7 @@ pdf = ["jcode-tui/pdf"]
 # anyone who installed jcode from a release artifact. Unix-only because the
 # bridge listens on a Unix socket.
 [target.'cfg(unix)'.dependencies]
-jcode-harness-api-server = { path = "crates/jcode-harness-api-server" }
+sench-coder-harness-api-server = { path = "crates/jcode-harness-api-server" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading"] }
@@ -639,16 +639,16 @@ codegen-units = 256
 
 [dev-dependencies]
 async-stream = "0.3"
-jcode-harness-api = { path = "crates/jcode-harness-api" }
+sench-coder-harness-api = { path = "crates/jcode-harness-api" }
 # Used by tests/context_window_matrix.rs to assert the shared context-window
 # resolution invariants directly, without going through a live provider.
-jcode-provider-core = { path = "crates/jcode-provider-core" }
+sench-coder-provider-core = { path = "crates/jcode-provider-core" }
 # Enables the downstream test-support helpers (storage::lock_test_env,
 # auth::test_sandbox, bus::reset_models_updated_publish_state_for_tests, the
 # ExternalAuthReviewCandidate read accessors) for the root crate's own cli test
 # target. Feature unification applies this only to test/bench/example builds,
 # never to a normal `cargo build`/release binary.
-jcode-tui = { path = "crates/jcode-tui", default-features = false, features = ["test-support"] }
+sench-coder-tui = { path = "crates/jcode-tui", default-features = false, features = ["test-support"] }
 
 [build-dependencies]
 

@@ -238,7 +238,7 @@ pub(crate) async fn deliver_file_activity_notice(
             queues.get(session_id).is_some_and(|queue| {
                 queue.lock().is_ok_and(|queued| {
                     queued.iter().any(|message| {
-                        message.source == jcode_agent_runtime::SoftInterruptSource::FileActivity
+                        message.source == sench_coder_agent_runtime::SoftInterruptSource::FileActivity
                             && message.content == notice.content
                     })
                 })
@@ -270,7 +270,7 @@ pub(crate) async fn deliver_file_activity_notice(
         recipient,
         content.clone(),
         false,
-        jcode_agent_runtime::SoftInterruptSource::FileActivity,
+        sench_coder_agent_runtime::SoftInterruptSource::FileActivity,
         queues,
         sessions,
     )

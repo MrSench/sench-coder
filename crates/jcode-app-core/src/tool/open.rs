@@ -267,20 +267,20 @@ async fn dispatch(
     }
 }
 
-fn desktop_target(target: &ResolvedTarget) -> jcode_desktop_open::Target {
+fn desktop_target(target: &ResolvedTarget) -> sench_coder_desktop_open::Target {
     match target {
-        ResolvedTarget::Url(url) => jcode_desktop_open::Target::Url(url.clone()),
-        ResolvedTarget::Local { path, kind } => jcode_desktop_open::Target::Local {
+        ResolvedTarget::Url(url) => sench_coder_desktop_open::Target::Url(url.clone()),
+        ResolvedTarget::Local { path, kind } => sench_coder_desktop_open::Target::Local {
             path: path.clone(),
             kind: desktop_kind(*kind),
         },
     }
 }
 
-fn desktop_kind(kind: LocalTargetKind) -> jcode_desktop_open::LocalTargetKind {
+fn desktop_kind(kind: LocalTargetKind) -> sench_coder_desktop_open::LocalTargetKind {
     match kind {
-        LocalTargetKind::File => jcode_desktop_open::LocalTargetKind::File,
-        LocalTargetKind::Directory => jcode_desktop_open::LocalTargetKind::Directory,
+        LocalTargetKind::File => sench_coder_desktop_open::LocalTargetKind::File,
+        LocalTargetKind::Directory => sench_coder_desktop_open::LocalTargetKind::Directory,
     }
 }
 
@@ -291,7 +291,7 @@ async fn perform_open(target: &ResolvedTarget) -> Result<OpenOutcome> {
     };
     let local = desktop_target(target);
     let backend = dispatch(CompanionRequest::Open { target: raw }, async move {
-        jcode_desktop_open::open_target(&local).await
+        sench_coder_desktop_open::open_target(&local).await
     })
     .await?;
     let (message, metadata) = match target {
@@ -346,7 +346,7 @@ async fn perform_reveal(target: &ResolvedTarget) -> Result<OpenOutcome> {
         CompanionRequest::Reveal { path: path.clone() },
         async move {
             let (backend, selected) =
-                jcode_desktop_open::reveal_target(&local_path, local_kind).await?;
+                sench_coder_desktop_open::reveal_target(&local_path, local_kind).await?;
             selection_out.store(selected, std::sync::atomic::Ordering::Relaxed);
             Ok(backend)
         },

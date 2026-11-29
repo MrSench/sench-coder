@@ -399,11 +399,11 @@ pub(super) async fn maybe_handle_swarm_write_command(
                                 .or_insert_with(VersionedPlan::new);
                             let merged_count =
                                 versioned_plan.items.len().saturating_add(items.len());
-                            if merged_count > jcode_plan::MAX_PLAN_ITEMS {
+                            if merged_count > sench_coder_plan::MAX_PLAN_ITEMS {
                                 return Err(anyhow::anyhow!(
                                     "Plan approval would contain {} items, exceeding the per-swarm limit of {}",
                                     merged_count,
-                                    jcode_plan::MAX_PLAN_ITEMS
+                                    sench_coder_plan::MAX_PLAN_ITEMS
                                 ));
                             }
                             versioned_plan.items.extend(items.clone());

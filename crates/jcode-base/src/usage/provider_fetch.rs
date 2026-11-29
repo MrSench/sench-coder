@@ -356,7 +356,7 @@ pub(super) async fn fetch_openai_usage_for_account(
         extra_info: parsed.extra_info,
         hard_limit_reached: parsed.hard_limit_reached,
         openai_reset_credits: parsed.available_reset_count.map(|available_count| {
-            jcode_usage_types::OpenAiResetCredits {
+            sench_coder_usage_types::OpenAiResetCredits {
                 available_count,
                 available_expirations,
                 account_label: account_label.map(str::to_string),

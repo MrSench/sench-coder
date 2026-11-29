@@ -123,8 +123,8 @@ use crate::runtime_memory_log::{
 use crate::tool::selfdev::ReloadContext;
 use crate::transport::Listener;
 use anyhow::Result;
-use jcode_agent_runtime::{InterruptSignal, SoftInterruptSource};
-use jcode_swarm_core::{format_structured_completion_report, summarize_plan_items};
+use sench_coder_agent_runtime::{InterruptSignal, SoftInterruptSource};
+use sench_coder_swarm_core::{format_structured_completion_report, summarize_plan_items};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -641,8 +641,8 @@ impl Server {
             id,
             name,
             icon,
-            git_hash: jcode_build_meta::git_hash().to_string(),
-            version: jcode_build_meta::version().to_string(),
+            git_hash: sench_coder_build_meta::git_hash().to_string(),
+            version: sench_coder_build_meta::version().to_string(),
         };
         crate::process_title::set_server_title(&identity.name);
 
@@ -1482,7 +1482,7 @@ impl Server {
         let registry_identity = self.identity.display_name();
         tokio::spawn(async move {
             let hash_path = format!("{}.hash", registry_info.socket.display());
-            if let Err(error) = std::fs::write(&hash_path, jcode_build_meta::git_hash()) {
+            if let Err(error) = std::fs::write(&hash_path, sench_coder_build_meta::git_hash()) {
                 crate::logging::warn(&format!(
                     "Failed to publish server hash at {hash_path}: {error}"
                 ));

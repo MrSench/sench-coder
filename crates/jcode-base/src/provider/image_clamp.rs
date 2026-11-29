@@ -35,7 +35,7 @@
 //! within budget.
 
 use base64::Engine as _;
-use jcode_message_types::{ContentBlock, Message};
+use sench_coder_message_types::{ContentBlock, Message};
 
 use crate::image_normalize::{normalize_image_bytes, sniff_provider_media_type};
 
@@ -472,7 +472,7 @@ fn probe_dimensions(data: &[u8]) -> Option<(u32, u32)> {
 mod tests {
     use super::*;
     use image::{ImageFormat, RgbImage};
-    use jcode_message_types::Role;
+    use sench_coder_message_types::Role;
 
     fn encode_png(w: u32, h: u32) -> String {
         let img = RgbImage::from_pixel(w, h, image::Rgb([10, 20, 30]));

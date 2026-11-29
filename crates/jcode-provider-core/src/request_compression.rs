@@ -311,7 +311,7 @@ pub fn json_body<T: serde::Serialize + ?Sized>(
         _ => (builder, raw),
     };
     if raw_len >= MIN_COMPRESS_BYTES {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "request_compression: decision={:?} raw={}B wire={}B uplink_est={} encode={}ms",
             decision,
             raw_len,
@@ -381,7 +381,7 @@ impl UploadSampler {
                 // "fast uplink" after clamping.
                 let bps = bytes as f64 * 8.0 / elapsed.max(0.001);
                 record_uplink_sample(bps);
-                jcode_logging::info(&format!(
+                sench_coder_logging::info(&format!(
                     "request_compression: uplink sample {:.1}Mbit ({}B in {:.0}ms), estimate now {:.1}Mbit",
                     bps / 1e6,
                     bytes,

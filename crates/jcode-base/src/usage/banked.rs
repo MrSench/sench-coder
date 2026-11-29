@@ -45,7 +45,7 @@ fn anthropic_offers() -> &'static Mutex<HashMap<String, AccountBankedResets>> {
 /// is not in the reset program, which clears any earlier observation.
 pub(super) fn record_anthropic_offer(
     label: &str,
-    offer: Option<&jcode_usage_types::AnthropicLimitResetOffer>,
+    offer: Option<&sench_coder_usage_types::AnthropicLimitResetOffer>,
 ) {
     let label = label.trim();
     if label.is_empty() {
@@ -148,7 +148,7 @@ mod tests {
     #[test]
     fn anthropic_offer_is_recorded_and_cleared() {
         let label = "banked-test-account";
-        let offer = jcode_usage_types::AnthropicLimitResetOffer {
+        let offer = sench_coder_usage_types::AnthropicLimitResetOffer {
             account_label: Some(label.into()),
             available: false,
             next_available_at: Some("2099-01-01T00:00:00Z".into()),

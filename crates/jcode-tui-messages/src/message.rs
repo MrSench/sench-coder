@@ -1,5 +1,5 @@
-use jcode_message_types::ToolCall;
-use jcode_session_types::RenderedMessage;
+use sench_coder_message_types::ToolCall;
+use sench_coder_session_types::RenderedMessage;
 use serde_json::Value;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -602,7 +602,7 @@ where
     match value.parse() {
         Ok(number) => Some(number),
         Err(error) => {
-            jcode_logging::debug(&format!("Ignoring malformed tool timing number: {error}"));
+            sench_coder_logging::debug(&format!("Ignoring malformed tool timing number: {error}"));
             None
         }
     }

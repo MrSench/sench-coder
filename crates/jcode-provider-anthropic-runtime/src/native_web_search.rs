@@ -4,15 +4,15 @@
 //! local `websearch` tool, so searches run on Anthropic's side. The resulting
 //! `server_tool_use` / `web_search_tool_result` blocks are parsed in the SSE
 //! handler and stored verbatim for replay (see
-//! `jcode_message_types::provider_native`).
+//! `sench_coder_message_types::provider_native`).
 //!
 //! Docs: <https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/web-search-tool>
 
-use jcode_base::config::WebSearchConfig;
-use jcode_message_types::ToolDefinition;
+use sench_coder_base::config::WebSearchConfig;
+use sench_coder_message_types::ToolDefinition;
 use serde_json::{Value, json};
 
-use jcode_message_types::provider_native::is_builtin_local_websearch;
+use sench_coder_message_types::provider_native::is_builtin_local_websearch;
 /// First tool version; later versions default `allowed_callers` to code
 /// execution and must be pinned to direct calls.
 const BASIC_TOOL_VERSION: &str = "web_search_20250305";
@@ -34,7 +34,7 @@ pub(crate) fn server_tool(config: &WebSearchConfig) -> Value {
     let blocked = clean_domains(&config.native_blocked_domains);
     if !allowed.is_empty() {
         if !blocked.is_empty() {
-            jcode_base::logging::warn(
+            sench_coder_base::logging::warn(
                 "websearch: native_allowed_domains and native_blocked_domains are both set; \
                  Anthropic accepts only one, using native_allowed_domains",
             );
@@ -66,7 +66,7 @@ fn clean_domains(domains: &[String]) -> Vec<String> {
 /// `websearch` at all (the server tool only replaces it, never adds search to a
 /// session that excluded it).
 pub(crate) fn server_tools_for_request(first_party: bool, tools: &[ToolDefinition]) -> Vec<Value> {
-    let config = jcode_base::config::config();
+    let config = sench_coder_base::config::config();
     if !session_offers_websearch(tools) {
         return Vec::new();
     }
@@ -133,7 +133,7 @@ impl ServerBlockAccumulator {
         if !self.input_json.trim().is_empty() {
             match serde_json::from_str::<Value>(&self.input_json) {
                 Ok(input) => self.block["input"] = input,
-                Err(err) => jcode_base::logging::warn(&format!(
+                Err(err) => sench_coder_base::logging::warn(&format!(
                     "Anthropic server tool input was not valid JSON ({err}); keeping start input"
                 )),
             }
@@ -156,7 +156,7 @@ pub(crate) fn server_block_start(data: &str) -> ServerBlockStart {
             input_json: String::new(),
         }),
         Some(kind)
-            if jcode_message_types::provider_native::is_anthropic_server_tool_block(kind) =>
+            if sench_coder_message_types::provider_native::is_anthropic_server_tool_block(kind) =>
         {
             ServerBlockStart::Complete(block)
         }
@@ -167,7 +167,7 @@ pub(crate) fn server_block_start(data: &str) -> ServerBlockStart {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_base::config::WebSearchEngine;
+    use sench_coder_base::config::WebSearchEngine;
 
     fn native_config() -> WebSearchConfig {
         WebSearchConfig {
@@ -236,7 +236,7 @@ mod tests {
 
     fn builtin(name: &str) -> ToolDefinition {
         let description = if name == "websearch" {
-            jcode_message_types::provider_native::LOCAL_WEBSEARCH_DESCRIPTION
+            sench_coder_message_types::provider_native::LOCAL_WEBSEARCH_DESCRIPTION
         } else {
             ""
         };

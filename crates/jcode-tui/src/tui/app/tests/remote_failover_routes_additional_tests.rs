@@ -121,7 +121,7 @@ fn test_remote_account_failover_prompt_does_not_hold_or_retry_same_account() {
     app.last_submitted_input = Some("hi".to_string());
     app.is_processing = true;
     app.status = ProcessingStatus::Streaming;
-    let prompt = jcode_provider_core::ProviderFailoverPrompt {
+    let prompt = sench_coder_provider_core::ProviderFailoverPrompt {
         from_provider: "claude".into(),
         from_label: "Anthropic".into(),
         to_provider: "openai".into(),

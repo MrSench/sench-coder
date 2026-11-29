@@ -190,7 +190,7 @@ async fn silent_stall_and_await_wakes_publish_idle_and_queued_context_entries() 
             &sid,
             nudge.clone(),
             false,
-            jcode_agent_runtime::SoftInterruptSource::System,
+            sench_coder_agent_runtime::SoftInterruptSource::System,
             &queues,
             &sessions,
         )

@@ -1,5 +1,5 @@
 use super::*;
-use jcode_provider_gemini::interactions::{
+use sench_coder_provider_gemini::interactions::{
     InteractionEvent, PROVIDER_NATIVE_GEMINI, interaction_events,
 };
 
@@ -11,7 +11,7 @@ fn uses_interactions(messages: &[Message], tools: &[ToolDefinition]) -> bool {
         || messages.iter().flat_map(|m| m.content.iter()).any(|block| {
             matches!(
                 block,
-                jcode_message_types::ContentBlock::ProviderNative { provider, .. }
+                sench_coder_message_types::ContentBlock::ProviderNative { provider, .. }
                     if provider == PROVIDER_NATIVE_GEMINI
             )
         })
@@ -112,7 +112,7 @@ async fn stream_interaction(
                 };
                 let _ = tx
                     .send(Ok(StreamEvent::ToolUseStart {
-                        id: jcode_message_types::sanitize_tool_id(&raw_id),
+                        id: sench_coder_message_types::sanitize_tool_id(&raw_id),
                         name,
                     }))
                     .await;
@@ -139,7 +139,7 @@ async fn consume_gemini_sse_stream(
     tx: &mpsc::Sender<Result<StreamEvent>>,
 ) -> Result<GeminiStreamFinish> {
     let mut byte_stream = response.bytes_stream();
-    let mut utf8 = jcode_base::util::Utf8StreamDecoder::new();
+    let mut utf8 = sench_coder_base::util::Utf8StreamDecoder::new();
     let mut sse = GeminiSseParser::new();
     let mut acc = GeminiStreamAccumulator::new("Gemini", true, false);
     let mut next_call_id = || Uuid::new_v4().to_string();
@@ -278,7 +278,7 @@ impl Provider for GeminiProvider {
                         let err_str = format!("{err:#}");
                         if let Some(next_mode) = thinking_mode.downgrade_for_error(&model, &err_str)
                         {
-                            jcode_base::logging::warn(&format!(
+                            sench_coder_base::logging::warn(&format!(
                                 "Gemini rejected thinkingConfig ({thinking_mode:?}); retrying with {next_mode:?}"
                             ));
                             thinking_mode = next_mode;
@@ -347,7 +347,7 @@ impl Provider for GeminiProvider {
                     let detail = finish_message
                         .as_deref()
                         .filter(|msg| !msg.trim().is_empty())
-                        .map(|msg| format!(": {}", jcode_base::util::truncate_str(msg.trim(), 300)))
+                        .map(|msg| format!(": {}", sench_coder_base::util::truncate_str(msg.trim(), 300)))
                         .unwrap_or_default();
                     let _ = tx
                         .send(Err(anyhow::anyhow!(
@@ -399,7 +399,7 @@ impl Provider for GeminiProvider {
     fn set_model(&self, model: &str) -> Result<()> {
         // See `strip_own_model_prefix`: `--provider gemini` routes through this
         // runtime directly, so session restore hands it `gemini:<model>`.
-        let trimmed = jcode_provider_core::strip_own_model_prefix(model, "gemini:");
+        let trimmed = sench_coder_provider_core::strip_own_model_prefix(model, "gemini:");
         if trimmed.is_empty() {
             anyhow::bail!("Gemini model cannot be empty");
         }
@@ -436,10 +436,10 @@ impl Provider for GeminiProvider {
         self.available_models_display()
     }
 
-    fn model_routes(&self) -> Vec<jcode_provider_core::ModelRoute> {
+    fn model_routes(&self) -> Vec<sench_coder_provider_core::ModelRoute> {
         self.available_models_display()
             .into_iter()
-            .map(|model| jcode_provider_core::ModelRoute {
+            .map(|model| sench_coder_provider_core::ModelRoute {
                 model,
                 provider: "Gemini".to_string(),
                 api_method: "code-assist-oauth".to_string(),

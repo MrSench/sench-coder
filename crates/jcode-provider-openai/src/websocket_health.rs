@@ -1,4 +1,4 @@
-use jcode_message_types::StreamEvent;
+use sench_coder_message_types::StreamEvent;
 
 pub const WEBSOCKET_FALLBACK_NOTICE: &str = "falling back from websockets to https transport";
 pub const WEBSOCKET_FIRST_EVENT_TIMEOUT_SECS: u64 = 8;
@@ -67,7 +67,7 @@ impl WebsocketEventClassification {
                 Err(error) => {
                     // Plain-text control frames are valid too. Do not log the
                     // payload, which may contain private model output.
-                    jcode_logging::debug(&format!("Non-JSON websocket frame: {error}"));
+                    sench_coder_logging::debug(&format!("Non-JSON websocket frame: {error}"));
                     None
                 }
             },
@@ -334,7 +334,7 @@ pub async fn record_websocket_success(
         guard.remove(&key).unwrap_or(0)
     };
     if streak > 0 {
-        jcode_logging::info(&format!(
+        sench_coder_logging::info(&format!(
             "OpenAI websocket health reset for model='{}' after successful stream (previous streak={})",
             model, streak
         ));

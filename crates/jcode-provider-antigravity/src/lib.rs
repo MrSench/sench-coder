@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use jcode_provider_gemini::CodeAssistGenerateResponse;
+use sench_coder_provider_gemini::CodeAssistGenerateResponse;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
@@ -536,7 +536,7 @@ pub fn is_pseudo_tool_call_turn(response: &CodeAssistGenerateResponse) -> bool {
                     && part
                         .text
                         .as_deref()
-                        .is_some_and(jcode_provider_gemini::stream::is_pseudo_tool_call_text)
+                        .is_some_and(sench_coder_provider_gemini::stream::is_pseudo_tool_call_text)
             })
         })
 }
@@ -582,13 +582,13 @@ pub fn model_is_gemini(model: &str) -> bool {
 /// - **gpt-oss / other OpenAI-compatible bridges**: round-trip numeric bounds
 ///   through a protobuf `int64`, which proto3 JSON re-encodes as a string, then
 ///   reject the string ("'10' is not of type 'integer'").
-pub fn antigravity_dialect(model: &str) -> &'static jcode_schema_dialect::DialectSpec {
+pub fn antigravity_dialect(model: &str) -> &'static sench_coder_schema_dialect::DialectSpec {
     if model_is_gemini(model) {
-        &jcode_schema_dialect::registry::GEMINI
+        &sench_coder_schema_dialect::registry::GEMINI
     } else if model_is_claude(model) {
-        &jcode_schema_dialect::registry::ANTIGRAVITY_CLAUDE
+        &sench_coder_schema_dialect::registry::ANTIGRAVITY_CLAUDE
     } else {
-        &jcode_schema_dialect::registry::ANTIGRAVITY_BRIDGE
+        &sench_coder_schema_dialect::registry::ANTIGRAVITY_BRIDGE
     }
 }
 
@@ -596,7 +596,7 @@ pub fn antigravity_dialect(model: &str) -> &'static jcode_schema_dialect::Dialec
 /// resolved model uses. See [`antigravity_dialect`] for the per-upstream rules
 /// and `jcode-schema-dialect` for why the subsets are allow-lists.
 pub fn antigravity_compatible_schema(schema: &Value, model: &str) -> Value {
-    jcode_schema_dialect::normalize(schema, antigravity_dialect(model))
+    sench_coder_schema_dialect::normalize(schema, antigravity_dialect(model))
 }
 
 /// Numeric JSON Schema bounds an OpenAI-compatible Antigravity bridge corrupts

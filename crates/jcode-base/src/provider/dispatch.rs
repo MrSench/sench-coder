@@ -41,7 +41,7 @@ impl MultiProvider {
         // and opaque native compaction payloads are not tokenized as text.
         let mut chars: usize = messages
             .iter()
-            .map(jcode_compaction_core::message_char_count)
+            .map(sench_coder_compaction_core::message_char_count)
             .sum();
         let referenced_tools: std::collections::HashSet<&str> = messages
             .iter()

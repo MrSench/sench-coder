@@ -109,7 +109,7 @@ fn test_on_auth_changed_hot_initializes_openai_and_marks_routes_available() {
         assert!(provider.model_routes().iter().any(|route| {
             route.provider == "OpenAI"
                 && route.api_method_kind() == ModelRouteApiMethod::OpenAIOAuth
-                && jcode_provider_core::oauth_account_label(&route.api_method)
+                && sench_coder_provider_core::oauth_account_label(&route.api_method)
                     == crate::auth::codex::active_account_label().as_deref()
                 && route.available
         }));
@@ -221,7 +221,7 @@ fn test_on_auth_changed_hot_initializes_anthropic_and_marks_routes_available() {
         assert!(provider.model_routes().iter().any(|route| {
             route.provider == "Anthropic"
                 && route.api_method_kind() == ModelRouteApiMethod::ClaudeOAuth
-                && jcode_provider_core::oauth_account_label(&route.api_method)
+                && sench_coder_provider_core::oauth_account_label(&route.api_method)
                     == crate::auth::claude::active_account_label().as_deref()
                 && route.available
         }));
@@ -338,7 +338,7 @@ fn test_anthropic_model_routes_keep_plain_4_6_available_without_extra_usage() {
             .find(|route| {
                 route.provider == "Anthropic"
                     && route.api_method_kind() == ModelRouteApiMethod::ClaudeOAuth
-                    && jcode_provider_core::oauth_account_label(&route.api_method)
+                    && sench_coder_provider_core::oauth_account_label(&route.api_method)
                         == crate::auth::claude::active_account_label().as_deref()
                     && route.model == "claude-opus-4-6"
             })
@@ -352,7 +352,7 @@ fn test_anthropic_model_routes_keep_plain_4_6_available_without_extra_usage() {
             .find(|route| {
                 route.provider == "Anthropic"
                     && route.api_method_kind() == ModelRouteApiMethod::ClaudeOAuth
-                    && jcode_provider_core::oauth_account_label(&route.api_method)
+                    && sench_coder_provider_core::oauth_account_label(&route.api_method)
                         == crate::auth::claude::active_account_label().as_deref()
                     && route.model == "claude-opus-4-6[1m]"
             })

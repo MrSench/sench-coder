@@ -150,7 +150,7 @@ pub enum ApiEvent {
     /// attachment hydration, like `SidePanelState`.
     AppletState {
         session_id: String,
-        snapshot: jcode_applet_types::AgentApplets,
+        snapshot: sench_coder_applet_types::AgentApplets,
     },
 
     /// Usage for the latest provider call, not cumulative session or turn totals.
@@ -437,7 +437,7 @@ pub enum ApiEvent {
     /// Reply to `GetTodoState`.
     TodoState {
         session_id: String,
-        state: jcode_todo_policy::TodoSnapshot,
+        state: sench_coder_todo_policy::TodoSnapshot,
     },
 
     /// Reply to `Compact`: compaction was scheduled.

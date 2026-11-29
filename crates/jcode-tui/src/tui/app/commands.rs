@@ -3151,7 +3151,7 @@ fn suspend_terminal_for_editor() {
         DisableMouseCapture
     );
     crate::tui::disable_keyboard_enhancement();
-    jcode_tui_style::restore_terminal_quietly();
+    sench_coder_tui_style::restore_terminal_quietly();
 }
 
 fn resume_terminal_after_editor() {
@@ -3168,7 +3168,7 @@ fn resume_terminal_after_editor() {
     // signal arriving while these modes are re-armed runs the full cleanup.
     // Re-enter the TUI before returning to the event loop. The existing
     // ratatui Terminal remains usable and the next loop iteration redraws it.
-    if let Err(error) = jcode_tui_style::init_terminal() {
+    if let Err(error) = sench_coder_tui_style::init_terminal() {
         crate::logging::warn(&format!(
             "failed to re-enter the TUI after the editor: {error}"
         ));
@@ -3233,7 +3233,7 @@ fn handle_alignment_command(app: &mut App, trimmed: &str) -> bool {
         app.push_display_message(DisplayMessage::system(format!(
             "Alignment is currently {}.\nSaved default: {}.\n\nUse /alignment centered or /alignment left to change it permanently, or press {} to toggle it for the current session.",
             alignment_label(app.centered),
-            alignment_label(saved), jcode_tui_core::keybind::alt_chord("C")
+            alignment_label(saved), sench_coder_tui_core::keybind::alt_chord("C")
         )));
         return true;
     }

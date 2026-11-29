@@ -2,31 +2,31 @@
 //! Gemini/Claude/gpt-oss upstreams), moved out of `jcode-base` so provider
 //! edits compile only this crate plus a binary relink instead of rebuilding
 //! the base -> app-core -> tui spine. The binary's composition root registers
-//! [`AntigravityProvider`] with `jcode_base::provider::external` at startup.
+//! [`AntigravityProvider`] with `sench_coder_base::provider::external` at startup.
 
 use anyhow::{Context, Result};
 use async_trait::async_trait;
-use jcode_base::auth::antigravity as antigravity_auth;
-use jcode_message_types::{ConnectionPhase, Message, StreamEvent, ToolDefinition};
-use jcode_provider_antigravity::{
+use sench_coder_base::auth::antigravity as antigravity_auth;
+use sench_coder_message_types::{ConnectionPhase, Message, StreamEvent, ToolDefinition};
+use sench_coder_provider_antigravity::{
     AVAILABLE_MODELS, CatalogModel, CatalogSnapshot, DEFAULT_FALLBACK_MODEL, PersistedCatalog,
     X_GOOG_API_CLIENT, antigravity_compatible_schema, antigravity_user_agent, catalog_is_stale,
     catalog_model_detail, client_metadata_header, merge_antigravity_model_ids,
     remap_unsupported_model, stream_generate_content_api_url,
 };
 #[cfg(test)]
-use jcode_provider_antigravity::{
+use sench_coder_provider_antigravity::{
     flatten_schema_combiners, generate_content_api_url, is_retryable_empty_turn, metadata_platform,
     model_is_claude, model_is_gemini, strip_numeric_schema_bounds,
 };
-use jcode_provider_core::{EventStream, Provider};
+use sench_coder_provider_core::{EventStream, Provider};
 #[cfg(test)]
-use jcode_provider_gemini::CodeAssistGenerateResponse;
-use jcode_provider_gemini::stream::{
+use sench_coder_provider_gemini::CodeAssistGenerateResponse;
+use sench_coder_provider_gemini::stream::{
     GeminiSseEnvelope, GeminiSseParser, GeminiStreamAccumulator, GeminiStreamFinish,
     decode_sse_chunk,
 };
-use jcode_provider_gemini::{
+use sench_coder_provider_gemini::{
     CodeAssistGenerateRequest, GeminiFunctionCallingConfig, GeminiThinkingRequestMode,
     GeminiToolConfig, VertexGenerateContentRequest, build_generation_config_for_thoughts_with_mode,
 };
@@ -67,17 +67,17 @@ impl Clone for AntigravityProvider {
 
 impl AntigravityProvider {
     fn load_persisted_catalog() -> Option<PersistedCatalog> {
-        jcode_base::provider::antigravity::load_persisted_catalog()
+        sench_coder_base::provider::antigravity::load_persisted_catalog()
     }
 
     fn persist_catalog(snapshot: &CatalogSnapshot) {
-        jcode_base::provider::antigravity::persist_catalog(snapshot);
+        sench_coder_base::provider::antigravity::persist_catalog(snapshot);
     }
 
     fn seed_cached_catalog(&self) {
         if let Some(catalog) = Self::load_persisted_catalog() {
             if catalog_is_stale(&catalog.fetched_at_rfc3339) {
-                jcode_base::logging::info(
+                sench_coder_base::logging::info(
                     "Loaded stale persisted Antigravity model catalog; a refresh will update it on next prefetch",
                 );
             }
@@ -98,7 +98,7 @@ impl AntigravityProvider {
             std::env::var("JCODE_ANTIGRAVITY_MODEL").unwrap_or_else(|_| DEFAULT_MODEL.into());
 
         let provider = Self {
-            client: jcode_provider_core::shared_http_client(),
+            client: sench_coder_provider_core::shared_http_client(),
             model: Arc::new(RwLock::new(model)),
             fetched_catalog: Arc::new(RwLock::new(Vec::new())),
             backend_default_model: Arc::new(RwLock::new(None)),
@@ -149,11 +149,11 @@ impl AntigravityProvider {
         effective_model: &str,
         target_effort: &str,
     ) -> Option<String> {
-        let (base, _) = jcode_provider_core::split_antigravity_model_effort(effective_model)?;
+        let (base, _) = sench_coder_provider_core::split_antigravity_model_effort(effective_model)?;
         self.catalog_effort_candidates()
             .into_iter()
             .find(|candidate| {
-                jcode_provider_core::split_antigravity_model_effort(candidate).is_some_and(
+                sench_coder_provider_core::split_antigravity_model_effort(candidate).is_some_and(
                     |(candidate_base, effort)| {
                         candidate_base.eq_ignore_ascii_case(base)
                             && effort.eq_ignore_ascii_case(target_effort)
@@ -163,7 +163,7 @@ impl AntigravityProvider {
     }
 
     fn resolve_swarm_request_model(&self, effective_model: &str) -> String {
-        let root_effort = jcode_base::config::config().agents.root_effort_for_swarm();
+        let root_effort = sench_coder_base::config::config().agents.root_effort_for_swarm();
         let preference: &[&str] = match root_effort {
             "none" | "minimal" | "low" => &["low", "medium", "high", "xhigh"],
             "medium" => &["medium", "low", "high", "xhigh"],
@@ -322,7 +322,7 @@ impl AntigravityProvider {
     }
 
     async fn fetch_available_models(&self) -> Result<CatalogSnapshot> {
-        jcode_base::provider::antigravity::fetch_catalog_snapshot(&self.client).await
+        sench_coder_base::provider::antigravity::fetch_catalog_snapshot(&self.client).await
     }
 
     /// Recover from a tool-schema rejection by learning what the backend
@@ -351,19 +351,19 @@ impl AntigravityProvider {
         tools: &[ToolDefinition],
         system: &str,
         resume_session_id: Option<&str>,
-        signature_policy: jcode_provider_gemini::SignaturePolicy,
+        signature_policy: sench_coder_provider_gemini::SignaturePolicy,
         thinking_mode: GeminiThinkingRequestMode,
     ) -> Option<Result<reqwest::Response>> {
         let resolved = self.resolve_model_for_request(model);
-        let dialect = jcode_provider_antigravity::antigravity_dialect(&resolved);
-        match jcode_schema_dialect::recover_from_error(error, dialect) {
-            jcode_schema_dialect::RecoveryAction::NotSchemaRelated => None,
-            jcode_schema_dialect::RecoveryAction::Unrecoverable { hint } => {
-                jcode_base::logging::warn(&format!("Antigravity tool-schema rejection: {hint}"));
+        let dialect = sench_coder_provider_antigravity::antigravity_dialect(&resolved);
+        match sench_coder_schema_dialect::recover_from_error(error, dialect) {
+            sench_coder_schema_dialect::RecoveryAction::NotSchemaRelated => None,
+            sench_coder_schema_dialect::RecoveryAction::Unrecoverable { hint } => {
+                sench_coder_base::logging::warn(&format!("Antigravity tool-schema rejection: {hint}"));
                 None
             }
-            jcode_schema_dialect::RecoveryAction::RetryWithoutConstruct { description } => {
-                jcode_base::logging::warn(&format!("Antigravity {description}"));
+            sench_coder_schema_dialect::RecoveryAction::RetryWithoutConstruct { description } => {
+                sench_coder_base::logging::warn(&format!("Antigravity {description}"));
                 Some(
                     self.stream_generate_content(
                         model,
@@ -393,7 +393,7 @@ impl AntigravityProvider {
         system: &str,
         resume_session_id: Option<&str>,
         force_function_call: bool,
-        signature_policy: jcode_provider_gemini::SignaturePolicy,
+        signature_policy: sench_coder_provider_gemini::SignaturePolicy,
         thinking_mode: GeminiThinkingRequestMode,
     ) -> Result<reqwest::Response> {
         let mut tokens = antigravity_auth::load_or_refresh_tokens().await?;
@@ -407,7 +407,7 @@ impl AntigravityProvider {
                 let project_id = antigravity_auth::fetch_project_id(&tokens.access_token).await?;
                 tokens.project_id = Some(project_id.clone());
                 if let Err(error) = antigravity_auth::save_tokens(&tokens) {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Cannot persist discovered Antigravity project: {error}"
                     ));
                 }
@@ -416,7 +416,7 @@ impl AntigravityProvider {
         };
         let resolved_model = self.resolve_model_for_request(model);
         let tools_is_empty = tools.is_empty();
-        let mut tools = jcode_provider_gemini::build_tools(tools);
+        let mut tools = sench_coder_provider_gemini::build_tools(tools);
         // Normalize each tool's JSON schema for the specific Antigravity backend
         // path the resolved model uses. The Cloud Code backend forwards each
         // model family to a different upstream (Gemini-native, Gemini->Anthropic,
@@ -438,11 +438,11 @@ impl AntigravityProvider {
             project,
             user_prompt_id: Uuid::new_v4().to_string(),
             request: VertexGenerateContentRequest {
-                contents: jcode_provider_gemini::build_contents_with_signature_policy(
+                contents: sench_coder_provider_gemini::build_contents_with_signature_policy(
                     messages,
                     signature_policy,
                 ),
-                system_instruction: jcode_provider_gemini::build_system_instruction_with_tool_guard(
+                system_instruction: sench_coder_provider_gemini::build_system_instruction_with_tool_guard(
                     system,
                     !tools_is_empty,
                 ),
@@ -490,7 +490,7 @@ impl AntigravityProvider {
 
         if !response.status().is_success() {
             let status = response.status();
-            let body = jcode_base::util::http_error_body(response, "HTTP error").await;
+            let body = sench_coder_base::util::http_error_body(response, "HTTP error").await;
             anyhow::bail!(
                 "Antigravity streamGenerateContent failed (HTTP {}): {}",
                 status,
@@ -542,7 +542,7 @@ fn log_canonical_input(model: &str, request: &CodeAssistGenerateRequest) {
         .as_array()
         .map(Vec::as_slice)
         .unwrap_or(&[]);
-    jcode_provider_core::fingerprint::log_provider_canonical_input(
+    sench_coder_provider_core::fingerprint::log_provider_canonical_input(
         "antigravity",
         model,
         "gemini_generate_content",
@@ -566,7 +566,7 @@ fn log_canonical_input(model: &str, request: &CodeAssistGenerateRequest) {
 #[cfg(test)]
 mod canonical_input_tests {
     use super::*;
-    use jcode_provider_gemini::{GeminiContent, GeminiFunctionDeclaration, GeminiPart, GeminiTool};
+    use sench_coder_provider_gemini::{GeminiContent, GeminiFunctionDeclaration, GeminiPart, GeminiTool};
 
     #[test]
     fn canonical_payload_preserves_exact_schema_hashes_nulls_and_counts() {
@@ -634,7 +634,7 @@ mod canonical_input_tests {
                     _ => Some(1),
                 }
             );
-            let hash = jcode_provider_core::fingerprint::stable_hash_json;
+            let hash = sench_coder_provider_core::fingerprint::stable_hash_json;
             assert_eq!(hash(&payload), hash(&legacy));
             assert_eq!(hash(&payload["contents"]), hash(&contents));
             assert_eq!(
@@ -676,7 +676,7 @@ async fn consume_antigravity_sse_stream(
     tx: &mpsc::Sender<Result<StreamEvent>>,
 ) -> Result<GeminiStreamFinish> {
     let mut byte_stream = response.bytes_stream();
-    let mut utf8 = jcode_base::util::Utf8StreamDecoder::new();
+    let mut utf8 = sench_coder_base::util::Utf8StreamDecoder::new();
     let mut sse = GeminiSseParser::new();
     let mut acc = GeminiStreamAccumulator::new("Antigravity", false, true);
     let mut next_call_id = || Uuid::new_v4().to_string();
@@ -757,7 +757,7 @@ impl Provider for AntigravityProvider {
         let system = system.to_string();
         let resume_session_id = _resume_session_id.map(str::to_string);
         let provider = self.clone();
-        let (tx, rx) = mpsc::channel::<Result<jcode_message_types::StreamEvent>>(100);
+        let (tx, rx) = mpsc::channel::<Result<sench_coder_message_types::StreamEvent>>(100);
 
         tokio::spawn(async move {
             let _ = tx
@@ -785,7 +785,7 @@ impl Provider for AntigravityProvider {
             // fields: on that specific error, retry once with tool calls
             // downgraded to plain text. Content is preserved, the turn completes,
             // and the model re-signs its new calls.
-            let mut signature_policy = jcode_provider_gemini::SignaturePolicy::ReplayCarriedForward;
+            let mut signature_policy = sench_coder_provider_gemini::SignaturePolicy::ReplayCarriedForward;
             let mut thinking_mode = GeminiThinkingRequestMode::Full;
             let mut force_function_call = false;
             let mut malformed_retries = 0u8;
@@ -815,7 +815,7 @@ impl Provider for AntigravityProvider {
                             if let Some(next_mode) =
                                 thinking_mode.downgrade_for_error(&resolved_for_downgrade, &err_str)
                             {
-                                jcode_base::logging::warn(&format!(
+                                sench_coder_base::logging::warn(&format!(
                                     "Antigravity rejected thinkingConfig ({thinking_mode:?}); retrying with {next_mode:?}"
                                 ));
                                 thinking_mode = next_mode;
@@ -840,17 +840,17 @@ impl Provider for AntigravityProvider {
                                         return;
                                     }
                                 }
-                            } else if !jcode_provider_gemini::is_missing_thought_signature_error(
+                            } else if !sench_coder_provider_gemini::is_missing_thought_signature_error(
                                 &err_str,
                             ) {
                                 let _ = tx.send(Err(err)).await;
                                 return;
                             } else {
-                                jcode_base::logging::warn(
+                                sench_coder_base::logging::warn(
                                     "Antigravity rejected unsigned function calls; retrying with tool calls downgraded to text",
                                 );
                                 signature_policy =
-                                    jcode_provider_gemini::SignaturePolicy::DowngradeToolCallsToText;
+                                    sench_coder_provider_gemini::SignaturePolicy::DowngradeToolCallsToText;
                                 match provider
                                     .stream_generate_content(
                                         &model,
@@ -936,7 +936,7 @@ impl Provider for AntigravityProvider {
                             .as_deref()
                             .filter(|msg| !msg.trim().is_empty())
                             .map(|msg| {
-                                format!(": {}", jcode_base::util::truncate_str(msg.trim(), 300))
+                                format!(": {}", sench_coder_base::util::truncate_str(msg.trim(), 300))
                             })
                             .unwrap_or_default();
                         let _ = tx
@@ -996,7 +996,7 @@ impl Provider for AntigravityProvider {
         // restore hands it the routing spec `antigravity:<model>` rather than a
         // bare id. See `strip_own_model_prefix`: keeping the prefix made every
         // resumed turn 404.
-        let trimmed = jcode_provider_core::strip_own_model_prefix(model, "antigravity:");
+        let trimmed = sench_coder_provider_core::strip_own_model_prefix(model, "antigravity:");
         if trimmed.is_empty() {
             anyhow::bail!("Antigravity model cannot be empty");
         }
@@ -1016,10 +1016,10 @@ impl Provider for AntigravityProvider {
             return None;
         }
         if self.is_swarm_mode() {
-            return Some(jcode_base::prompt::SWARM_EFFORT.to_string());
+            return Some(sench_coder_base::prompt::SWARM_EFFORT.to_string());
         }
         let effective = self.effective_selected_model_for(&self.model());
-        jcode_provider_core::split_antigravity_model_effort(&effective)
+        sench_coder_provider_core::split_antigravity_model_effort(&effective)
             .map(|(_, effort)| effort.to_string())
     }
 
@@ -1040,7 +1040,7 @@ impl Provider for AntigravityProvider {
                 .unwrap_or_else(|poisoned| poisoned.into_inner()) = false;
             return Ok(());
         }
-        if jcode_base::prompt::is_swarm_effort(&requested) {
+        if sench_coder_base::prompt::is_swarm_effort(&requested) {
             *self
                 .swarm_mode
                 .write()
@@ -1050,7 +1050,7 @@ impl Provider for AntigravityProvider {
         if !available.iter().any(|candidate| *candidate == requested) {
             let levels = available
                 .into_iter()
-                .filter(|candidate| !jcode_base::prompt::is_swarm_effort(candidate))
+                .filter(|candidate| !sench_coder_base::prompt::is_swarm_effort(candidate))
                 .collect::<Vec<_>>()
                 .join(", ");
             anyhow::bail!(
@@ -1058,7 +1058,7 @@ impl Provider for AntigravityProvider {
                 requested,
                 effective,
                 levels,
-                jcode_base::prompt::SWARM_EFFORT
+                sench_coder_base::prompt::SWARM_EFFORT
             );
         }
         let target_model = self
@@ -1084,7 +1084,7 @@ impl Provider for AntigravityProvider {
     fn available_efforts(&self) -> Vec<&'static str> {
         let effective = self.effective_selected_model_for(&self.model());
         let candidates = self.catalog_effort_candidates();
-        jcode_provider_core::antigravity_efforts_from_catalog(
+        sench_coder_provider_core::antigravity_efforts_from_catalog(
             &effective,
             candidates.iter().map(String::as_str),
         )
@@ -1117,12 +1117,12 @@ impl Provider for AntigravityProvider {
         )
     }
 
-    fn model_routes(&self) -> Vec<jcode_provider_core::ModelRoute> {
+    fn model_routes(&self) -> Vec<sench_coder_provider_core::ModelRoute> {
         let catalog = self.fetched_catalog();
         if !catalog.is_empty() {
             return catalog
                 .into_iter()
-                .map(|model| jcode_provider_core::ModelRoute {
+                .map(|model| sench_coder_provider_core::ModelRoute {
                     model: model.id.clone(),
                     provider: "Antigravity".to_string(),
                     api_method: "https".to_string(),
@@ -1136,7 +1136,7 @@ impl Provider for AntigravityProvider {
 
         self.available_models_display()
             .into_iter()
-            .map(|model| jcode_provider_core::ModelRoute {
+            .map(|model| sench_coder_provider_core::ModelRoute {
                 model,
                 provider: "Antigravity".to_string(),
                 api_method: "https".to_string(),
@@ -1153,7 +1153,7 @@ impl Provider for AntigravityProvider {
         if let Ok(handle) = tokio::runtime::Handle::try_current() {
             handle.spawn(async move {
                 if provider.prefetch_models().await.is_ok() {
-                    jcode_base::bus::Bus::global().publish_models_updated();
+                    sench_coder_base::bus::Bus::global().publish_models_updated();
                 }
             });
         }
@@ -1163,7 +1163,7 @@ impl Provider for AntigravityProvider {
         match self.fetch_available_models().await {
             Ok(snapshot) => {
                 if !snapshot.models.is_empty() {
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Discovered Antigravity models: {}{}",
                         snapshot
                             .models
@@ -1192,7 +1192,7 @@ impl Provider for AntigravityProvider {
                 }
             }
             Err(err) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Antigravity model catalog refresh failed; keeping fallback list: {}",
                     err
                 ));
@@ -1219,12 +1219,12 @@ impl Provider for AntigravityProvider {
         limit_for(&resolved)
             .or_else(|| limit_for(&selected))
             .or_else(|| {
-                jcode_provider_core::models::context_limit_for_model_with_provider(
+                sench_coder_provider_core::models::context_limit_for_model_with_provider(
                     &resolved,
                     Some("antigravity"),
                 )
             })
-            .unwrap_or(jcode_provider_core::models::DEFAULT_CONTEXT_LIMIT)
+            .unwrap_or(sench_coder_provider_core::models::DEFAULT_CONTEXT_LIMIT)
     }
 
     fn supports_compaction(&self) -> bool {

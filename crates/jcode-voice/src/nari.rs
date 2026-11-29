@@ -186,7 +186,7 @@ const MAX_PROMPT_CHARS: usize = 1000;
 pub fn recognition_prompt() -> String {
     #[cfg(feature = "desktop-config")]
     {
-        build_prompt(&jcode_base::config::config().dictation.vocabulary)
+        build_prompt(&sench_coder_base::config::config().dictation.vocabulary)
     }
     #[cfg(not(feature = "desktop-config"))]
     {
@@ -225,7 +225,7 @@ fn build_prompt(extra: &[String]) -> String {
 }
 
 pub fn nari_api_key() -> Option<String> {
-    jcode_provider_env::load_api_key_from_env_or_config("NARI_API_KEY", "nari.env")
+    sench_coder_provider_env::load_api_key_from_env_or_config("NARI_API_KEY", "nari.env")
         .filter(|key| !key.trim().is_empty())
 }
 

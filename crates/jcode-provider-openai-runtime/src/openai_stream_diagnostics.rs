@@ -6,7 +6,7 @@
 //! headers (never credentials, cookies, or account identifiers) and tracks
 //! coarse per-stream progress counters for lifecycle logs.
 
-use jcode_message_types::StreamEvent;
+use sench_coder_message_types::StreamEvent;
 use serde_json::Value;
 use std::time::Instant;
 
@@ -17,8 +17,8 @@ pub(super) fn add_cache_comparison(request: &mut Value, chatgpt: bool, baseline:
         return;
     }
     let model = request["model"].as_str().unwrap_or("");
-    let canonical = jcode_provider_core::model_id::canonical(model);
-    if !jcode_base::provider::openai::uses_prompt_cache_options(&canonical) {
+    let canonical = sench_coder_provider_core::model_id::canonical(model);
+    if !sench_coder_base::provider::openai::uses_prompt_cache_options(&canonical) {
         return;
     }
     let Some(object) = request.as_object_mut() else {

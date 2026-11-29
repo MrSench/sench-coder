@@ -41,15 +41,15 @@ mod comm_format;
 mod notifications;
 
 pub use comm_format::*;
-pub use jcode_session_types::TurnStopReason;
+pub use sench_coder_session_types::TurnStopReason;
 pub use notifications::{FeatureToggle, NotificationType};
 
-use jcode_batch_types::BatchProgress;
-use jcode_message_types::{InputShellResult, ToolCall};
-use jcode_plan::{PlanItem, VersionedPlan, next_runnable_item_ids, summarize_plan_graph};
-use jcode_side_panel_types::{SidePanelSnapshot, snapshot_is_empty};
+use sench_coder_batch_types::BatchProgress;
+use sench_coder_message_types::{InputShellResult, ToolCall};
+use sench_coder_plan::{PlanItem, VersionedPlan, next_runnable_item_ids, summarize_plan_graph};
+use sench_coder_side_panel_types::{SidePanelSnapshot, snapshot_is_empty};
 
-fn applets_is_empty(applets: &jcode_applet_types::AgentApplets) -> bool {
+fn applets_is_empty(applets: &sench_coder_applet_types::AgentApplets) -> bool {
     applets.instances.is_empty()
 }
 use std::collections::BTreeMap;
@@ -142,7 +142,7 @@ impl HistoryBase {
 }
 
 /// Stable fingerprint of a History image set (order, metadata and data).
-pub fn history_images_fingerprint(images: &[jcode_session_types::RenderedImage]) -> u64 {
+pub fn history_images_fingerprint(images: &[sench_coder_session_types::RenderedImage]) -> u64 {
     let mut fingerprinter = HistoryFingerprinter::default();
     for image in images {
         fingerprinter.feed(image.media_type.as_bytes());
@@ -274,7 +274,7 @@ impl<'a> From<&'a HistoryMessage> for HistoryMessageRef<'a> {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HistoryMessage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub response_stats: Option<jcode_session_types::ResponseStats>,
+    pub response_stats: Option<sench_coder_session_types::ResponseStats>,
     pub role: String,
     pub content: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -398,7 +398,7 @@ impl AuthChanged {
     }
 }
 
-pub type ReloadRecoverySnapshot = jcode_selfdev_types::ReloadRecoveryDirective;
+pub type ReloadRecoverySnapshot = sench_coder_selfdev_types::ReloadRecoveryDirective;
 
 mod wire;
 pub use wire::{AccountUsageSnapshot, AccountUsageWindow, Request, ServerEvent, TurnIdentity};

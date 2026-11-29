@@ -30,7 +30,7 @@ async fn session_env_foreground_sessions_are_isolated() {
 #[cfg(unix)]
 #[tokio::test]
 async fn session_env_reload_persistable_command_receives_overrides() {
-    let mut ctx = make_agent_ctx(jcode_agent_runtime::InterruptSignal::new());
+    let mut ctx = make_agent_ctx(sench_coder_agent_runtime::InterruptSignal::new());
     ctx.session_id = "env-bash-detached".into();
     crate::session_env::set_session_env(
         &ctx.session_id,

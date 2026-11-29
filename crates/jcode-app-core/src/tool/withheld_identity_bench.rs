@@ -40,7 +40,7 @@ fn legacy(tool: &str, input: &Value) -> u64 {
     let mut input = input.clone();
     if let Some(object) = input.as_object_mut() {
         object.remove("intent");
-        object.remove(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY);
+        object.remove(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY);
         object.retain(|_, value| !value.is_null());
     }
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -78,7 +78,7 @@ fn main() {
         ("empty", json!({})),
         (
             "filtered",
-            json!({"intent":"label", jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY:true,"x":null}),
+            json!({"intent":"label", sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY:true,"x":null}),
         ),
         (
             "small",

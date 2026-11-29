@@ -123,7 +123,7 @@ fn context(session: &str) -> crate::tool::ToolContext {
         working_dir: None,
         stdin_request_tx: None,
         graceful_shutdown_signal: None,
-        execution_mode: jcode_tool_core::ToolExecutionMode::Direct,
+        execution_mode: sench_coder_tool_core::ToolExecutionMode::Direct,
     }
 }
 

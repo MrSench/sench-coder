@@ -10,7 +10,7 @@ pub(super) fn trace(session: Option<&str>, id: u64, stage: &str) {
     crate::logging::info(&format!(
         "JARVIS_DISPATCH session={} utterance={id} stage={stage} monotonic_ms={}",
         session.unwrap_or("none"),
-        jcode_voice::timing::monotonic_ms()
+        sench_coder_voice::timing::monotonic_ms()
     ));
 }
 
@@ -104,7 +104,7 @@ impl Dispatch {
         self.queue.push_back(Request {
             id,
             at: Instant::now(),
-            text: jcode_tui_messages::jarvis::jarvis_final_payload(&text),
+            text: sench_coder_tui_messages::jarvis::jarvis_final_payload(&text),
             provisional: false,
             continuation: true,
         });

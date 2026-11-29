@@ -86,7 +86,7 @@ fn sums_list_asset(
     let Ok(text) = response.text() else {
         return false;
     };
-    jcode_update_core::parse_sha256sums(&text)
+    sench_coder_update_core::parse_sha256sums(&text)
         .map(|map| map.contains_key(&asset.name))
         .unwrap_or(false)
 }

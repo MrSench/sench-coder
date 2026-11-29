@@ -132,7 +132,7 @@ fn client_release_version() -> String {
     {
         return v.to_string_lossy().into_owned();
     }
-    jcode_build_meta::version().to_string()
+    sench_coder_build_meta::version().to_string()
 }
 
 fn should_defer_history_for_runtime_identity(
@@ -1141,7 +1141,7 @@ fn handle_server_event_inner(
                 || app.pending_automatic_failover_request_id.is_some()
                 || (app.pending_route_selection.is_some() && app.pending_fallback_resend.is_some()))
                 && (crate::provider::parse_failover_prompt_message(&message).is_some()
-                    || jcode_provider_core::classify_failover_error_message(&message)
+                    || sench_coder_provider_core::classify_failover_error_message(&message)
                         .should_failover())
             {
                 return false;
@@ -1199,7 +1199,7 @@ fn handle_server_event_inner(
             let is_permanent_refresh_rejection =
                 crate::auth::refresh_state::error_is_permanent_rejection(&message);
             let is_definitive_exhaustion =
-                jcode_provider_core::is_definitive_usage_exhaustion(&message);
+                sench_coder_provider_core::is_definitive_usage_exhaustion(&message);
             let reset_duration =
                 if is_failover_prompt || is_permanent_refresh_rejection || is_definitive_exhaustion
                 {
@@ -1291,7 +1291,7 @@ fn handle_server_event_inner(
             // pool account as one line and skip retry/poke chatter, since
             // resending to the spent account can never succeed.
             if !is_failover_prompt
-                && jcode_provider_core::classify_failover_error_message(&message)
+                && sench_coder_provider_core::classify_failover_error_message(&message)
                     .should_mark_provider_unavailable()
                 && !crate::tui::app::commands::is_auto_poke_connectivity_error(&message)
                 && app.offer_fallback_after_error_with_payload(
@@ -1643,7 +1643,7 @@ fn handle_server_event_inner(
                         .map(|msg| crate::protocol::HistoryMessage {
                             response_stats: None,
                             role: if msg.is_jarvis_user() {
-                                jcode_tui_messages::jarvis::JARVIS_USER_ROLE.into()
+                                sench_coder_tui_messages::jarvis::JARVIS_USER_ROLE.into()
                             } else {
                                 msg.role
                             },
@@ -1668,7 +1668,7 @@ fn handle_server_event_inner(
             let prev_session_id = app.remote_session_id.clone();
             app.remote_provider_oauth_email = provider_oauth_email.clone();
             app.remote_provider_oauth_account_label = provider_oauth_account_label;
-            if resolved_credential == Some(jcode_provider_core::ResolvedCredential::Oauth)
+            if resolved_credential == Some(sench_coder_provider_core::ResolvedCredential::Oauth)
                 && let Some(email) = provider_oauth_email
                 && let Some(provider) = provider_name.as_deref()
             {
@@ -1746,7 +1746,7 @@ fn handle_server_event_inner(
                         app.push_display_message(DisplayMessage::system(format!(
                         "ℹ Connected server is running an older release ({}) than this client ({}). Reloading it before applying session state. If reload does not take, run `jcode server stop` and relaunch. Set JCODE_ALLOW_SERVER_VERSION_MISMATCH=1 only for intentional compatibility testing.",
                         app.remote_server_version.as_deref().unwrap_or("unknown"),
-                        jcode_build_meta::version(),
+                        sench_coder_build_meta::version(),
                     )));
                     } else {
                         app.set_status_notice(
@@ -1883,7 +1883,7 @@ fn handle_server_event_inner(
                 app.remote_provider_model = None;
                 app.remote_provider_name = None;
             }
-            let model_catalog_snapshot = jcode_provider_core::ModelCatalogSnapshot::new(
+            let model_catalog_snapshot = sench_coder_provider_core::ModelCatalogSnapshot::new(
                 provider_name,
                 provider_model,
                 available_models,
@@ -2561,7 +2561,7 @@ fn handle_server_event_inner(
             let automatic_route = app.pending_automatic_failover_route.take();
             let error = error.or_else(|| {
                 let selection = automatic_route.as_ref()?;
-                use jcode_provider_core::{ResolvedCredential, RuntimeKey};
+                use sench_coder_provider_core::{ResolvedCredential, RuntimeKey};
                 let expected_credential = match selection.runtime_key {
                     RuntimeKey::ClaudeOAuth | RuntimeKey::OpenAIOAuth => {
                         Some(ResolvedCredential::Oauth)
@@ -2572,10 +2572,10 @@ fn handle_server_event_inner(
                     _ => None,
                 };
                 let expected_provider =
-                    jcode_provider_core::parse_provider_hint(&selection.provider_label);
+                    sench_coder_provider_core::parse_provider_hint(&selection.provider_label);
                 let actual_provider = provider_name
                     .as_deref()
-                    .and_then(jcode_provider_core::parse_provider_hint);
+                    .and_then(sench_coder_provider_core::parse_provider_hint);
                 let matches = selection.model == model
                     && selection.account_label().is_none_or(|label| {
                         provider_oauth_account_label.as_deref() == Some(label)
@@ -2649,13 +2649,13 @@ fn handle_server_event_inner(
                 let acknowledged_provider = app
                     .remote_provider_name
                     .as_deref()
-                    .and_then(jcode_provider_core::parse_provider_hint);
+                    .and_then(sench_coder_provider_core::parse_provider_hint);
                 let account_switch_acknowledged = matches!(
                     app.pending_account_switch_target.as_ref(),
                     Some(crate::tui::AccountPickerAction::Switch { provider_id, label })
                         if app.remote_provider_oauth_account_label.as_ref() == Some(label)
                             && acknowledged_provider.is_some()
-                            && jcode_provider_core::parse_provider_hint(provider_id)
+                            && sench_coder_provider_core::parse_provider_hint(provider_id)
                                 == acknowledged_provider
                 );
                 if account_switch_acknowledged {
@@ -2665,10 +2665,10 @@ fn handle_server_event_inner(
                 // earlier acknowledgement updates confirmed state, but must
                 // not discard the newer target used to anchor the next cycle.
                 // Persist the daemon's label, never the optimistic target.
-                if resolved_credential == Some(jcode_provider_core::ResolvedCredential::Oauth) {
+                if resolved_credential == Some(sench_coder_provider_core::ResolvedCredential::Oauth) {
                     let method = match acknowledged_provider {
-                        Some(jcode_provider_core::ActiveProvider::Claude) => Some("claude-oauth"),
-                        Some(jcode_provider_core::ActiveProvider::OpenAI) => Some("openai-oauth"),
+                        Some(sench_coder_provider_core::ActiveProvider::Claude) => Some("claude-oauth"),
+                        Some(sench_coder_provider_core::ActiveProvider::OpenAI) => Some("openai-oauth"),
                         _ => None,
                     };
                     if let Some(method) = method {
@@ -2677,7 +2677,7 @@ fn handle_server_event_inner(
                             .as_deref()
                             .map(|label| format!("{method}@{label}"))
                             .filter(|route| {
-                                jcode_provider_core::oauth_account_label(route).is_some()
+                                sench_coder_provider_core::oauth_account_label(route).is_some()
                             })
                             .unwrap_or_else(|| method.to_string());
                         app.session.route_api_method = Some(route);
@@ -2694,7 +2694,7 @@ fn handle_server_event_inner(
                 app.persist_remote_header_hint();
                 if model_actually_changed && !app.auth_catalog_refresh_pending {
                     let is_oauth = app.remote_resolved_credential
-                        == Some(jcode_provider_core::ResolvedCredential::Oauth);
+                        == Some(sench_coder_provider_core::ResolvedCredential::Oauth);
                     let suffix = crate::tui::app::helpers::switched_model_account_suffix(
                         app.remote_resolved_credential
                             .map(|credential| credential.auth_method_label()),
@@ -2757,7 +2757,7 @@ fn handle_server_event_inner(
             // Prefetch can hydrate account capabilities after initial History.
             // This legacy event has no tiers, so request authoritative metadata.
             app.model_catalog_after_history = true;
-            let model_catalog_snapshot = jcode_provider_core::ModelCatalogSnapshot::new(
+            let model_catalog_snapshot = sench_coder_provider_core::ModelCatalogSnapshot::new(
                 provider_name,
                 provider_model,
                 available_models,
@@ -3020,7 +3020,7 @@ fn handle_server_event_inner(
                         DisplayMessage::system(shown).with_title("Context notification"),
                     );
                 }
-            } else if role == jcode_tui_messages::jarvis::JARVIS_USER_ROLE {
+            } else if role == sench_coder_tui_messages::jarvis::JARVIS_USER_ROLE {
                 app.push_display_message(DisplayMessage::jarvis_user(content.clone()));
             } else {
                 // Do not coalesce repeated system injections: each delivery is

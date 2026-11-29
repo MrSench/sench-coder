@@ -66,14 +66,14 @@ pub(super) async fn init_compatible_runtime(
             .get(&profile_name)
             .ok_or_else(|| anyhow::anyhow!("Unknown provider profile '{}'", profile_name))?;
         Ok(Arc::new(
-            jcode_provider_openrouter_runtime::OpenRouterProvider::new_named_openai_compatible(
+            sench_coder_provider_openrouter_runtime::OpenRouterProvider::new_named_openai_compatible(
                 &profile_name,
                 profile,
             )?,
         ))
     } else {
         Ok(Arc::new(
-            jcode_provider_openrouter_runtime::OpenRouterProvider::new()?,
+            sench_coder_provider_openrouter_runtime::OpenRouterProvider::new()?,
         ))
     }
 }

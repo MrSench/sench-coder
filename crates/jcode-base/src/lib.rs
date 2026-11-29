@@ -6,7 +6,7 @@
 //! Splitting it out lets the two halves compile as separate rustc units so the
 //! largest compilation unit (and its peak memory) is roughly halved.
 //!
-//! `jcode-app-core` re-exports this crate via `pub use jcode_base::*`, so every
+//! `jcode-app-core` re-exports this crate via `pub use sench_coder_base::*`, so every
 //! existing `crate::<module>` path in the upper layers keeps resolving.
 // Tests hold the std env/home serialization lock across awaits on purpose.
 #![cfg_attr(test, allow(clippy::await_holding_lock))]
@@ -106,7 +106,7 @@ pub mod subscription_catalog;
 pub mod subscription_notice;
 pub mod telegram;
 pub mod telemetry {
-    pub use jcode_telemetry_core::*;
+    pub use sench_coder_telemetry_core::*;
 }
 pub mod terminal_launch;
 pub mod todo;
@@ -117,4 +117,4 @@ pub mod util;
 pub mod voice_intent;
 #[cfg(not(feature = "embeddings"))]
 pub use embedding_stub as embedding;
-pub use jcode_core::{terminal_eprint, terminal_eprintln, terminal_print, terminal_println};
+pub use sench_coder_core::{terminal_eprint, terminal_eprintln, terminal_print, terminal_println};

@@ -12,7 +12,7 @@
 //! exercise the client against an in-process scripted server:
 //!   cargo run -p jcode-harness-api --example harness_repl -- --demo
 
-use jcode_harness_api::{
+use sench_coder_harness_api::{
     API_VERSION_MAJOR, ApiEvent, ApiRequest, HarnessClient, ServerFrame, write_frame,
 };
 use std::io::{BufRead, BufReader, Write};
@@ -119,7 +119,7 @@ fn run_demo() {
                 "create_session" => reply(&ServerFrame::reply(
                     id,
                     ApiEvent::Attached {
-                        session: jcode_harness_api::SessionInfo {
+                        session: sench_coder_harness_api::SessionInfo {
                             edit_stats: None,
                             user_connected: false,
                             parent_session_id: None,

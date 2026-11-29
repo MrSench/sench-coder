@@ -339,11 +339,11 @@ fn schedule_replay_events(timeline: &[TimelineEvent]) -> Vec<(f64, ReplayEvent)>
 }
 
 fn draw_swarm_replay_frame(frame: &mut Frame<'_>, panes: &mut [SwarmReplayPane], sim_time_ms: f64) {
-    jcode_tui_mermaid::begin_terminal_image_frame();
+    sench_coder_tui_mermaid::begin_terminal_image_frame();
     draw_swarm_replay_panes(frame, panes, sim_time_ms);
-    jcode_tui_style::adapt_buffer_for_display(frame.buffer_mut());
+    sench_coder_tui_style::adapt_buffer_for_display(frame.buffer_mut());
     crate::tui::ui::adapt_buffer_for_emoji_preference(frame.buffer_mut());
-    jcode_tui_mermaid::finish_terminal_image_frame(frame.buffer_mut());
+    sench_coder_tui_mermaid::finish_terminal_image_frame(frame.buffer_mut());
 }
 
 fn draw_swarm_replay_panes(frame: &mut Frame<'_>, panes: &mut [SwarmReplayPane], sim_time_ms: f64) {
@@ -382,7 +382,7 @@ fn draw_swarm_replay_panes(frame: &mut Frame<'_>, panes: &mut [SwarmReplayPane],
             },
         );
 
-        let rendered = jcode_tui_mermaid::with_image_frame_offset(pane_area.x, pane_area.y, || {
+        let rendered = sench_coder_tui_mermaid::with_image_frame_offset(pane_area.x, pane_area.y, || {
             pane.render_buffer(pane_area.width, pane_area.height)
         });
         if let Ok(buf) = rendered {
@@ -566,13 +566,13 @@ mod tests {
             .build()
             .unwrap();
         let _entered = runtime.enter();
-        jcode_tui_mermaid::force_test_kitty_picker();
+        sench_coder_tui_mermaid::force_test_kitty_picker();
         let temporary = tempfile::tempdir().unwrap();
         let image_path = temporary.path().join("synthetic.png");
         image::RgbaImage::from_pixel(80, 80, image::Rgba([20, 120, 220, 255]))
             .save(&image_path)
             .unwrap();
-        let hash = jcode_tui_mermaid::register_external_image(&image_path, 80, 80);
+        let hash = sench_coder_tui_mermaid::register_external_image(&image_path, 80, 80);
         let mut panes: Vec<_> = (0..2)
             .map(|index| {
                 let session = crate::session::Session::create_with_id(
@@ -590,7 +590,7 @@ mod tests {
                 pane.app.diagram_mode = crate::config::DiagramDisplayMode::None;
                 pane.app.push_display_message(DisplayMessage {
                     role: "assistant".to_string(),
-                    content: jcode_tui_mermaid::image_widget_placeholder_markdown(hash),
+                    content: sench_coder_tui_mermaid::image_widget_placeholder_markdown(hash),
                     tool_calls: vec![],
                     duration_secs: None,
                     title: None,
@@ -649,8 +649,8 @@ mod tests {
             previous = composed;
         }
         drop(panes);
-        jcode_tui_mermaid::clear_image_state();
-        let _ = jcode_tui_mermaid::take_terminal_image_cleanup_payload();
+        sench_coder_tui_mermaid::clear_image_state();
+        let _ = sench_coder_tui_mermaid::take_terminal_image_cleanup_payload();
         println!("SWARM_CLASSIC_REPLAY_VERIFIED");
     }
 

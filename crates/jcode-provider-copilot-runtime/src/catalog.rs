@@ -10,7 +10,7 @@ struct PersistedCatalogRef<'a> {
 
 impl CopilotApiProvider {
     pub(super) fn persisted_catalog_path() -> Result<std::path::PathBuf> {
-        Ok(jcode_base::storage::app_config_dir()?.join("copilot_models_cache.json"))
+        Ok(sench_coder_base::storage::app_config_dir()?.join("copilot_models_cache.json"))
     }
 
     pub(super) fn load_persisted_catalog() -> Option<PersistedCatalog> {
@@ -19,18 +19,18 @@ impl CopilotApiProvider {
         let path = match Self::persisted_catalog_path() {
             Ok(path) => path,
             Err(error) => {
-                jcode_base::logging::debug(&format!(
+                sench_coder_base::logging::debug(&format!(
                     "Model catalog cache path unavailable: {error}"
                 ));
                 return None;
             }
         };
-        match jcode_base::storage::read_json(&path) {
+        match sench_coder_base::storage::read_json(&path) {
             Ok(catalog) => {
                 Some(catalog).filter(|catalog: &PersistedCatalog| !catalog.models.is_empty())
             }
             Err(error) => {
-                jcode_base::logging::debug(&format!(
+                sench_coder_base::logging::debug(&format!(
                     "Model catalog cache {} unavailable: {error}",
                     path.display()
                 ));
@@ -50,8 +50,8 @@ impl CopilotApiProvider {
             models,
             fetched_at_rfc3339: Utc::now().to_rfc3339(),
         };
-        if let Err(error) = jcode_base::storage::write_json(&path, &payload) {
-            jcode_base::logging::warn(&format!(
+        if let Err(error) = sench_coder_base::storage::write_json(&path, &payload) {
+            sench_coder_base::logging::warn(&format!(
                 "Failed to persist Copilot model catalog {}: {}",
                 path.display(),
                 error

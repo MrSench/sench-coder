@@ -1,5 +1,5 @@
 [package]
-name = "jcode-provider-openai"
+name = "sench-coder-provider-openai"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -9,10 +9,10 @@ anyhow = "1"
 base64 = "0.22"
 bytes = "1"
 futures = "0.3"
-jcode-core = { path = "../jcode-core" }
-jcode-logging = { path = "../jcode-logging" }
-jcode-message-types = { path = "../jcode-message-types" }
-jcode-provider-core = { path = "../jcode-provider-core" }
+sench-coder-core = { path = "../jcode-core" }
+sench-coder-logging = { path = "../jcode-logging" }
+sench-coder-message-types = { path = "../jcode-message-types" }
+sench-coder-provider-core = { path = "../jcode-provider-core" }
 reqwest = { version = "0.12", default-features = false, features = ["stream"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

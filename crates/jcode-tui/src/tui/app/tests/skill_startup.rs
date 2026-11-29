@@ -138,7 +138,7 @@ fn skill_startup_ssh_history_replaces_warmed_empty_candidates_without_local_skil
         let event = serde_json::from_value(serde_json::json!({
             "type": "history", "id": 1, "session_id": "skill-startup-remote",
             "messages": [], "skills": ["startup-remote"],
-            "server_version": jcode_build_meta::version()
+            "server_version": sench_coder_build_meta::version()
         }))
         .unwrap();
         app.handle_server_event(event, &mut remote);

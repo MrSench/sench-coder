@@ -54,14 +54,14 @@ fn onboarding_default_selection_follows_global_preference() {
         onboarding_default_selection(&["gemini", "claude", "openai"]),
         Some((
             "openai".to_string(),
-            jcode_provider_core::DEFAULT_OPENAI_MODEL.to_string()
+            sench_coder_provider_core::DEFAULT_OPENAI_MODEL.to_string()
         ))
     );
     assert_eq!(
         onboarding_default_selection(&["gemini", "claude-api"]),
         Some((
             "claude-api".to_string(),
-            jcode_provider_core::DEFAULT_CLAUDE_MODEL.to_string()
+            sench_coder_provider_core::DEFAULT_CLAUDE_MODEL.to_string()
         ))
     );
     assert_eq!(
@@ -783,7 +783,7 @@ fn post_auth_model_selection_preserves_configured_claude_model() {
     };
     let routes = vec![
         route(
-            jcode_provider_core::DEFAULT_CLAUDE_MODEL,
+            sench_coder_provider_core::DEFAULT_CLAUDE_MODEL,
             "Anthropic",
             "claude-api",
             true,
@@ -795,7 +795,7 @@ fn post_auth_model_selection_preserves_configured_claude_model() {
         provider_model_to_select_after_auth_with_configured_default(
             &activation,
             Some("claude-opus-4-6"),
-            Some(jcode_provider_core::DEFAULT_CLAUDE_MODEL),
+            Some(sench_coder_provider_core::DEFAULT_CLAUDE_MODEL),
             &routes,
         )
         .as_deref(),
@@ -820,7 +820,7 @@ fn post_auth_model_selection_preserves_provider_prefixed_configured_default() {
     };
     let routes = vec![
         route(
-            jcode_provider_core::DEFAULT_CLAUDE_MODEL,
+            sench_coder_provider_core::DEFAULT_CLAUDE_MODEL,
             "Anthropic",
             "claude-oauth",
             true,
@@ -832,7 +832,7 @@ fn post_auth_model_selection_preserves_provider_prefixed_configured_default() {
         provider_model_to_select_after_auth_with_configured_default(
             &activation,
             Some("claude-oauth:claude-sonnet-5"),
-            Some(jcode_provider_core::DEFAULT_CLAUDE_MODEL),
+            Some(sench_coder_provider_core::DEFAULT_CLAUDE_MODEL),
             &routes,
         )
         .as_deref(),

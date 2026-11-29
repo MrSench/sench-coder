@@ -1,14 +1,14 @@
 use super::OpenRouterProvider;
 use futures::StreamExt;
-use jcode_message_types::Message;
-use jcode_provider_core::Provider;
+use sench_coder_message_types::Message;
+use sench_coder_provider_core::Provider;
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::mpsc;
 
 #[test]
 fn mistral_models_use_their_configured_reasoning_defaults() {
-    let profile: jcode_base::config::NamedProviderConfig = toml::from_str(
+    let profile: sench_coder_base::config::NamedProviderConfig = toml::from_str(
         r#"
 type = "openai-compatible"
 base_url = "https://api.mistral.ai/v1"
@@ -59,12 +59,12 @@ fn mistral_max_effort_is_sent_as_official_xhigh_value() {
         .unwrap();
     });
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: format!("http://{address}/v1"),
         api_key: Some("test".to_string()),
         default_model: Some("mistral-medium-latest".to_string()),
         disable_reasoning_heuristics: true,
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "mistral-medium-latest".to_string(),
             reasoning: Some(true),
             reasoning_effort: Some("max".to_string()),

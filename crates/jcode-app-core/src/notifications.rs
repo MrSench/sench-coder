@@ -11,10 +11,10 @@ use crate::config::{SafetyConfig, config};
 use crate::logging;
 use crate::safety::AmbientTranscript;
 
-use jcode_notify_email::{
+use sench_coder_notify_email::{
     ReplyAction, SendEmailRequest, build_permission_email_html, poll_imap_once, send_email,
 };
-pub use jcode_notify_email::{extract_permission_id, parse_permission_reply};
+pub use sench_coder_notify_email::{extract_permission_id, parse_permission_reply};
 
 /// Stable schema version for files handed to the bundled macOS notification
 /// broker. The broker ignores payloads with a newer schema instead of guessing
@@ -453,7 +453,7 @@ pub fn macos_notification_inbox_dir() -> Option<std::path::PathBuf> {
     if let Some(path) = std::env::var_os("JCODE_MACOS_NOTIFICATION_INBOX") {
         return Some(path.into());
     }
-    jcode_base::storage::jcode_dir().ok().map(|home| {
+    sench_coder_base::storage::jcode_dir().ok().map(|home| {
         home.join("notifications")
             .join("macos")
             .join("inbox")
@@ -760,7 +760,7 @@ fn macos_host_terminal_bundle_id() -> Option<String> {
             let launching = std::env::var_os("__CFBundleIdentifier");
             resolve_macos_host_terminal_bundle_id(
                 launching.as_deref().and_then(std::ffi::OsStr::to_str),
-                jcode_base::terminal_launch::detected_resume_terminal().as_deref(),
+                sench_coder_base::terminal_launch::detected_resume_terminal().as_deref(),
             )
         })
         .clone()

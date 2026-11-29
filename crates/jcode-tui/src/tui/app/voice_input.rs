@@ -9,7 +9,7 @@
 //! typed in the composer stays there, untouched.
 use super::*;
 use crossterm::event::KeyEvent;
-use jcode_voice::{self as voice, NariEvent, NariRecording, VoiceError};
+use sench_coder_voice::{self as voice, NariEvent, NariRecording, VoiceError};
 use std::collections::VecDeque;
 use std::sync::atomic::Ordering;
 

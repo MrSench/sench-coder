@@ -1,6 +1,6 @@
 //! Jcode Desktop fleet telemetry.
 //!
-//! Desktop links this crate via `jcode_base::telemetry` and calls these entry
+//! Desktop links this crate via `sench_coder_base::telemetry` and calls these entry
 //! points so we can measure whether Desktop auto-updates reach real users.
 //! Payloads never include error messages or filesystem paths.
 

@@ -18,18 +18,18 @@ impl AnthropicProvider {
             anyhow::bail!("resolved an empty Anthropic access token");
         }
         let catalog = if is_oauth {
-            jcode_base::provider::fetch_anthropic_model_catalog_oauth(&token).await?
+            sench_coder_base::provider::fetch_anthropic_model_catalog_oauth(&token).await?
         } else {
-            jcode_base::provider::fetch_anthropic_model_catalog(&token).await?
+            sench_coder_base::provider::fetch_anthropic_model_catalog(&token).await?
         };
         // Persist so the rest of the process benefits from the warm catalog,
         // exactly like the runtime's own prefetch.
-        jcode_base::provider::persist_anthropic_model_catalog_for_scope(&scope, &catalog);
+        sench_coder_base::provider::persist_anthropic_model_catalog_for_scope(&scope, &catalog);
         if !catalog.context_limits.is_empty() {
-            jcode_base::provider::populate_context_limits(catalog.context_limits.clone());
+            sench_coder_base::provider::populate_context_limits(catalog.context_limits.clone());
         }
         if !catalog.available_models.is_empty() {
-            jcode_base::provider::populate_anthropic_models_for_scope(
+            sench_coder_base::provider::populate_anthropic_models_for_scope(
                 &scope,
                 catalog.available_models.clone(),
             );
@@ -59,21 +59,21 @@ impl AnthropicProvider {
             }
             let scope = self.catalog_scope_for_route(oauth);
             let started = if force {
-                jcode_base::provider::begin_forced_anthropic_model_catalog_refresh_for_scope(&scope)
+                sench_coder_base::provider::begin_forced_anthropic_model_catalog_refresh_for_scope(&scope)
             } else {
-                jcode_base::provider::begin_anthropic_model_catalog_refresh_for_scope(&scope)
+                sench_coder_base::provider::begin_anthropic_model_catalog_refresh_for_scope(&scope)
             };
             if !started {
                 continue;
             }
             let result = self.refresh_model_catalog_for_route(oauth, &scope).await;
-            jcode_base::provider::finish_anthropic_model_catalog_refresh_for_scope(&scope);
+            sench_coder_base::provider::finish_anthropic_model_catalog_refresh_for_scope(&scope);
             if let Err(err) = result {
                 let message = format!(
                     "Anthropic {} model catalog refresh failed; keeping cached list: {err}",
                     if oauth { "OAuth" } else { "API key" }
                 );
-                jcode_base::logging::warn(&message);
+                sench_coder_base::logging::warn(&message);
                 errors.push(message);
             }
         }
@@ -90,7 +90,7 @@ impl AnthropicProvider {
     ) -> Result<()> {
         let catalog = if oauth {
             let (token, _) = self.get_oauth_access_token().await?;
-            match jcode_base::provider::fetch_anthropic_model_catalog_oauth(&token).await {
+            match sench_coder_base::provider::fetch_anthropic_model_catalog_oauth(&token).await {
                 Ok(catalog) => catalog,
                 Err(err) if is_oauth_catalog_auth_error(&err.to_string()) => {
                     let token = force_refresh_oauth_token(
@@ -98,18 +98,18 @@ impl AnthropicProvider {
                         &self.oauth_refresh_label(),
                     )
                     .await?;
-                    jcode_base::provider::fetch_anthropic_model_catalog_oauth(&token).await?
+                    sench_coder_base::provider::fetch_anthropic_model_catalog_oauth(&token).await?
                 }
                 Err(err) => return Err(err),
             }
         } else {
-            jcode_base::provider::fetch_anthropic_model_catalog(&self.direct_api_key()?).await?
+            sench_coder_base::provider::fetch_anthropic_model_catalog(&self.direct_api_key()?).await?
         };
-        jcode_base::provider::persist_anthropic_model_catalog_for_scope(scope, &catalog);
+        sench_coder_base::provider::persist_anthropic_model_catalog_for_scope(scope, &catalog);
         if !catalog.context_limits.is_empty() {
-            jcode_base::provider::populate_context_limits(catalog.context_limits);
+            sench_coder_base::provider::populate_context_limits(catalog.context_limits);
         }
-        jcode_base::provider::populate_anthropic_models_for_scope(scope, catalog.available_models);
+        sench_coder_base::provider::populate_anthropic_models_for_scope(scope, catalog.available_models);
         Ok(())
     }
 }

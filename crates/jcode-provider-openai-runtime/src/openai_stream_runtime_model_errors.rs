@@ -22,8 +22,8 @@ pub(super) fn maybe_record_runtime_model_unavailable_from_stream_error(
         .or_else(|| classify_unavailable_model_error(StatusCode::FORBIDDEN, message));
 
     if let Some(reason) = reason {
-        jcode_base::provider::record_model_unavailable_for_scope(catalog_scope, model, &reason);
-        jcode_base::logging::warn(&format!(
+        sench_coder_base::provider::record_model_unavailable_for_scope(catalog_scope, model, &reason);
+        sench_coder_base::logging::warn(&format!(
             "Recorded OpenAI model '{}' as unavailable from stream error: {}",
             model, reason
         ));
@@ -78,7 +78,7 @@ pub(in super::super) fn is_retryable_error(error_str: &str) -> bool {
     // TLS BadRecordMac / fatal-alert, TLS handshake EOF, DNS/route failures,
     // and HTTP/2 stream/protocol faults). Keeping the OpenAI path delegated
     // here ensures retry behavior is unified across providers (issue #338).
-    jcode_provider_core::is_transient_transport_error(error_str)
+    sench_coder_provider_core::is_transient_transport_error(error_str)
         // OpenAI-specific transport wrapper.
         || error_str.contains("failed to send request to openai api")
         // Stream/decode errors specific to the OpenAI streaming runtime.

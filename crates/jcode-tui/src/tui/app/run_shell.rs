@@ -203,7 +203,7 @@ pub(super) fn status_spinner_only_symbol(app: &App) -> Option<&'static str> {
     }
 
     if status_uses_primary_spinner(&app.status) {
-        Some(jcode_tui_style::theme::activity_indicator(
+        Some(sench_coder_tui_style::theme::activity_indicator(
             status_spinner_elapsed(app),
             STATUS_SPINNER_FPS,
             policy.enable_decorative_animations,
@@ -369,7 +369,7 @@ fn idle_animation_fast_path_blocked_reason(
 #[derive(Default)]
 pub(super) struct StatusSpinnerRenderer {
     last_frame: Option<Buffer>,
-    last_theme: jcode_tui_style::ThemeMode,
+    last_theme: sench_coder_tui_style::ThemeMode,
     last_full_frame_at: Option<Instant>,
     /// Animated rectangle whose surrounding cells are currently seeded into
     /// ratatui's working buffer.
@@ -447,7 +447,7 @@ impl StatusSpinnerRenderer {
     }
 
     pub(super) fn idle_animation_only_available(&self, app: &App) -> bool {
-        if self.last_theme != jcode_tui_style::theme_mode() {
+        if self.last_theme != sench_coder_tui_style::theme_mode() {
             return false;
         }
         let blocked = idle_animation_fast_path_blocked_reason(&IdleAnimationFastPathInputs {
@@ -494,7 +494,7 @@ impl StatusSpinnerRenderer {
         app: &App,
         terminal: &mut DefaultTerminal,
     ) -> Result<bool> {
-        if self.last_theme != jcode_tui_style::theme_mode() {
+        if self.last_theme != sench_coder_tui_style::theme_mode() {
             return Ok(false);
         }
         let Some(previous_frame) = self.last_frame.as_ref() else {
@@ -645,7 +645,7 @@ impl StatusSpinnerRenderer {
         if crate::tui::ui::last_idle_animation_area().is_some() {
             crate::tui::ui::note_idle_animation_full_repaint();
         }
-        self.last_theme = jcode_tui_style::theme_mode();
+        self.last_theme = sench_coder_tui_style::theme_mode();
         self.last_frame = Some(completed_buffer);
         app.finish_idle_hibernation_frame();
         self.last_full_frame_at = Some(Instant::now());
@@ -675,7 +675,7 @@ impl StatusSpinnerRenderer {
         if status_symbol.is_none() {
             return Ok(false);
         }
-        if self.last_theme != jcode_tui_style::theme_mode() {
+        if self.last_theme != sench_coder_tui_style::theme_mode() {
             return Ok(false);
         }
         let Some(previous_frame) = self.last_frame.as_ref() else {
@@ -732,7 +732,7 @@ fn render_status_spinner_into_buffer(buffer: &Buffer, area: Rect, symbol: &str) 
         && area.height > 0
         && buffer
             .cell((area.x, area.y))
-            .is_some_and(|cell| jcode_tui_style::theme::is_activity_indicator_frame(cell.symbol()))
+            .is_some_and(|cell| sench_coder_tui_style::theme::is_activity_indicator_frame(cell.symbol()))
         && !symbol.is_empty()
 }
 
@@ -750,8 +750,8 @@ fn render_status_spinner_into_buffer_mut(buffer: &mut Buffer, area: Rect, symbol
 }
 
 fn status_spinner_patch_style() -> Style {
-    Style::default().fg(jcode_tui_style::adapt_foreground_for_display(
-        jcode_tui_style::theme::ai_color(),
+    Style::default().fg(sench_coder_tui_style::adapt_foreground_for_display(
+        sench_coder_tui_style::theme::ai_color(),
         ratatui::style::Color::Reset,
     ))
 }

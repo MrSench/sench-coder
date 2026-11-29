@@ -1,9 +1,9 @@
 use anyhow::Result;
 use chrono::Utc;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
-use jcode_base::safety::{self, PermissionRequest, Urgency};
-use jcode_core::util::truncate_str;
-use jcode_tui_style::rgb;
+use sench_coder_base::safety::{self, PermissionRequest, Urgency};
+use sench_coder_core::util::truncate_str;
+use sench_coder_tui_style::rgb;
 use ratatui::{
     Frame,
     layout::{Constraint, Direction, Layout, Rect},
@@ -511,7 +511,7 @@ impl PermissionsApp {
             anyhow::bail!("permissions viewer requires an interactive terminal");
         }
 
-        let mut terminal = jcode_tui_style::init_terminal()
+        let mut terminal = sench_coder_tui_style::init_terminal()
             .map_err(|error| anyhow::anyhow!("failed to initialize terminal: {error}"))?;
 
         let result = loop {
@@ -574,7 +574,7 @@ impl PermissionsApp {
             }
         };
 
-        jcode_tui_style::restore_terminal_quietly();
+        sench_coder_tui_style::restore_terminal_quietly();
         result
     }
 }

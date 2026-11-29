@@ -17,7 +17,7 @@ fn assistant_output_tail_after(messages: &[StoredMessage], start_index: usize) -
                 })
                 .collect::<Vec<_>>()
                 .join("\n\n");
-            jcode_swarm_core::normalize_completion_report(Some(text))
+            sench_coder_swarm_core::normalize_completion_report(Some(text))
         })
 }
 
@@ -397,7 +397,7 @@ mod output_tail_tests {
         let tail = assistant_output_tail_after(&messages, 0).unwrap();
         assert_eq!(
             tail.chars().count(),
-            jcode_swarm_core::MAX_SWARM_COMPLETION_REPORT_CHARS
+            sench_coder_swarm_core::MAX_SWARM_COMPLETION_REPORT_CHARS
         );
         assert!(tail.starts_with("[Earlier response text truncated by jcode.]"));
         assert!(tail.ends_with("LATEST RESULT"));

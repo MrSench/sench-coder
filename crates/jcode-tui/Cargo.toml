@@ -1,5 +1,5 @@
 [package]
-name = "jcode-tui"
+name = "sench-coder-tui"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -14,7 +14,7 @@ publish = false
 # `pub use jcode_tui::*`.
 
 [lib]
-name = "jcode_tui"
+name = "sench_coder_tui"
 path = "src/lib.rs"
 
 [[bin]]
@@ -23,17 +23,17 @@ path = "src/bin/replay_frames.rs"
 required-features = ["dev-bins"]
 
 [dependencies]
-jcode-companion = { path = "../jcode-companion" }
+sench-coder-companion = { path = "../jcode-companion" }
 clap = { version = "4", features = ["derive"], optional = true }
 # Application core (server, agent, provider, auth, session, tool, config, ...).
 # Re-exported via `pub use jcode_app_core::*` in lib.rs. default-features=false
 # so this crate (and ultimately the root crate) controls app-core's features.
-jcode-app-core = { path = "../jcode-app-core", default-features = false }
+sench-coder-app-core = { path = "../jcode-app-core", default-features = false }
 
 # Pure math kernels for the idle animations (3D samplers, glyph chooser,
 # HSV->RGB). Pinned to opt-level = 3 in all profiles via workspace Cargo.toml so
 # the hot trig loops stay optimized even in debug/selfdev builds.
-jcode-tui-anim = { path = "../jcode-tui-anim" }
+sench-coder-tui-anim = { path = "../jcode-tui-anim" }
 
 # Async runtime
 tokio = { version = "1", features = ["fs", "io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
@@ -71,32 +71,32 @@ unicode-width = "0.2"
 unicode-segmentation = "1"
 
 # Presentation-layer workspace crates
-jcode-build-meta = { path = "../jcode-build-meta" }
-jcode-logging = { path = "../jcode-logging" }
-jcode-core = { path = "../jcode-core" }
-jcode-fuzzy = { path = "../jcode-fuzzy" }
-jcode-config-types = { path = "../jcode-config-types" }
-jcode-selfdev-types = { path = "../jcode-selfdev-types" }
-jcode-session-types = { path = "../jcode-session-types" }
-jcode-provider-core = { path = "../jcode-provider-core" }
-jcode-tui-markdown = { path = "../jcode-tui-markdown" }
-jcode-tui-messages = { path = "../jcode-tui-messages" }
-jcode-tui-core = { path = "../jcode-tui-core" }
-jcode-tui-mermaid = { path = "../jcode-tui-mermaid" }
-jcode-tui-account-picker = { path = "../jcode-tui-account-picker" }
-jcode-tui-render = { path = "../jcode-tui-render" }
-jcode-tui-visual-debug = { path = "../jcode-tui-visual-debug" }
-jcode-tui-session-picker = { path = "../jcode-tui-session-picker", features = ["serde"] }
-jcode-tui-style = { path = "../jcode-tui-style" }
+sench-coder-build-meta = { path = "../jcode-build-meta" }
+sench-coder-logging = { path = "../jcode-logging" }
+sench-coder-core = { path = "../jcode-core" }
+sench-coder-fuzzy = { path = "../jcode-fuzzy" }
+sench-coder-config-types = { path = "../jcode-config-types" }
+sench-coder-selfdev-types = { path = "../jcode-selfdev-types" }
+sench-coder-session-types = { path = "../jcode-session-types" }
+sench-coder-provider-core = { path = "../jcode-provider-core" }
+sench-coder-tui-markdown = { path = "../jcode-tui-markdown" }
+sench-coder-tui-messages = { path = "../jcode-tui-messages" }
+sench-coder-tui-core = { path = "../jcode-tui-core" }
+sench-coder-tui-mermaid = { path = "../jcode-tui-mermaid" }
+sench-coder-tui-account-picker = { path = "../jcode-tui-account-picker" }
+sench-coder-tui-render = { path = "../jcode-tui-render" }
+sench-coder-tui-visual-debug = { path = "../jcode-tui-visual-debug" }
+sench-coder-tui-session-picker = { path = "../jcode-tui-session-picker", features = ["serde"] }
+sench-coder-tui-style = { path = "../jcode-tui-style" }
 terminal-colorsaurus = "1.0"
-jcode-tui-permissions = { path = "../jcode-tui-permissions" }
-jcode-tui-tool-display = { path = "../jcode-tui-tool-display" }
-jcode-tui-usage-overlay = { path = "../jcode-tui-usage-overlay" }
-jcode-terminal-image = { path = "../jcode-terminal-image", features = ["display"] }
-jcode-terminal-prompt = { path = "../jcode-terminal-prompt" }
-jcode-voice = { path = "../jcode-voice" }
-jcode-productivity-core = { path = "../jcode-productivity-core" }
-jcode-tui-workspace = { path = "../jcode-tui-workspace" }
+sench-coder-tui-permissions = { path = "../jcode-tui-permissions" }
+sench-coder-tui-tool-display = { path = "../jcode-tui-tool-display" }
+sench-coder-tui-usage-overlay = { path = "../jcode-tui-usage-overlay" }
+sench-coder-terminal-image = { path = "../jcode-terminal-image", features = ["display"] }
+sench-coder-terminal-prompt = { path = "../jcode-terminal-prompt" }
+sench-coder-voice = { path = "../jcode-voice" }
+sench-coder-productivity-core = { path = "../jcode-productivity-core" }
+sench-coder-tui-workspace = { path = "../jcode-tui-workspace" }
 
 [features]
 default = ["pdf", "bedrock"]
@@ -105,22 +105,22 @@ default = ["pdf", "bedrock"]
 dev-bins = ["dep:clap"]
 # Forwarded to app-core (and onward to jcode-base) so the root crate's feature
 # set fully controls the optional stacks.
-jemalloc = ["jcode-app-core/jemalloc"]
-jemalloc-prof = ["jcode-app-core/jemalloc-prof"]
-embeddings = ["jcode-app-core/embeddings"]
-pdf = ["jcode-app-core/pdf"]
-bedrock = ["jcode-app-core/bedrock"]
-linux-compat-vendored-openssl = ["jcode-app-core/linux-compat-vendored-openssl"]
-mmdr-size-api = ["jcode-tui-mermaid/mmdr-size-api"]
+jemalloc = ["sench-coder-app-core/jemalloc"]
+jemalloc-prof = ["sench-coder-app-core/jemalloc-prof"]
+embeddings = ["sench-coder-app-core/embeddings"]
+pdf = ["sench-coder-app-core/pdf"]
+bedrock = ["sench-coder-app-core/bedrock"]
+linux-compat-vendored-openssl = ["sench-coder-app-core/linux-compat-vendored-openssl"]
+mmdr-size-api = ["sench-coder-tui-mermaid/mmdr-size-api"]
 # Forwards the application core's `test-support` feature (and onward to
 # jcode-base) so downstream crates' test targets can reach the whole stack's
 # test helpers. Never enabled in normal (non-test) builds.
-test-support = ["jcode-app-core/test-support"]
+test-support = ["sench-coder-app-core/test-support"]
 
 [dev-dependencies]
 # Enables the downstream test-support helpers for *this* crate's own test
 # target. Feature unification applies this only to test/bench/example builds.
-jcode-app-core = { path = "../jcode-app-core", default-features = false, features = ["test-support"] }
+sench-coder-app-core = { path = "../jcode-app-core", default-features = false, features = ["test-support"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 global-hotkey = "0.7"
@@ -130,4 +130,4 @@ global-hotkey = "0.7"
 # an external recorder (pw-record, parecord, arecord, ...) so release builds
 # need no ALSA development headers.
 [target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
-jcode-voice = { path = "../jcode-voice", features = ["voice-capture"] }
+sench-coder-voice = { path = "../jcode-voice", features = ["voice-capture"] }

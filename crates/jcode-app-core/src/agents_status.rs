@@ -65,7 +65,7 @@ pub struct TodoProgress {
 }
 
 impl TodoProgress {
-    pub fn from_items(items: &[jcode_task_types::TodoItem]) -> Option<Self> {
+    pub fn from_items(items: &[sench_coder_task_types::TodoItem]) -> Option<Self> {
         let mut p = Self::default();
         for item in items {
             match item.status.as_str() {
@@ -372,7 +372,7 @@ pub fn mark_worker(session_id: &str) {
     with_tracker(|t, now| t.mark_worker(session_id, now));
 }
 /// Refresh a session's plan name and todo progress from its saved todos.
-pub fn todos_updated(session_id: &str, todos: &[jcode_task_types::TodoItem]) {
+pub fn todos_updated(session_id: &str, todos: &[sench_coder_task_types::TodoItem]) {
     if !crate::mobile_push::enabled() {
         return;
     }

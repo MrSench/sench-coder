@@ -371,7 +371,7 @@ impl App {
             let mut assistant_turns = 0;
             let mut total_chars = 0;
 
-            for item in jcode_tui_messages::display_messages_from_rendered_messages(
+            for item in sench_coder_tui_messages::display_messages_from_rendered_messages(
                 crate::session::render_messages(&session),
             ) {
                 if item.role == "user" {
@@ -586,7 +586,7 @@ pub(super) fn handle_dev_command(app: &mut App, trimmed: &str) -> bool {
                 return true;
             }
             "available" => crate::bus::UpdateStatus::Available {
-                current: jcode_build_meta::version().to_string(),
+                current: sench_coder_build_meta::version().to_string(),
                 latest: simulated_version.to_string(),
             },
             "download" | "downloading" => crate::bus::UpdateStatus::Downloading {

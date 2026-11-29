@@ -176,7 +176,7 @@ fn repeated_external_resume_reuses_the_imported_snapshot() {
         "{\"type\":\"user\",\"uuid\":\"u1\",\"sessionId\":\"cached\",\"message\":{\"role\":\"user\",\"content\":\"hello\"},\"timestamp\":\"2026-07-13T10:00:00Z\"}\n",
     )
     .unwrap();
-    let target = jcode_session_types::ResumeTarget::ClaudeCodeSession {
+    let target = sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
         session_id: "cached".to_string(),
         session_path: transcript.to_string_lossy().to_string(),
     };
@@ -257,7 +257,7 @@ fn ordinary_resume_never_stops_a_live_claude_process() {
         .spawn()
         .unwrap();
     write_live_claude_record(&external.join("sessions"), &claude, "ordinary-live");
-    let target = jcode_session_types::ResumeTarget::ClaudeCodeSession {
+    let target = sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
         session_id: "ordinary-live".to_string(),
         session_path: transcript.to_string_lossy().to_string(),
     };
@@ -265,7 +265,7 @@ fn ordinary_resume_never_stops_a_live_claude_process() {
     let resolved = resolve_resume_target_to_jcode(&target).unwrap();
     assert!(matches!(
         resolved,
-        jcode_session_types::ResumeTarget::JcodeSession { .. }
+        sench_coder_session_types::ResumeTarget::JcodeSession { .. }
     ));
     assert!(claude.try_wait().unwrap().is_none());
 
@@ -300,13 +300,13 @@ fn explicit_takeover_preserves_history_and_stops_only_matching_process() {
         .spawn()
         .unwrap();
     let registry = write_live_claude_record(&external.join("sessions"), &claude, "takeover-live");
-    let target = jcode_session_types::ResumeTarget::ClaudeCodeSession {
+    let target = sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
         session_id: "takeover-live".to_string(),
         session_path: transcript.to_string_lossy().to_string(),
     };
 
     let resolved = take_over_live_claude_session(&target).unwrap();
-    let jcode_session_types::ResumeTarget::JcodeSession { session_id } = resolved else {
+    let sench_coder_session_types::ResumeTarget::JcodeSession { session_id } = resolved else {
         panic!("expected Jcode session");
     };
     assert!(session_id.starts_with("session_"));
@@ -356,7 +356,7 @@ fn takeover_with_no_complete_messages_leaves_claude_running() {
         .spawn()
         .unwrap();
     write_live_claude_record(&external.join("sessions"), &claude, "incomplete-live");
-    let target = jcode_session_types::ResumeTarget::ClaudeCodeSession {
+    let target = sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
         session_id: "incomplete-live".to_string(),
         session_path: transcript.to_string_lossy().to_string(),
     };
@@ -393,7 +393,7 @@ fn takeover_rejects_a_transcript_from_a_different_live_session() {
         .spawn()
         .unwrap();
     write_live_claude_record(&external.join("sessions"), &claude, "live-session");
-    let target = jcode_session_types::ResumeTarget::ClaudeCodeSession {
+    let target = sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
         session_id: "live-session".to_string(),
         session_path: transcript.to_string_lossy().to_string(),
     };
@@ -428,7 +428,7 @@ fn takeover_timeout_preserves_the_staged_jcode_session_after_sigterm() {
         .unwrap();
     std::thread::sleep(std::time::Duration::from_millis(50));
     write_live_claude_record(&external.join("sessions"), &claude, "slow-exit");
-    let target = jcode_session_types::ResumeTarget::ClaudeCodeSession {
+    let target = sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
         session_id: "slow-exit".to_string(),
         session_path: transcript.to_string_lossy().to_string(),
     };
@@ -511,7 +511,7 @@ fn cached_imported_session_preserves_existing_history_verbatim() {
     legacy.save().unwrap();
 
     let resolved =
-        resolve_resume_target_to_jcode(&jcode_session_types::ResumeTarget::CodexSession {
+        resolve_resume_target_to_jcode(&sench_coder_session_types::ResumeTarget::CodexSession {
             session_id: "legacy-tools".to_string(),
             session_path: temp
                 .path()
@@ -522,7 +522,7 @@ fn cached_imported_session_preserves_existing_history_verbatim() {
         .unwrap();
     assert_eq!(
         resolved,
-        jcode_session_types::ResumeTarget::JcodeSession {
+        sench_coder_session_types::ResumeTarget::JcodeSession {
             session_id: imported_id.clone(),
         }
     );
@@ -932,7 +932,7 @@ fn test_resolve_resume_target_to_jcode_imports_codex_session() {
         .unwrap();
 
     let resolved =
-        resolve_resume_target_to_jcode(&jcode_session_types::ResumeTarget::CodexSession {
+        resolve_resume_target_to_jcode(&sench_coder_session_types::ResumeTarget::CodexSession {
             session_id: "codex-resolve-test".to_string(),
             session_path: codex_dir
                 .join("rollout.jsonl")
@@ -943,7 +943,7 @@ fn test_resolve_resume_target_to_jcode_imports_codex_session() {
 
     assert_eq!(
         resolved,
-        jcode_session_types::ResumeTarget::JcodeSession {
+        sench_coder_session_types::ResumeTarget::JcodeSession {
             session_id: imported_codex_session_id("codex-resolve-test"),
         }
     );
@@ -976,7 +976,7 @@ fn test_resolve_resume_target_to_jcode_imports_claude_code_session() {
         .unwrap();
 
     let resolved =
-        resolve_resume_target_to_jcode(&jcode_session_types::ResumeTarget::ClaudeCodeSession {
+        resolve_resume_target_to_jcode(&sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
             session_id: "claude-resolve-test".to_string(),
             session_path: transcript_path.to_string_lossy().to_string(),
         })
@@ -985,7 +985,7 @@ fn test_resolve_resume_target_to_jcode_imports_claude_code_session() {
     let imported_id = imported_claude_code_session_id("claude-resolve-test");
     assert_eq!(
         resolved,
-        jcode_session_types::ResumeTarget::JcodeSession {
+        sench_coder_session_types::ResumeTarget::JcodeSession {
             session_id: imported_id.clone(),
         }
     );
@@ -993,7 +993,7 @@ fn test_resolve_resume_target_to_jcode_imports_claude_code_session() {
     // The id the picker would also derive via `imported_session_id_for_target`
     // must match the snapshot actually written to disk.
     assert_eq!(
-        imported_session_id_for_target(&jcode_session_types::ResumeTarget::ClaudeCodeSession {
+        imported_session_id_for_target(&sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
             session_id: "claude-resolve-test".to_string(),
             session_path: transcript_path.to_string_lossy().to_string(),
         }),
@@ -1058,14 +1058,14 @@ fn test_reimporting_claude_session_preserves_jcode_continuation() {
 
     // Re-selecting the external entry re-enters import; the continuation must survive.
     let resumed =
-        resolve_resume_target_to_jcode(&jcode_session_types::ResumeTarget::ClaudeCodeSession {
+        resolve_resume_target_to_jcode(&sench_coder_session_types::ResumeTarget::ClaudeCodeSession {
             session_id: "claude-continued".to_string(),
             session_path: transcript_path.to_string_lossy().to_string(),
         })
         .unwrap();
     assert_eq!(
         resumed,
-        jcode_session_types::ResumeTarget::JcodeSession {
+        sench_coder_session_types::ResumeTarget::JcodeSession {
             session_id: imported_id.clone(),
         }
     );
@@ -1134,7 +1134,7 @@ fn test_import_cursor_session_creates_jcode_snapshot() {
 
     // Resolving the resume target should import and remap to the jcode snapshot.
     let resumed = crate::import::resolve_resume_target_to_jcode(
-        &jcode_session_types::ResumeTarget::CursorSession {
+        &sench_coder_session_types::ResumeTarget::CursorSession {
             session_id: session_id.to_string(),
             session_path: transcript_path.to_string_lossy().to_string(),
         },
@@ -1142,7 +1142,7 @@ fn test_import_cursor_session_creates_jcode_snapshot() {
     .unwrap();
     assert_eq!(
         resumed,
-        jcode_session_types::ResumeTarget::JcodeSession {
+        sench_coder_session_types::ResumeTarget::JcodeSession {
             session_id: imported_cursor_session_id(session_id),
         }
     );

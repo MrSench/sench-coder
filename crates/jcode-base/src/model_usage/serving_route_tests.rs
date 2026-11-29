@@ -1,7 +1,7 @@
 //! Differential oracle and paired benchmark for serving_route.
 use super::*;
 use crate::message::{Message, ToolDefinition};
-use jcode_provider_core::EventStream;
+use sench_coder_provider_core::EventStream;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -56,7 +56,7 @@ impl Provider for Probe {
 fn old(provider: &dyn Provider, selected_method: Option<&str>) -> Option<ModelRoute> {
     let model = provider.model();
     let display = provider.display_name();
-    let provider_name = jcode_provider_core::normalize_model_route_provider_label(provider.name());
+    let provider_name = sench_coder_provider_core::normalize_model_route_provider_label(provider.name());
     let expected_method = match (
         provider_name.as_str(),
         provider.active_resolved_credential(),
@@ -84,7 +84,7 @@ fn old(provider: &dyn Provider, selected_method: Option<&str>) -> Option<ModelRo
             let same_provider = if let Some(pin) = pin.as_ref() {
                 route.api_method_kind().is_openrouter() && route.provider.eq_ignore_ascii_case(pin)
             } else {
-                jcode_provider_core::model_route_provider_labels_match(&route.provider, &display)
+                sench_coder_provider_core::model_route_provider_labels_match(&route.provider, &display)
             };
             same_model
                 && same_provider

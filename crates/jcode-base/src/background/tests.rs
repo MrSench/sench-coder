@@ -48,7 +48,7 @@ async fn assert_adopted_owner_cancelled(reload: bool) -> Result<()> {
     let handle = tokio::spawn(async move {
         let _owner = owner;
         std::future::pending::<()>().await;
-        Ok(jcode_tool_types::ToolOutput::new("unreachable"))
+        Ok(sench_coder_tool_types::ToolOutput::new("unreachable"))
     });
     let info = manager.adopt("agentgrep", "cancel-owner", handle).await;
     if reload {
@@ -74,7 +74,7 @@ async fn cancel_publishes_background_task_completed_event() -> Result<()> {
     let mut rx = Bus::global().subscribe();
     let handle = tokio::spawn(async move {
         std::future::pending::<()>().await;
-        Ok(jcode_tool_types::ToolOutput::new("unreachable"))
+        Ok(sench_coder_tool_types::ToolOutput::new("unreachable"))
     });
     let info = manager.adopt("bash", "cancel-bus-event", handle).await;
     assert!(manager.cancel(&info.task_id).await?);
@@ -108,7 +108,7 @@ async fn adopted_task_output_exists_while_running_and_is_replaced_on_completion(
     let (finish_tx, finish_rx) = tokio::sync::oneshot::channel();
     let handle = tokio::spawn(async move {
         finish_rx.await?;
-        Ok(jcode_tool_types::ToolOutput::new("complete output\n"))
+        Ok(sench_coder_tool_types::ToolOutput::new("complete output\n"))
     });
 
     let info = manager
@@ -193,7 +193,7 @@ async fn delivery_subscription_serializes_with_spawn_and_adopt_completion() -> R
             let info = if adopted {
                 let handle = tokio::spawn(async move {
                     finish_rx.await?;
-                    Ok(jcode_tool_types::ToolOutput::new("done"))
+                    Ok(sench_coder_tool_types::ToolOutput::new("done"))
                 });
                 manager
                     .adopt_with_options("bash", None, "delivery-race", false, false, handle)
@@ -1045,7 +1045,7 @@ async fn sweep_counts_tasks_and_skips_settled_files() -> Result<()> {
 
     let handle = tokio::spawn(async move {
         std::future::pending::<()>().await;
-        Ok(jcode_tool_types::ToolOutput::new("unreachable"))
+        Ok(sench_coder_tool_types::ToolOutput::new("unreachable"))
     });
     let info = manager.adopt("bash", "session-count", handle).await;
     // Output files and unrelated files in the directory are not tasks.

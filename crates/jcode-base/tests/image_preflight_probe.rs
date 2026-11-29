@@ -7,7 +7,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::hint::black_box;
 
-pub use jcode_base::image_normalize;
+pub use sench_coder_base::image_normalize;
 #[path = "../src/provider/image_clamp.rs"]
 #[allow(dead_code)]
 mod image_clamp;

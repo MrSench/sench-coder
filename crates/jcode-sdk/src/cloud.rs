@@ -6,14 +6,14 @@
 //! binary: it builds unchanged for iOS.
 //!
 //! ```no_run
-//! use jcode_sdk::cloud::CloudClient;
+//! use sench_coder_sdk::cloud::CloudClient;
 //! let cloud = CloudClient::new("my-app");
 //! let token = cloud.start_email_login("me@example.com")?;
 //! let account = cloud.verify_email_login(&token, "123456")?;
 //! # let key_public_openssh = String::new();
 //! let target = cloud.wait_for_host(&account, &key_public_openssh, &|m| println!("{m}"), &|| false)?;
 //! println!("{}@{}:{}", target.user, target.address, target.port);
-//! # Ok::<(), jcode_sdk::Error>(())
+//! # Ok::<(), sench_coder_sdk::Error>(())
 //! ```
 //!
 //! With the `ssh-native` feature, [`connect`] does the whole thing (fresh key,

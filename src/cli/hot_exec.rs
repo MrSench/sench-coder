@@ -156,7 +156,7 @@ pub fn hot_update(session_id: &str) -> Result<()> {
 
     match update::check_for_update_blocking() {
         Ok(Some(release)) => {
-            let current = jcode_build_meta::version();
+            let current = sench_coder_build_meta::version();
             super::output::print_centered(&format!(
                 "Update available: {} -> {}",
                 current, release.tag_name
@@ -212,7 +212,7 @@ pub fn hot_update(session_id: &str) -> Result<()> {
             }
             super::output::print_centered(&format!(
                 "Already up to date ({})",
-                jcode_build_meta::version()
+                sench_coder_build_meta::version()
             ));
         }
         Err(e) => {
@@ -443,7 +443,7 @@ pub fn run_update(channel: Option<&str>, set_channel_only: bool) -> Result<()> {
         Ok(Some(release)) => {
             super::output::print_centered(&format!(
                 "Downloading {} \u{2192} {}...",
-                jcode_build_meta::version(),
+                sench_coder_build_meta::version(),
                 release.tag_name
             ));
             let _path =
@@ -469,7 +469,7 @@ pub fn run_update(channel: Option<&str>, set_channel_only: bool) -> Result<()> {
             }
             super::output::print_centered(&format!(
                 "Already up to date ({})",
-                jcode_build_meta::version()
+                sench_coder_build_meta::version()
             ));
         }
         Err(e) => {

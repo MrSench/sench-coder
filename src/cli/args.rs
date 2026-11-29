@@ -34,7 +34,7 @@ pub(crate) enum ProviderAuthArg {
 
 #[derive(Parser, Debug)]
 #[command(name = "jcode")]
-#[command(version = jcode_build_meta::version())]
+#[command(version = sench_coder_build_meta::version())]
 #[command(about = "Sench Coder: A coding agent using Claude Max or ChatGPT Pro subscriptions")]
 pub(crate) struct Args {
     /// Experimental voice conversation mode with local spoken replies

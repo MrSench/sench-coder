@@ -208,8 +208,8 @@ impl Provider for AccountFailoverProvider {
         "claude-opus-5-5".into()
     }
 
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        Some(jcode_provider_core::ResolvedCredential::Oauth)
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        Some(sench_coder_provider_core::ResolvedCredential::Oauth)
     }
 
     fn oauth_account_label(&self) -> Option<String> {

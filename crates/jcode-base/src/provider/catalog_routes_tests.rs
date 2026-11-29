@@ -84,7 +84,7 @@ fn saved_account_catalogs_keep_work_personal_and_named_accounts_separate() {
             !routes
                 .iter()
                 .any(|route| route.api_method == format!("openai-oauth@{label}")
-                    && jcode_provider_core::is_openai_api_only_pro_model(&route.model))
+                    && sench_coder_provider_core::is_openai_api_only_pro_model(&route.model))
         );
     }
     let fast = simplified_model_routes_for_picker(
@@ -187,16 +187,16 @@ impl EnvGuard {
         let jcode_home = std::env::var_os("JCODE_HOME").expect("JCODE_HOME set");
         let cache_dir = std::path::PathBuf::from(jcode_home).join("cache");
         std::fs::create_dir_all(&cache_dir).expect("create cache dir");
-        let cache = jcode_provider_openrouter::DiskCache {
-            cached_at: jcode_provider_openrouter::current_unix_secs().expect("current unix time"),
+        let cache = sench_coder_provider_openrouter::DiskCache {
+            cached_at: sench_coder_provider_openrouter::current_unix_secs().expect("current unix time"),
             source_api_base: Some(source_api_base.to_string()),
             models: model_ids
                 .iter()
-                .map(|id| jcode_provider_openrouter::ModelInfo {
+                .map(|id| sench_coder_provider_openrouter::ModelInfo {
                     id: (*id).to_string(),
                     name: String::new(),
                     context_length: None,
-                    pricing: jcode_provider_openrouter::ModelPricing::default(),
+                    pricing: sench_coder_provider_openrouter::ModelPricing::default(),
                     created: None,
                     ..Default::default()
                 })
@@ -246,7 +246,7 @@ fn named_provider_profile_model_routes_to_its_own_profile() {
     assert!(!route.api_method.starts_with("copilot"));
     assert!(matches!(
         route.api_method_kind(),
-        jcode_provider_core::ModelRouteApiMethod::OpenAiCompatible { .. }
+        sench_coder_provider_core::ModelRouteApiMethod::OpenAiCompatible { .. }
     ));
 }
 
@@ -518,16 +518,16 @@ fn save_openrouter_catalog_cache(model_ids: &[&str]) {
     let jcode_home = std::env::var_os("JCODE_HOME").expect("JCODE_HOME set");
     let cache_dir = std::path::PathBuf::from(jcode_home).join("cache");
     std::fs::create_dir_all(&cache_dir).expect("create cache dir");
-    let cache = jcode_provider_openrouter::DiskCache {
-        cached_at: jcode_provider_openrouter::current_unix_secs().expect("current unix time"),
+    let cache = sench_coder_provider_openrouter::DiskCache {
+        cached_at: sench_coder_provider_openrouter::current_unix_secs().expect("current unix time"),
         source_api_base: None,
         models: model_ids
             .iter()
-            .map(|id| jcode_provider_openrouter::ModelInfo {
+            .map(|id| sench_coder_provider_openrouter::ModelInfo {
                 id: (*id).to_string(),
                 name: String::new(),
                 context_length: None,
-                pricing: jcode_provider_openrouter::ModelPricing::default(),
+                pricing: sench_coder_provider_openrouter::ModelPricing::default(),
                 created: None,
                 ..Default::default()
             })

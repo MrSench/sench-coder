@@ -10,7 +10,7 @@
 //! [`ContentBlock::ProviderNative`] items under [`PROVIDER_NATIVE_GEMINI`].
 
 use crate::gemini_compatible_schema;
-use jcode_message_types::{ContentBlock, Message, Role, ToolCall, ToolDefinition};
+use sench_coder_message_types::{ContentBlock, Message, Role, ToolCall, ToolDefinition};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;

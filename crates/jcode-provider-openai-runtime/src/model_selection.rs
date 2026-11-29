@@ -14,7 +14,7 @@ impl OpenAIProvider {
         }
         let scope = self.catalog_scope();
         if !is_chatgpt_web_model(model)
-            && !jcode_base::provider::known_openai_model_ids_for_scope(&scope)
+            && !sench_coder_base::provider::known_openai_model_ids_for_scope(&scope)
                 .iter()
                 .any(|known| known == model)
         {
@@ -23,13 +23,13 @@ impl OpenAIProvider {
                 model,
             );
         }
-        let availability = jcode_base::provider::model_availability_for_scope(&scope, model);
+        let availability = sench_coder_base::provider::model_availability_for_scope(&scope, model);
         if !is_chatgpt_web_model(model)
             && availability.state
-                == jcode_base::provider::AccountModelAvailabilityState::Unavailable
+                == sench_coder_base::provider::AccountModelAvailabilityState::Unavailable
         {
             let detail =
-                jcode_base::provider::format_account_model_availability_detail(&availability)
+                sench_coder_base::provider::format_account_model_availability_detail(&availability)
                     .unwrap_or_else(|| "not available for your account".to_string());
             anyhow::bail!(
                 "The '{}' model is not available for your account right now ({}). \
@@ -42,7 +42,7 @@ impl OpenAIProvider {
         // tokens. If the loaded credential is OAuth-shaped, switch to the
         // platform API key now so selecting the model from the picker just
         // works instead of failing at request time with a backend rejection.
-        if jcode_provider_core::is_openai_api_only_pro_model(model) {
+        if sench_coder_provider_core::is_openai_api_only_pro_model(model) {
             let is_chatgpt_shaped = self
                 .credentials
                 .try_read()
@@ -63,7 +63,7 @@ impl OpenAIProvider {
         if let Ok(mut current) = self.model.try_write() {
             let changed = current.as_str() != model;
             *current = model.to_string();
-            jcode_base::provider::clear_model_unavailable_for_scope(&self.catalog_scope(), model);
+            sench_coder_base::provider::clear_model_unavailable_for_scope(&self.catalog_scope(), model);
             drop(current);
             if changed {
                 self.clear_persistent_ws_try("manual OpenAI model change reset the response chain");

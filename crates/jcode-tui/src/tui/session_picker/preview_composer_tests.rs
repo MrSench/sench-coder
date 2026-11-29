@@ -90,7 +90,7 @@ fn preview_composer_matches_live_wrapper_styles_and_narrow_width_behavior() {
                         width as usize - 3,
                         "9",
                         "> ",
-                        jcode_tui_style::theme::user_color(),
+                        sench_coder_tui_style::theme::user_color(),
                         3,
                     );
                     frame.render_widget(Paragraph::new(lines), area);

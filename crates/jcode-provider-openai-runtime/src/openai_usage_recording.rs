@@ -1,6 +1,6 @@
 //! Observe terminal usage at the transport, never at the TUI consumer.
 use super::*;
-use jcode_base::auth::codex::OpenAiAccount;
+use sench_coder_base::auth::codex::OpenAiAccount;
 
 pub(super) struct OAuthUsageRecorder {
     label: Option<String>,
@@ -32,14 +32,14 @@ fn credential_label(creds: &CodexCredentials, accounts: &[OpenAiAccount]) -> Opt
 impl OAuthUsageRecorder {
     pub(super) fn capture(creds: &CodexCredentials, request: &Value) -> Self {
         let label = if OpenAIProvider::is_chatgpt_mode(creds) {
-            jcode_base::auth::codex::list_accounts()
+            sench_coder_base::auth::codex::list_accounts()
                 .ok()
                 .and_then(|accounts| credential_label(creds, &accounts))
         } else {
             None
         };
         if label.is_none() && OpenAIProvider::is_chatgpt_mode(creds) {
-            jcode_base::logging::warn(
+            sench_coder_base::logging::warn(
                 "ChatGPT usage not recorded: request credential could not be attributed to a unique account",
             );
         }
@@ -79,7 +79,7 @@ impl OAuthUsageRecorder {
         // Wait for durability before forwarding terminal usage. Blocking file IO
         // runs outside the async executor and survives a disconnected TUI.
         if let Err(error) = tokio::task::spawn_blocking(move || {
-            jcode_base::provider_activity::record_openai_oauth_usage(
+            sench_coder_base::provider_activity::record_openai_oauth_usage(
                 &label,
                 &model,
                 tier.as_deref(),
@@ -90,7 +90,7 @@ impl OAuthUsageRecorder {
         })
         .await
         {
-            jcode_base::logging::warn(&format!("ChatGPT usage recorder task failed: {error}"));
+            sench_coder_base::logging::warn(&format!("ChatGPT usage recorder task failed: {error}"));
         }
     }
 }
@@ -157,10 +157,10 @@ mod tests {
 
     #[tokio::test]
     async fn terminal_usage_recorded_once_before_delivery() {
-        let _lock = jcode_base::storage::lock_test_env();
+        let _lock = sench_coder_base::storage::lock_test_env();
         let temp = tempfile::tempdir().unwrap();
         let old = std::env::var_os("JCODE_HOME");
-        jcode_base::env::set_var("JCODE_HOME", temp.path());
+        sench_coder_base::env::set_var("JCODE_HOME", temp.path());
         let mut recorder = OAuthUsageRecorder {
             label: Some("captured".into()),
             model: "gpt-5.5".into(),
@@ -187,16 +187,16 @@ mod tests {
         for event in pending {
             recorder.observe(&event).await;
         }
-        let rows = jcode_base::provider_activity::openai_oauth_usage_summary("captured");
+        let rows = sench_coder_base::provider_activity::openai_oauth_usage_summary("captured");
         assert!(
             rows[1].1.contains("100 in · 20 out · 40 cached"),
             "{rows:?}"
         );
         assert!(!temp.path().join("provider_activity.json").exists());
         if let Some(old) = old {
-            jcode_base::env::set_var("JCODE_HOME", old);
+            sench_coder_base::env::set_var("JCODE_HOME", old);
         } else {
-            jcode_base::env::remove_var("JCODE_HOME");
+            sench_coder_base::env::remove_var("JCODE_HOME");
         }
     }
 }

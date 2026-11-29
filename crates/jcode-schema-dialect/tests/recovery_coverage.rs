@@ -7,7 +7,7 @@
 //! provider dialect at once so a route without recovery is a failing test
 //! instead of a discovery during an outage.
 
-use jcode_schema_dialect::{RecoveryAction, quirks, registry};
+use sench_coder_schema_dialect::{RecoveryAction, quirks, registry};
 
 /// Providers whose runtime calls `recover_from_error`, so a construct the
 /// provider rejects is learned and retried instead of failing the turn.
@@ -76,7 +76,7 @@ fn each_recovering_dialect_learns_retries_once_then_refuses_to_loop() {
             id
         );
 
-        match jcode_schema_dialect::recover_from_error(&rejection, spec) {
+        match sench_coder_schema_dialect::recover_from_error(&rejection, spec) {
             RecoveryAction::RetryWithoutConstruct { description } => assert!(
                 description.contains("vendorThing"),
                 "dialect `{id}` must name what it learned: {description}"
@@ -96,7 +96,7 @@ fn each_recovering_dialect_learns_retries_once_then_refuses_to_loop() {
         // And the same rejection again must not retry forever.
         assert!(
             matches!(
-                jcode_schema_dialect::recover_from_error(&rejection, spec),
+                sench_coder_schema_dialect::recover_from_error(&rejection, spec),
                 RecoveryAction::Unrecoverable { .. }
             ),
             "dialect `{id}` would retry the same construct in a loop"
@@ -119,7 +119,7 @@ fn no_dialect_absorbs_a_load_bearing_rejection() {
                          required fields ['label'] are not defined in the schema properties";
         assert!(
             matches!(
-                jcode_schema_dialect::recover_from_error(rejection, spec),
+                sench_coder_schema_dialect::recover_from_error(rejection, spec),
                 RecoveryAction::Unrecoverable { .. }
             ),
             "dialect `{}` would strip a load-bearing keyword to force a success",
@@ -143,7 +143,7 @@ fn no_dialect_treats_an_operational_failure_as_a_schema_rejection() {
     for spec in registry::ALL {
         for message in operational {
             assert_eq!(
-                jcode_schema_dialect::recover_from_error(message, spec),
+                sench_coder_schema_dialect::recover_from_error(message, spec),
                 RecoveryAction::NotSchemaRelated,
                 "dialect `{}` misread an operational failure as a schema rejection: {message}",
                 spec.id

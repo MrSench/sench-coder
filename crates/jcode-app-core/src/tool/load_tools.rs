@@ -9,7 +9,7 @@
 use super::{Tool, ToolContext, ToolOutput};
 use anyhow::Result;
 use async_trait::async_trait;
-use jcode_message_types::ToolDefinition;
+use sench_coder_message_types::ToolDefinition;
 use serde::Deserialize;
 use serde_json::{Value, json};
 

@@ -1,1 +1,1 @@
-pub use jcode_setup_hints::*;
+pub use sench_coder_setup_hints::*;

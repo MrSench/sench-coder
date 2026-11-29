@@ -206,9 +206,9 @@ pub(in super::super) fn file_activity_stack_message(
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ");
-    let content = jcode_tui_messages::encode_collapsible_swarm_content(&tldr, &body);
+    let content = sench_coder_tui_messages::encode_collapsible_swarm_content(&tldr, &body);
     let content = if expanded {
-        jcode_tui_messages::toggle_collapsible_swarm_content(&content).unwrap_or(content)
+        sench_coder_tui_messages::toggle_collapsible_swarm_content(&content).unwrap_or(content)
     } else {
         content
     };
@@ -228,7 +228,7 @@ pub(in super::super) fn swarm_delivery_display_message(
         return Some(crate::tui::DisplayMessage::swarm(
             format!("Swarm · {}", notice.sender),
             completion_notice_content(trimmed, None)
-                .unwrap_or_else(|| jcode_tui_messages::collapse_long_swarm_content(trimmed)),
+                .unwrap_or_else(|| sench_coder_tui_messages::collapse_long_swarm_content(trimmed)),
         ));
     } else if let Some(rest) = trimmed.strip_prefix("Cross-swarm DM from ") {
         let (sender, body) = rest.split_once(": ")?;
@@ -259,6 +259,6 @@ pub(in super::super) fn swarm_delivery_display_message(
     }
     Some(crate::tui::DisplayMessage::swarm(
         title,
-        jcode_tui_messages::collapse_long_swarm_content(body),
+        sench_coder_tui_messages::collapse_long_swarm_content(body),
     ))
 }

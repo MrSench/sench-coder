@@ -2,7 +2,7 @@
 //!
 //! Masked secret entry and Unicode QR rendering are interactive terminal
 //! concerns, so they live here rather than in the shared runtime. The CLI wires
-//! them into `jcode_base::auth::login_ui` at startup. Test with
+//! them into `sench_coder_base::auth::login_ui` at startup. Test with
 //! `justrust test -p jcode-terminal-prompt`.
 
 pub mod qr;

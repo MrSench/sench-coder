@@ -239,7 +239,7 @@ fn canonical_byte_ranges_match_with_borrowed_components() {
 #[test]
 fn canonical_logger_preserves_legacy_baseline_snapshot() {
     let (payload, items, system, tools) = provider_fixture(2);
-    let context = jcode_logging::current_context_snapshot();
+    let context = sench_coder_logging::current_context_snapshot();
     let key = format!(
         "{}\u{1f}fingerprint-test\u{1f}fixture-model\u{1f}snapshot-equivalence",
         context.session.as_deref().unwrap_or("no-session")

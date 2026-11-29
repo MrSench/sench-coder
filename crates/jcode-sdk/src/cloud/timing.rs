@@ -28,7 +28,7 @@ pub(super) fn record(
         "[CLOUD_TIMING] stage={stage} operation={operation} outcome={outcome} duration_ms={}",
         elapsed.as_millis()
     );
-    jcode_logging::info(&line);
+    sench_coder_logging::info(&line);
     #[cfg(test)]
     EVENTS.with(|events| events.borrow_mut().push(line));
 }

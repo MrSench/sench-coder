@@ -12,8 +12,8 @@ pub(super) fn openai_compatible_profile_catalog_cache_is_stale(cached_at: u64, n
 pub(crate) fn cached_live_models_for_openai_compatible_profile(
     resolved: &crate::provider_catalog::ResolvedOpenAiCompatibleProfile,
 ) -> Option<(Vec<String>, bool)> {
-    let cache = jcode_provider_openrouter::load_disk_cache_entry_for_namespace(&resolved.id)?;
-    let cache_is_stale = jcode_provider_openrouter::current_unix_secs()
+    let cache = sench_coder_provider_openrouter::load_disk_cache_entry_for_namespace(&resolved.id)?;
+    let cache_is_stale = sench_coder_provider_openrouter::current_unix_secs()
         .map(|now| openai_compatible_profile_catalog_cache_is_stale(cache.cached_at, now))
         .unwrap_or(false);
     let source_api_base = cache
@@ -108,7 +108,7 @@ pub(super) fn standard_openrouter_profile_configured() -> bool {
 }
 
 pub(super) fn configured_standard_openrouter_profile_routes() -> Vec<ModelRoute> {
-    let Some(cache) = jcode_provider_openrouter::load_disk_cache_entry_for_namespace("openrouter")
+    let Some(cache) = sench_coder_provider_openrouter::load_disk_cache_entry_for_namespace("openrouter")
     else {
         return Vec::new();
     };

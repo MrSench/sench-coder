@@ -6,8 +6,8 @@ async fn live_openai_catalog_lists_gpt_5_4_family() -> Result<()> {
         return Ok(());
     };
 
-    jcode_base::provider::populate_context_limits(catalog.context_limits.clone());
-    jcode_base::provider::populate_account_models(catalog.available_models.clone());
+    sench_coder_base::provider::populate_context_limits(catalog.context_limits.clone());
+    sench_coder_base::provider::populate_account_models(catalog.available_models.clone());
 
     assert!(
         catalog
@@ -18,7 +18,7 @@ async fn live_openai_catalog_lists_gpt_5_4_family() -> Result<()> {
         catalog.available_models
     );
     assert!(
-        jcode_base::provider::known_openai_model_ids()
+        sench_coder_base::provider::known_openai_model_ids()
             .iter()
             .any(|model| model == "gpt-5.4"),
         "expected GPT-5.4 in display model list"
@@ -31,7 +31,7 @@ async fn live_openai_catalog_lists_gpt_5_4_family() -> Result<()> {
         .unwrap_or_default()
         >= 1_000_000;
     assert_eq!(
-        jcode_base::provider::known_openai_model_ids()
+        sench_coder_base::provider::known_openai_model_ids()
             .iter()
             .any(|model| model == "gpt-5.4[1m]"),
         reports_long_context,
@@ -48,8 +48,8 @@ async fn live_openai_gpt_5_4_and_fast_requests_succeed() -> Result<()> {
         eprintln!("skipping live OpenAI response test: no real OAuth credentials");
         return Ok(());
     };
-    jcode_base::provider::populate_context_limits(catalog.context_limits.clone());
-    jcode_base::provider::populate_account_models(catalog.available_models.clone());
+    sench_coder_base::provider::populate_context_limits(catalog.context_limits.clone());
+    sench_coder_base::provider::populate_account_models(catalog.available_models.clone());
 
     let Some(plain_response) = live_openai_smoke("gpt-5.4", "JCODE_GPT54_OK").await? else {
         eprintln!("skipping live OpenAI response test: no real OAuth credentials");
@@ -79,7 +79,7 @@ async fn live_openai_gpt_5_4_and_fast_requests_succeed() -> Result<()> {
         );
     }
 
-    if jcode_base::provider::known_openai_model_ids()
+    if sench_coder_base::provider::known_openai_model_ids()
         .iter()
         .any(|model| model == "gpt-5.4[1m]")
     {
@@ -296,7 +296,7 @@ fn test_websocket_first_activity_payload_counts_typed_control_events() {
 #[test]
 fn test_websocket_completion_timeout_is_long_enough_for_reasoning() {
     let timeout = std::hint::black_box(
-        jcode_provider_openai::websocket_health::WEBSOCKET_COMPLETION_TIMEOUT_SECS,
+        sench_coder_provider_openai::websocket_health::WEBSOCKET_COMPLETION_TIMEOUT_SECS,
     );
     assert!(
         timeout >= 120,
@@ -381,7 +381,7 @@ fn test_websocket_next_activity_timeout_resets_after_api_activity() {
         .expect("idle timeout should use last activity, not total request age");
     assert!(
         remaining
-            >= jcode_provider_openai::websocket_health::WEBSOCKET_COMPLETION_TIMEOUT_SECS
+            >= sench_coder_provider_openai::websocket_health::WEBSOCKET_COMPLETION_TIMEOUT_SECS
                 .saturating_sub(3),
         "expected full idle budget to reset after activity, got {remaining}"
     );
@@ -503,7 +503,7 @@ async fn test_record_websocket_success_clears_normalized_keys() {
 
 #[tokio::test]
 async fn persistent_ws_does_not_reuse_response_cancelled_before_completion() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
         .expect("bind test websocket listener");
@@ -575,7 +575,7 @@ async fn persistent_ws_does_not_reuse_response_cancelled_before_completion() {
 
 #[tokio::test]
 async fn persistent_ws_rejects_identity_changed_by_another_fork() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let (state, server) = test_persistent_ws_state().await;
     let persistent_ws = Arc::new(Mutex::new(Some(state)));
     let mut credentials = prewarm_test_credentials();
@@ -603,7 +603,7 @@ async fn persistent_ws_rejects_identity_changed_by_another_fork() {
 
 #[tokio::test]
 async fn persistent_ws_rechecks_identity_after_presend_backpressure() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let (state, server) = test_persistent_ws_state().await;
     let persistent_ws = Arc::new(Mutex::new(Some(state)));
     let credentials = Arc::new(RwLock::new(prewarm_test_credentials()));

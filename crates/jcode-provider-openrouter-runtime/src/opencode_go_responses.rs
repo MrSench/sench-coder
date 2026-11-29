@@ -7,7 +7,7 @@
 
 use bytes::Bytes;
 use futures::Stream;
-use jcode_message_types::{
+use sench_coder_message_types::{
     ContentBlock, Message, Role, StreamEvent, ToolDefinition, sanitize_tool_id,
 };
 use serde_json::Value;

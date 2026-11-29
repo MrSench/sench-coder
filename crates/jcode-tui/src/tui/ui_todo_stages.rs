@@ -361,7 +361,7 @@ pub(crate) const LIVE_DOT_SENTINEL: &str = "\u{25CD}";
 
 /// Worker states that mean the agent is actively running right now.
 fn is_live_status(status: &str) -> bool {
-    jcode_tui_render::swarm_gallery::is_active_status(status)
+    sench_coder_tui_render::swarm_gallery::is_active_status(status)
 }
 
 /// No tool event or token for this long reads as "quiet" (amber).
@@ -584,7 +584,7 @@ fn agent_note(agent: &TodoCardAgent, todos: &[&crate::todo::TodoItem]) -> String
         if !note.is_empty() {
             note.push_str(" · ");
         }
-        note.push_str(&jcode_tui_render::swarm_gallery::humanize_age(age));
+        note.push_str(&sench_coder_tui_render::swarm_gallery::humanize_age(age));
     }
     note
 }
@@ -762,7 +762,7 @@ fn lane_note_spans(
         if let Some(age) = agent.wait_age_secs.filter(|age| *age >= 2) {
             note.push_str(&format!(
                 " · {}",
-                jcode_tui_render::swarm_gallery::humanize_age(age)
+                sench_coder_tui_render::swarm_gallery::humanize_age(age)
             ));
         }
         return vec![Span::styled(note, Style::default().fg(rgb(225, 165, 90)))];
@@ -786,7 +786,7 @@ fn lane_note_spans(
             spans.push(Span::styled(
                 format!(
                     "quiet {}",
-                    jcode_tui_render::swarm_gallery::humanize_age(age)
+                    sench_coder_tui_render::swarm_gallery::humanize_age(age)
                 ),
                 Style::default().fg(rgb(225, 165, 90)),
             ));
@@ -794,7 +794,7 @@ fn lane_note_spans(
             spans.push(Span::styled(
                 format!(
                     "{sep}{}",
-                    jcode_tui_render::swarm_gallery::humanize_age(age)
+                    sench_coder_tui_render::swarm_gallery::humanize_age(age)
                 ),
                 meta,
             ));
@@ -987,7 +987,7 @@ pub(crate) fn todo_wait_note(
     let mut note = reason.to_string();
     if let Some(age) = agent.wait_age_secs.filter(|age| *age >= 2) {
         note.push_str(" · ");
-        note.push_str(&jcode_tui_render::swarm_gallery::humanize_age(age));
+        note.push_str(&sench_coder_tui_render::swarm_gallery::humanize_age(age));
     }
     Some(note)
 }

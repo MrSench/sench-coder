@@ -150,17 +150,17 @@ pub fn default_route_for_key(key: &str) -> Option<&'static str> {
 /// the new route, so it is cleared and the provider's own default applies.
 fn model_for_route(model: Option<&str>, route: &str) -> Option<String> {
     let model = model?.trim();
-    let target = jcode_provider_core::AuthRoute::parse(route)?.active_provider();
+    let target = sench_coder_provider_core::AuthRoute::parse(route)?.active_provider();
     let (provider, bare) =
-        match jcode_provider_core::selection::explicit_model_provider_prefix(model) {
+        match sench_coder_provider_core::selection::explicit_model_provider_prefix(model) {
             Some((provider, _, bare)) => (Some(provider), bare),
             None => (None, model),
         };
     let vendor = provider.or_else(|| {
         if bare.starts_with("claude") {
-            Some(jcode_provider_core::ActiveProvider::Claude)
+            Some(sench_coder_provider_core::ActiveProvider::Claude)
         } else if bare.starts_with("gpt") || bare.starts_with("o3") || bare.starts_with("o4") {
-            Some(jcode_provider_core::ActiveProvider::OpenAI)
+            Some(sench_coder_provider_core::ActiveProvider::OpenAI)
         } else {
             None
         }
@@ -173,8 +173,8 @@ fn model_for_route(model: Option<&str>, route: &str) -> Option<String> {
 pub fn same_route(a: &str, b: &str) -> bool {
     let (a, b) = (a.trim(), b.trim());
     match (
-        jcode_provider_core::AuthRoute::parse(a),
-        jcode_provider_core::AuthRoute::parse(b),
+        sench_coder_provider_core::AuthRoute::parse(a),
+        sench_coder_provider_core::AuthRoute::parse(b),
     ) {
         (Some(a), Some(b)) => a == b,
         _ => a.eq_ignore_ascii_case(b),
@@ -298,7 +298,7 @@ pub fn apply_default_account(key: &str) -> Result<bool> {
     {
         // Only prefixed routes can carry the model across. Other providers
         // keep a bare model id only when it is not pinned to another vendor.
-        let model = if jcode_provider_core::AuthRoute::parse(route).is_some() {
+        let model = if sench_coder_provider_core::AuthRoute::parse(route).is_some() {
             model_for_route(cfg.provider.default_model.as_deref(), route)
         } else {
             None

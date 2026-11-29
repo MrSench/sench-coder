@@ -55,8 +55,8 @@ impl Provider for BoundSavedAccountProvider {
     fn oauth_account_label(&self) -> Option<String> {
         Some("work".to_string())
     }
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        Some(jcode_provider_core::ResolvedCredential::Oauth)
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        Some(sench_coder_provider_core::ResolvedCredential::Oauth)
     }
     fn fork(&self) -> Arc<dyn Provider> {
         Arc::new(Self)
@@ -463,10 +463,10 @@ impl Provider for NativeAutoCompactionProvider {
         &self,
         prompt: &str,
         system: &str,
-    ) -> Result<(String, jcode_provider_core::SimpleCompletionUsage)> {
+    ) -> Result<(String, sench_coder_provider_core::SimpleCompletionUsage)> {
         Ok((
             self.complete_simple(prompt, system).await?,
-            jcode_provider_core::SimpleCompletionUsage::default(),
+            sench_coder_provider_core::SimpleCompletionUsage::default(),
         ))
     }
 }

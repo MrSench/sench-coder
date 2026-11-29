@@ -4,8 +4,8 @@ use super::manager::McpManager;
 use super::protocol::{ContentBlock, McpToolDef};
 use anyhow::Result;
 use async_trait::async_trait;
-use jcode_tool_core::{Tool, ToolContext};
-use jcode_tool_types::ToolOutput;
+use sench_coder_tool_core::{Tool, ToolContext};
+use sench_coder_tool_types::ToolOutput;
 use serde_json::Value;
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -131,7 +131,7 @@ pub fn take_accept_large_output(input: &mut Value) -> bool {
     let Some(object) = input.as_object_mut() else {
         return false;
     };
-    match object.remove(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY) {
+    match object.remove(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY) {
         Some(Value::Bool(accepted)) => accepted,
         Some(Value::String(raw)) => raw.trim().eq_ignore_ascii_case("true"),
         _ => false,

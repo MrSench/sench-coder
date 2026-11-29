@@ -173,7 +173,7 @@ fn action_message_is_compact() {
     let msg = format_action_message(
         "chart-3f2a",
         "Title",
-        &jcode_applet_types::Action {
+        &sench_coder_applet_types::Action {
             action: "select".into(),
             args: json!({"id":2}),
         },
@@ -206,12 +206,12 @@ fn documented_shapes_validate() {
         {"type":"text","text":"t","style":"caption","tone":"dim","max_lines":2},
         {"type":"table","columns":["Name","Email"],"rows":[["Ada","ada@example.com"]]}
     ]});
-    let document: jcode_applet_types::Document =
+    let document: sench_coder_applet_types::Document =
         serde_json::from_value(json!({"revision":1,"title":"T","state":{"env":"a"},"view":view}))
             .expect("documented shapes deserialize");
-    jcode_applet_types::validate_document(
+    sench_coder_applet_types::validate_document(
         &document,
-        &jcode_applet_types::agent::manifest(),
+        &sench_coder_applet_types::agent::manifest(),
         &Default::default(),
     )
     .expect("documented shapes validate");

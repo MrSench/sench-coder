@@ -1,5 +1,5 @@
 [package]
-name = "jcode-codemode"
+name = "sench-coder-codemode"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -11,7 +11,7 @@ publish = false
 # app-core edits never recompile it.
 
 [lib]
-name = "jcode_codemode"
+name = "sench_coder_codemode"
 path = "src/lib.rs"
 
 [dependencies]

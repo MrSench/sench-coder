@@ -348,13 +348,13 @@ struct EnvVarGuard {
 impl EnvVarGuard {
     fn set(key: &'static str, value: impl AsRef<OsStr>) -> Self {
         let previous = std::env::var_os(key);
-        jcode_core::env::set_var(key, value);
+        sench_coder_core::env::set_var(key, value);
         Self { key, previous }
     }
 
     fn remove(key: &'static str) -> Self {
         let previous = std::env::var_os(key);
-        jcode_core::env::remove_var(key);
+        sench_coder_core::env::remove_var(key);
         Self { key, previous }
     }
 }
@@ -362,9 +362,9 @@ impl EnvVarGuard {
 impl Drop for EnvVarGuard {
     fn drop(&mut self) {
         if let Some(value) = self.previous.as_ref() {
-            jcode_core::env::set_var(self.key, value);
+            sench_coder_core::env::set_var(self.key, value);
         } else {
-            jcode_core::env::remove_var(self.key);
+            sench_coder_core::env::remove_var(self.key);
         }
     }
 }
@@ -376,12 +376,12 @@ fn bedrock_env_file_is_isolated_under_jcode_home() {
     let _xdg = EnvVarGuard::set("XDG_CONFIG_HOME", xdg.path().as_os_str());
     let _token = EnvVarGuard::remove(API_KEY_ENV);
     let config = guard.root.path().join("config/jcode");
-    assert_eq!(jcode_storage::app_config_dir().unwrap(), config);
+    assert_eq!(sench_coder_storage::app_config_dir().unwrap(), config);
     assert_eq!(BedrockProvider::configured_bearer_token(), None);
 
-    jcode_provider_env::save_env_value_to_env_file(API_KEY_ENV, ENV_FILE, Some("isolated-token"))
+    sench_coder_provider_env::save_env_value_to_env_file(API_KEY_ENV, ENV_FILE, Some("isolated-token"))
         .unwrap();
-    jcode_core::env::remove_var(API_KEY_ENV);
+    sench_coder_core::env::remove_var(API_KEY_ENV);
     assert!(
         std::fs::read_to_string(config.join(ENV_FILE))
             .unwrap()
@@ -416,9 +416,9 @@ fn detects_env_credentials_requires_region_and_credential_hint() {
         "AWS_CONFIG_FILE",
     ]
     .map(EnvVarGuard::remove);
-    jcode_core::env::set_var(REGION_ENV, "us-east-1");
+    sench_coder_core::env::set_var(REGION_ENV, "us-east-1");
     assert!(!BedrockProvider::has_credentials());
-    jcode_core::env::set_var("AWS_PROFILE", "test");
+    sench_coder_core::env::set_var("AWS_PROFILE", "test");
     assert!(BedrockProvider::has_credentials());
 }
 
@@ -445,14 +445,14 @@ fn detects_bedrock_login_env_file_credentials() {
     .map(EnvVarGuard::remove);
 
     assert!(!BedrockProvider::has_credentials());
-    jcode_provider_env::save_env_value_to_env_file(API_KEY_ENV, ENV_FILE, Some("test-key"))
+    sench_coder_provider_env::save_env_value_to_env_file(API_KEY_ENV, ENV_FILE, Some("test-key"))
         .unwrap();
-    jcode_core::env::remove_var(API_KEY_ENV);
+    sench_coder_core::env::remove_var(API_KEY_ENV);
     assert!(!BedrockProvider::has_credentials());
 
-    jcode_provider_env::save_env_value_to_env_file(REGION_ENV, ENV_FILE, Some("us-east-2"))
+    sench_coder_provider_env::save_env_value_to_env_file(REGION_ENV, ENV_FILE, Some("us-east-2"))
         .unwrap();
-    jcode_core::env::remove_var(REGION_ENV);
+    sench_coder_core::env::remove_var(REGION_ENV);
 
     assert_eq!(
         BedrockProvider::configured_bearer_token().as_deref(),
@@ -483,15 +483,15 @@ fn configured_profile_from_bedrock_env_overrides_stale_bearer_token() {
     ]
     .map(EnvVarGuard::remove);
 
-    jcode_provider_env::save_env_value_to_env_file(
+    sench_coder_provider_env::save_env_value_to_env_file(
         API_KEY_ENV,
         ENV_FILE,
         Some("expired-bearer-token"),
     )
     .unwrap();
-    jcode_provider_env::save_env_value_to_env_file(REGION_ENV, ENV_FILE, Some("us-east-2"))
+    sench_coder_provider_env::save_env_value_to_env_file(REGION_ENV, ENV_FILE, Some("us-east-2"))
         .unwrap();
-    jcode_provider_env::save_env_value_to_env_file(
+    sench_coder_provider_env::save_env_value_to_env_file(
         "JCODE_BEDROCK_PROFILE",
         ENV_FILE,
         Some("jcode-operator"),

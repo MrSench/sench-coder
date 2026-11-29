@@ -12,7 +12,7 @@
 //! Run with:
 //!   cargo test -p jcode-tui-markdown --test highlight_backend_probe -- --ignored --nocapture
 
-use jcode_tui_markdown::highlight_line;
+use sench_coder_tui_markdown::highlight_line;
 
 fn vm_rss_bytes() -> u64 {
     let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();

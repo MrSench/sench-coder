@@ -828,7 +828,7 @@ impl Config {
             }
         }
         if let Ok(v) = std::env::var("JCODE_HIBERNATION_MODE") {
-            if let Some(mode) = jcode_config_types::HibernationMode::parse(&v) {
+            if let Some(mode) = sench_coder_config_types::HibernationMode::parse(&v) {
                 self.session.hibernation_mode = mode;
             }
         }

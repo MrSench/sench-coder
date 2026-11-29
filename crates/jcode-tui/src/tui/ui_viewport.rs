@@ -308,7 +308,7 @@ pub(super) fn draw_messages(
     // reinterpreting a stale line index (issue #1412, persistent half).
     let resize_anchor_scroll = if app.auto_scroll_paused() {
         app.pending_resize_anchor()
-            .and_then(|pos| jcode_tui_messages::resolve_content_pos(&pos, &prepared, max_scroll))
+            .and_then(|pos| sench_coder_tui_messages::resolve_content_pos(&pos, &prepared, max_scroll))
     } else {
         // The anchor describes a reading position; following the tail is not one.
         None
@@ -916,7 +916,7 @@ pub(super) fn draw_messages(
             let hash = region.hash;
             let total_height = region.height;
             let image_end = region.end_line;
-            let is_fit = region.render == jcode_tui_messages::ImageRegionRender::Fit;
+            let is_fit = region.render == sench_coder_tui_messages::ImageRegionRender::Fit;
             // Scale fit images into the exact box layout reserved for them
             // (`region.width` cols x `region.height` rows). Fitting into the
             // full content width instead let the rounded-up row count upscale
@@ -1112,7 +1112,7 @@ pub(super) fn draw_messages(
                 // Only inline raster images use the prewarm pipeline; mermaid
                 // crops build their own state at draw time. In pinned mode the
                 // raster images still render in the flow, so always prefetch.
-                if region.render != jcode_tui_messages::ImageRegionRender::Fit {
+                if region.render != sench_coder_tui_messages::ImageRegionRender::Fit {
                     continue;
                 }
                 // Skip the ones already on screen; the draw pass above warmed

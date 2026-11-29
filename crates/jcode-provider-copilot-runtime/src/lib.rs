@@ -2,7 +2,7 @@
 //! tier detection, premium request modes), moved out of `jcode-base` so
 //! provider edits compile only this crate plus a binary relink instead of
 //! rebuilding the base -> app-core -> tui spine. The binary's composition
-//! root registers [`CopilotApiProvider`] with `jcode_base::provider::external`
+//! root registers [`CopilotApiProvider`] with `sench_coder_base::provider::external`
 //! at startup.
 
 mod catalog;
@@ -10,20 +10,20 @@ mod catalog;
 use anyhow::Result;
 use async_trait::async_trait;
 use chrono::Utc;
-use jcode_base::auth::copilot as copilot_auth;
-use jcode_message_types::{
+use sench_coder_base::auth::copilot as copilot_auth;
+use sench_coder_message_types::{
     ContentBlock, Message as ChatMessage, Role, StreamEvent, ToolDefinition,
 };
 #[cfg(test)]
-use jcode_provider_copilot::max_token_parameter_for_model as copilot_max_token_parameter_for_model;
-use jcode_provider_copilot::{
+use sench_coder_provider_copilot::max_token_parameter_for_model as copilot_max_token_parameter_for_model;
+use sench_coder_provider_copilot::{
     COPILOT_API_VERSION, PersistedCatalog,
     add_max_token_parameter as add_copilot_max_token_parameter,
     build_messages as build_copilot_messages, build_tools as build_copilot_tools,
 };
-use jcode_provider_copilot::{DEFAULT_MODEL, FALLBACK_MODELS};
-pub use jcode_provider_core::PremiumMode;
-use jcode_provider_core::{EventStream, Provider};
+use sench_coder_provider_copilot::{DEFAULT_MODEL, FALLBACK_MODELS};
+pub use sench_coder_provider_core::PremiumMode;
+use sench_coder_provider_core::{EventStream, Provider};
 use serde_json::{Value, json};
 use std::sync::{Arc, RwLock};
 use tokio::sync::mpsc;
@@ -92,9 +92,9 @@ impl CopilotApiProvider {
         system: &str,
     ) -> Value {
         let (mut payload, built_tools) = if responses {
-            let mut input = jcode_provider_openai::build_responses_input(messages);
+            let mut input = sench_coder_provider_openai::build_responses_input(messages);
             // Copilot never declares OpenAI's hosted web_search tool.
-            jcode_provider_openai::downgrade_web_search_calls(&mut input);
+            sench_coder_provider_openai::downgrade_web_search_calls(&mut input);
             let mut payload = json!({
                 "model": model,
                 "stream": true,
@@ -104,7 +104,7 @@ impl CopilotApiProvider {
             if !system.is_empty() {
                 payload["instructions"] = json!(system);
             }
-            (payload, jcode_provider_openai::build_tools(tools))
+            (payload, sench_coder_provider_openai::build_tools(tools))
         } else {
             let mut payload = json!({ "model": model, "stream": true });
             payload["messages"] = Value::Array(Self::build_messages(system, messages));
@@ -167,7 +167,7 @@ impl CopilotApiProvider {
             std::env::var("JCODE_COPILOT_MODEL").unwrap_or_else(|_| DEFAULT_MODEL.to_string());
 
         let provider = Self {
-            client: jcode_provider_core::shared_http_client(),
+            client: sench_coder_provider_core::shared_http_client(),
             model: Arc::new(RwLock::new(model)),
             github_token,
             bearer_token: Arc::new(tokio::sync::RwLock::new(None)),
@@ -204,7 +204,7 @@ impl CopilotApiProvider {
             std::env::var("JCODE_COPILOT_MODEL").unwrap_or_else(|_| DEFAULT_MODEL.to_string());
 
         let provider = Self {
-            client: jcode_provider_core::shared_http_client(),
+            client: sench_coder_provider_core::shared_http_client(),
             model: Arc::new(RwLock::new(model)),
             github_token,
             bearer_token: Arc::new(tokio::sync::RwLock::new(None)),
@@ -304,7 +304,7 @@ impl CopilotApiProvider {
         self.premium_mode
             .store(mode as u8, std::sync::atomic::Ordering::Relaxed);
         if mode != PremiumMode::Normal {
-            jcode_base::logging::info(&format!("Copilot premium mode set to {:?}", mode));
+            sench_coder_base::logging::info(&format!("Copilot premium mode set to {:?}", mode));
         }
     }
 
@@ -321,7 +321,7 @@ impl CopilotApiProvider {
     /// JCODE_COPILOT_MODEL pins selection, but does not disable discovery.
     pub async fn detect_tier_and_set_default(&self) {
         if let Err(err) = self.refresh_live_catalog().await {
-            jcode_base::logging::warn(&format!("Copilot catalog refresh failed: {err:#}"));
+            sench_coder_base::logging::warn(&format!("Copilot catalog refresh failed: {err:#}"));
         }
         self.mark_init_done();
     }
@@ -334,7 +334,7 @@ impl CopilotApiProvider {
         let bearer = match self.get_bearer_token().await {
             Ok(t) => t,
             Err(e) => {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Copilot tier detection: failed to get bearer token after {}ms: {}",
                     bearer_start.elapsed().as_millis(),
                     e
@@ -359,7 +359,7 @@ impl CopilotApiProvider {
                         .collect();
                 }
                 let default = copilot_auth::choose_default_model(&models);
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Copilot tier detection: bearer={}ms, fetch_models={}ms, total={}ms, {} total, {} picker-enabled, default -> {}. Picker: [{}]. All: [{}]",
                     bearer_start.elapsed().as_millis(),
                     fetch_start.elapsed().as_millis(),
@@ -399,7 +399,7 @@ impl CopilotApiProvider {
                 );
             }
             Err(e) => {
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Copilot tier detection: bearer={}ms, fetch_models={}ms, total={}ms, failed to fetch models: {}",
                     bearer_start.elapsed().as_millis(),
                     fetch_start.elapsed().as_millis(),
@@ -416,7 +416,7 @@ impl CopilotApiProvider {
         self.init_done
             .store(true, std::sync::atomic::Ordering::Release);
         self.init_ready.notify_waiters();
-        jcode_base::bus::Bus::global().publish_models_updated();
+        sench_coder_base::bus::Bus::global().publish_models_updated();
     }
 
     pub fn complete_init_without_tier_detection(&self) {
@@ -476,7 +476,7 @@ impl CopilotApiProvider {
         is_user_initiated: bool,
         tx: mpsc::Sender<Result<StreamEvent>>,
     ) {
-        use jcode_message_types::ConnectionPhase;
+        use sench_coder_message_types::ConnectionPhase;
 
         self.wait_for_init().await;
         let model = self
@@ -493,11 +493,11 @@ impl CopilotApiProvider {
 
         for attempt in 0..MAX_RETRIES {
             if attempt > 0 {
-                let delay = jcode_provider_core::attempt_tracker::retry_backoff_delay(
+                let delay = sench_coder_provider_core::attempt_tracker::retry_backoff_delay(
                     attempt,
                     RETRY_BASE_DELAY_MS,
                 );
-                jcode_base::logging::info(&format!(
+                sench_coder_base::logging::info(&format!(
                     "Retrying Copilot API request (attempt {}/{}) after {}ms",
                     attempt + 1,
                     MAX_RETRIES,
@@ -514,7 +514,7 @@ impl CopilotApiProvider {
                 tokio::time::sleep(delay).await;
             }
 
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Copilot request: X-Initiator={} model={}",
                 initiator, model
             ));
@@ -537,7 +537,7 @@ impl CopilotApiProvider {
             let attempt_client = if attempt == 0 {
                 self.client.clone()
             } else {
-                jcode_provider_core::fresh_transport_client()
+                sench_coder_provider_core::fresh_transport_client()
             };
 
             let resp = attempt_client
@@ -573,7 +573,7 @@ impl CopilotApiProvider {
                     // retry classifier.
                     let error_str = format!("{e:#}").to_lowercase();
                     if is_retryable_error(&error_str) && attempt + 1 < MAX_RETRIES {
-                        jcode_base::logging::info(&format!(
+                        sench_coder_base::logging::info(&format!(
                             "Transient Copilot error, will retry: {}",
                             e
                         ));
@@ -593,17 +593,17 @@ impl CopilotApiProvider {
             if Self::is_auth_error(status) && !attempted_auth_refresh {
                 attempted_auth_refresh = true;
                 *self.bearer_token.write().await = None;
-                jcode_base::logging::info("Copilot bearer token expired, refreshing...");
+                sench_coder_base::logging::info("Copilot bearer token expired, refreshing...");
                 last_error = Some(anyhow::anyhow!("Copilot auth error (HTTP {})", status));
                 continue;
             }
 
             if !status.is_success() {
-                let body_text = jcode_base::util::http_error_body(resp, "HTTP error").await;
+                let body_text = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
                 let error_str =
                     format!("Copilot API error (HTTP {}): {}", status, body_text).to_lowercase();
                 if is_retryable_error(&error_str) && attempt + 1 < MAX_RETRIES {
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Retryable Copilot HTTP error: {}",
                         error_str
                     ));
@@ -635,7 +635,7 @@ impl CopilotApiProvider {
             // mid-stream transport fault can roll the partial output back on
             // the consumer before the retry replays the response from the top.
             let (attempt_tx, attempt_guard) =
-                jcode_provider_core::attempt_tracker::track_attempt_output(tx.clone());
+                sench_coder_provider_core::attempt_tracker::track_attempt_output(tx.clone());
 
             // Process SSE stream - returns Err on timeout/stream errors
             let stream_result = if uses_responses_api {
@@ -661,7 +661,7 @@ impl CopilotApiProvider {
                             // Partial output already reached the consumer; tell
                             // it to discard the partial attempt so the retried
                             // response replays cleanly instead of duplicating.
-                            jcode_base::logging::warn(&format!(
+                            sench_coder_base::logging::warn(&format!(
                                 "Copilot stream failed after partial output (attempt {}/{}); rolling back partial attempt and retrying: {}",
                                 attempt + 1,
                                 MAX_RETRIES,
@@ -674,7 +674,7 @@ impl CopilotApiProvider {
                                 }))
                                 .await;
                         } else {
-                            jcode_base::logging::info(&format!(
+                            sench_coder_base::logging::info(&format!(
                                 "Copilot stream failed (attempt {}/{}), will retry: {}",
                                 attempt + 1,
                                 MAX_RETRIES,
@@ -709,9 +709,9 @@ impl CopilotApiProvider {
     ) -> Result<()> {
         use futures::StreamExt;
 
-        let timeout = jcode_base::provider::stream_idle_timeout();
+        let timeout = sench_coder_base::provider::stream_idle_timeout();
         let mut stream =
-            jcode_provider_openai::stream::OpenAIResponsesStream::new(resp.bytes_stream());
+            sench_coder_provider_openai::stream::OpenAIResponsesStream::new(resp.bytes_stream());
         let mut input_tokens = 0;
         let mut output_tokens = 0;
 
@@ -738,7 +738,7 @@ impl CopilotApiProvider {
                 .map_err(|_| anyhow::anyhow!("Stream receiver dropped"))?;
         }
 
-        jcode_base::copilot_usage::record_request(input_tokens, output_tokens, true);
+        sench_coder_base::copilot_usage::record_request(input_tokens, output_tokens, true);
         Ok(())
     }
 
@@ -752,11 +752,11 @@ impl CopilotApiProvider {
         // Idle timeout between streamed chunks. Configurable via
         // `[provider] stream_idle_timeout_secs` / `JCODE_STREAM_IDLE_TIMEOUT_SECS`
         // so slow reasoning models don't trip a premature timeout (issue #434).
-        let sse_chunk_timeout = jcode_base::provider::stream_idle_timeout();
+        let sse_chunk_timeout = sench_coder_base::provider::stream_idle_timeout();
 
         let mut stream = resp.bytes_stream();
         let mut buffer = String::new();
-        let mut utf8 = jcode_base::util::Utf8StreamDecoder::new();
+        let mut utf8 = sench_coder_base::util::Utf8StreamDecoder::new();
         let mut current_tool_id = String::new();
         let mut current_tool_name = String::new();
         let mut current_tool_args = String::new();
@@ -772,7 +772,7 @@ impl CopilotApiProvider {
                 }
                 Ok(None) => break, // stream ended normally
                 Err(_) => {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Copilot SSE stream timed out (no data for {}s, saw_data={})",
                         sse_chunk_timeout.as_secs(),
                         saw_any_data
@@ -796,7 +796,7 @@ impl CopilotApiProvider {
                     continue;
                 }
 
-                if let Some(data) = jcode_base::util::sse_data_line(&line) {
+                if let Some(data) = sench_coder_base::util::sse_data_line(&line) {
                     if data.trim() == "[DONE]" {
                         // Send usage info before done
                         if input_tokens > 0 || output_tokens > 0 {
@@ -809,7 +809,7 @@ impl CopilotApiProvider {
                                 }))
                                 .await;
                         }
-                        jcode_base::copilot_usage::record_request(
+                        sench_coder_base::copilot_usage::record_request(
                             input_tokens,
                             output_tokens,
                             true,
@@ -943,11 +943,11 @@ mod tests;
 #[cfg(test)]
 mod canonical_payload_tests {
     use super::*;
-    use jcode_provider_core::fingerprint::stable_hash_json;
+    use sench_coder_provider_core::fingerprint::stable_hash_json;
 
     fn provider() -> CopilotApiProvider {
         CopilotApiProvider {
-            client: jcode_provider_core::shared_http_client(),
+            client: sench_coder_provider_core::shared_http_client(),
             model: Arc::new(RwLock::new(DEFAULT_MODEL.to_string())),
             github_token: "test-token".into(),
             bearer_token: Arc::new(tokio::sync::RwLock::new(None)),
@@ -975,9 +975,9 @@ mod canonical_payload_tests {
         system: &str,
     ) -> (Value, Vec<Value>, Option<Value>, Option<Value>, usize) {
         let (payload, input, system, tools) = if responses {
-            let mut input = jcode_provider_openai::build_responses_input(messages);
-            jcode_provider_openai::downgrade_web_search_calls(&mut input);
-            let tools = jcode_provider_openai::build_tools(tools);
+            let mut input = sench_coder_provider_openai::build_responses_input(messages);
+            sench_coder_provider_openai::downgrade_web_search_calls(&mut input);
+            let tools = sench_coder_provider_openai::build_tools(tools);
             let mut payload = json!({
                 "model": model, "input": &input, "stream": true,
                 "max_output_tokens": 32_768u32,

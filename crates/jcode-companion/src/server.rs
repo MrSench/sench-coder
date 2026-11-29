@@ -2,7 +2,7 @@
 
 use crate::lid_override::LidOverride;
 use anyhow::{Context, Result};
-use jcode_base::companion_client::{
+use sench_coder_base::companion_client::{
     CompanionRequest, CompanionResponse, PROTOCOL_VERSION, socket_path,
 };
 use std::path::{Path, PathBuf};
@@ -45,7 +45,7 @@ pub struct CompanionOptions {
 impl CompanionOptions {
     /// Options from `[companion]` in the config file.
     pub fn from_config() -> Self {
-        let config = &jcode_base::config::config().companion;
+        let config = &sench_coder_base::config::config().companion;
         Self {
             socket: socket_path(),
             voice: config.voice,
@@ -100,7 +100,7 @@ impl Default for CompanionOptions {
 }
 
 type TerminalLauncher =
-    dyn Fn(jcode_base::terminal_launch::TerminalCommand, PathBuf) -> Result<bool> + Send + Sync;
+    dyn Fn(sench_coder_base::terminal_launch::TerminalCommand, PathBuf) -> Result<bool> + Send + Sync;
 
 /// Shared state for request handlers.
 pub struct Companion {
@@ -133,7 +133,7 @@ impl Companion {
             }),
             capabilities,
             terminal_launcher: Arc::new(|command, cwd| {
-                jcode_base::terminal_launch::spawn_command_in_new_terminal(&command, &cwd)
+                sench_coder_base::terminal_launch::spawn_command_in_new_terminal(&command, &cwd)
             }),
         }
     }
@@ -164,7 +164,7 @@ impl Companion {
         {
             return CompanionResponse::error(format!(
                 "{capability} {}",
-                jcode_base::companion_client::DISABLED_SUFFIX
+                sench_coder_base::companion_client::DISABLED_SUFFIX
             ));
         }
         match request {
@@ -179,8 +179,8 @@ impl Companion {
                 Err(error) => CompanionResponse::error(format!("{error:#}")),
             },
             CompanionRequest::Reveal { path } => {
-                let kind = jcode_desktop_open::LocalTargetKind::of(&path);
-                match jcode_desktop_open::reveal_target(&path, kind).await {
+                let kind = sench_coder_desktop_open::LocalTargetKind::of(&path);
+                match sench_coder_desktop_open::reveal_target(&path, kind).await {
                     Ok((backend, _)) => CompanionResponse::ok(backend),
                     Err(error) => CompanionResponse::error(format!("{error:#}")),
                 }
@@ -203,7 +203,7 @@ impl Companion {
 
     async fn launch_terminal(
         &self,
-        command: jcode_base::terminal_launch::TerminalCommand,
+        command: sench_coder_base::terminal_launch::TerminalCommand,
         cwd: PathBuf,
     ) -> CompanionResponse {
         let terminal_launcher = self.terminal_launcher.clone();
@@ -232,7 +232,7 @@ impl Companion {
             if let Some(lid) = state.lid.as_mut() {
                 lid.set_active(false);
             }
-            jcode_base::logging::info("companion: power lease expired, lid override released");
+            sench_coder_base::logging::info("companion: power lease expired, lid override released");
         }
     }
 
@@ -246,17 +246,17 @@ impl Companion {
 }
 
 async fn open(target: &str) -> Result<String> {
-    let target = jcode_desktop_open::Target::parse(target)?;
-    jcode_desktop_open::open_target(&target).await
+    let target = sench_coder_desktop_open::Target::parse(target)?;
+    sench_coder_desktop_open::open_target(&target).await
 }
 
 fn terminal_command_from_parts(
-    mut command: jcode_base::terminal_launch::TerminalCommand,
+    mut command: sench_coder_base::terminal_launch::TerminalCommand,
     title: Option<String>,
     kind: Option<String>,
     session_id: Option<String>,
     env: Vec<(String, String)>,
-) -> jcode_base::terminal_launch::TerminalCommand {
+) -> sench_coder_base::terminal_launch::TerminalCommand {
     if let Some(title) = title {
         command = command.title(title);
     }
@@ -274,7 +274,7 @@ fn terminal_command_from_parts(
 
 fn terminal_command_from_request(
     request: CompanionRequest,
-) -> Option<(jcode_base::terminal_launch::TerminalCommand, PathBuf)> {
+) -> Option<(sench_coder_base::terminal_launch::TerminalCommand, PathBuf)> {
     match request {
         CompanionRequest::SpawnTerminal {
             program,
@@ -287,7 +287,7 @@ fn terminal_command_from_request(
             client_terminal_env,
         } => Some((
             terminal_command_from_parts(
-                jcode_base::terminal_launch::TerminalCommand::new(program, args)
+                sench_coder_base::terminal_launch::TerminalCommand::new(program, args)
                     .client_terminal_env(client_terminal_env),
                 title,
                 kind,
@@ -310,7 +310,7 @@ fn terminal_command_from_request(
         } => Some((
             terminal_command_from_parts(
                 {
-                    let command = jcode_base::terminal_launch::TerminalCommand::new(program, args)
+                    let command = sench_coder_base::terminal_launch::TerminalCommand::new(program, args)
                         .client_terminal_env(client_terminal_env)
                         .runtime_env(runtime_env);
                     if fresh_spawn {
@@ -335,7 +335,7 @@ fn terminal_command_from_request(
 pub async fn run(options: CompanionOptions) -> Result<()> {
     // Terminal spawns from this process must use the local launcher, never
     // loop back into the companion socket.
-    jcode_base::env::set_var("JCODE_COMPANION", "1");
+    sench_coder_base::env::set_var("JCODE_COMPANION", "1");
 
     let listener = bind(&options.socket)?;
     // Windows named-pipe acceptance replaces the listening pipe instance.
@@ -343,7 +343,7 @@ pub async fn run(options: CompanionOptions) -> Result<()> {
     let mut listener = listener;
     let capabilities = options.capabilities();
     let companion = Arc::new(Companion::new(capabilities));
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "companion: listening on {}",
         options.socket.display()
     ));
@@ -381,7 +381,7 @@ pub async fn run(options: CompanionOptions) -> Result<()> {
                 let companion = companion.clone();
                 tokio::spawn(async move {
                     if let Err(error) = serve(stream, &companion).await {
-                        jcode_base::logging::warn(&format!("companion: connection: {error:#}"));
+                        sench_coder_base::logging::warn(&format!("companion: connection: {error:#}"));
                     }
                 });
             }
@@ -395,11 +395,11 @@ pub async fn run(options: CompanionOptions) -> Result<()> {
         result = shutdown_signal() => result,
     };
     companion.release_power();
-    jcode_transport::remove_socket(&options.socket);
+    sench_coder_transport::remove_socket(&options.socket);
     result
 }
 
-fn bind(path: &Path) -> Result<jcode_transport::Listener> {
+fn bind(path: &Path) -> Result<sench_coder_transport::Listener> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).with_context(|| {
             format!(
@@ -408,9 +408,9 @@ fn bind(path: &Path) -> Result<jcode_transport::Listener> {
             )
         })?;
     }
-    if jcode_transport::is_socket_path(path) {
+    if sench_coder_transport::is_socket_path(path) {
         // A live companion answers. Only a stale socket file may be replaced.
-        if jcode_base::companion_client::request_at(
+        if sench_coder_base::companion_client::request_at(
             path,
             &CompanionRequest::Status,
             Duration::from_millis(500),
@@ -419,21 +419,21 @@ fn bind(path: &Path) -> Result<jcode_transport::Listener> {
         {
             anyhow::bail!("jcode companion is already running ({})", path.display());
         }
-        jcode_transport::remove_socket(path);
+        sench_coder_transport::remove_socket(path);
     }
     #[cfg(unix)]
     {
-        jcode_transport::Listener::bind(path)
+        sench_coder_transport::Listener::bind(path)
             .with_context(|| format!("failed to bind {}", path.display()))
     }
     #[cfg(windows)]
     {
-        jcode_transport::Listener::bind(path)
+        sench_coder_transport::Listener::bind(path)
             .with_context(|| format!("failed to bind {}", path.display()))
     }
 }
 
-async fn serve(stream: jcode_transport::Stream, companion: &Companion) -> Result<()> {
+async fn serve(stream: sench_coder_transport::Stream, companion: &Companion) -> Result<()> {
     let (read, mut write) = stream.into_split();
     let mut reader = BufReader::new(read);
     let mut line = String::new();
@@ -479,16 +479,16 @@ async fn browser_bridge_updates() {
     let mut tick = tokio::time::interval(BRIDGE_UPDATE_INTERVAL);
     loop {
         tick.tick().await;
-        let Some(kind) = jcode_base::browser::saved_browser_preference() else {
+        let Some(kind) = sench_coder_base::browser::saved_browser_preference() else {
             continue;
         };
-        match jcode_base::browser::update_bridge_if_newer(kind, false).await {
+        match sench_coder_base::browser::update_bridge_if_newer(kind, false).await {
             Ok(update) => {
                 if let Some(note) = update.describe() {
-                    jcode_base::logging::info(&format!("companion: {note}"));
+                    sench_coder_base::logging::info(&format!("companion: {note}"));
                 }
             }
-            Err(error) => jcode_base::logging::warn(&format!(
+            Err(error) => sench_coder_base::logging::warn(&format!(
                 "companion: browser bridge update check failed: {error:#}"
             )),
         }
@@ -534,7 +534,7 @@ mod tests {
         assert!(
             response
                 .message
-                .ends_with(jcode_base::companion_client::DISABLED_SUFFIX)
+                .ends_with(sench_coder_base::companion_client::DISABLED_SUFFIX)
         );
         options.open = true;
         options.spawn_terminal = true;
@@ -631,7 +631,7 @@ mod tests {
         };
         let client_path = path.clone();
         let response = tokio::task::spawn_blocking(move || {
-            jcode_base::companion_client::request_at(
+            sench_coder_base::companion_client::request_at(
                 &client_path,
                 &CompanionRequest::Status,
                 Duration::from_secs(2),
@@ -650,7 +650,7 @@ mod tests {
     async fn contextual_spawn_crosses_socket_and_launches_with_filtered_runtime() {
         async fn request(path: PathBuf, request: CompanionRequest) -> CompanionResponse {
             tokio::task::spawn_blocking(move || {
-                jcode_base::companion_client::request_at(&path, &request, Duration::from_secs(2))
+                sench_coder_base::companion_client::request_at(&path, &request, Duration::from_secs(2))
             })
             .await
             .unwrap()

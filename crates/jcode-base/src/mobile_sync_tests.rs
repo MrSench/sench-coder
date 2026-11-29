@@ -1,5 +1,5 @@
 use super::*;
-use jcode_session_types::StoredMessage;
+use sench_coder_session_types::StoredMessage;
 
 // The pre-cache implementation remains the output oracle, including storage's
 // backup recovery behavior rather than a permissive top-level enabled parser.

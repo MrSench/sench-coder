@@ -43,11 +43,11 @@ impl Provider for UsageOnlyNativeProvider {
         _messages: &[Message],
         _existing_summary_text: Option<&str>,
         _existing_openai_encrypted_content: Option<&str>,
-    ) -> Result<jcode_provider_core::NativeCompactionResult> {
-        Ok(jcode_provider_core::NativeCompactionResult {
+    ) -> Result<sench_coder_provider_core::NativeCompactionResult> {
+        Ok(sench_coder_provider_core::NativeCompactionResult {
             summary_text: None,
             openai_encrypted_content: None,
-            usage: Some(jcode_provider_core::SimpleCompletionUsage {
+            usage: Some(sench_coder_provider_core::SimpleCompletionUsage {
                 input_tokens: Some(120),
                 output_tokens: Some(8),
                 ..Default::default()
@@ -59,7 +59,7 @@ impl Provider for UsageOnlyNativeProvider {
         &self,
         _prompt: &str,
         _system: &str,
-    ) -> Result<(String, jcode_provider_core::SimpleCompletionUsage)> {
+    ) -> Result<(String, sench_coder_provider_core::SimpleCompletionUsage)> {
         assert_eq!(
             self.accounting_attributions
                 .load(std::sync::atomic::Ordering::SeqCst),
@@ -68,7 +68,7 @@ impl Provider for UsageOnlyNativeProvider {
         );
         Ok((
             "fallback summary".to_string(),
-            jcode_provider_core::SimpleCompletionUsage {
+            sench_coder_provider_core::SimpleCompletionUsage {
                 input_tokens: Some(20),
                 output_tokens: Some(4),
                 ..Default::default()

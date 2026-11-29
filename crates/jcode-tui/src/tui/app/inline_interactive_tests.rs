@@ -355,19 +355,19 @@ fn model_picker_current_route_requires_matching_api_method() {
 
 #[test]
 fn model_picker_current_route_allows_provider_aliases() {
-    assert!(jcode_provider_core::model_route_provider_labels_match(
+    assert!(sench_coder_provider_core::model_route_provider_labels_match(
         "Anthropic",
         "Claude"
     ));
-    assert!(jcode_provider_core::model_route_provider_labels_match(
+    assert!(sench_coder_provider_core::model_route_provider_labels_match(
         "auto",
         "OpenRouter"
     ));
-    assert!(jcode_provider_core::model_route_provider_labels_match(
+    assert!(sench_coder_provider_core::model_route_provider_labels_match(
         "GitHub Copilot",
         "Copilot"
     ));
-    assert!(jcode_provider_core::model_route_provider_labels_match(
+    assert!(sench_coder_provider_core::model_route_provider_labels_match(
         "AWS Bedrock",
         "Bedrock"
     ));
@@ -375,11 +375,11 @@ fn model_picker_current_route_allows_provider_aliases() {
 
 #[test]
 fn model_picker_provider_match_does_not_use_substring_false_positives() {
-    assert!(!jcode_provider_core::model_route_provider_labels_match(
+    assert!(!sench_coder_provider_core::model_route_provider_labels_match(
         "OpenRouter/OpenAI",
         "OpenAI"
     ));
-    assert!(!jcode_provider_core::model_route_provider_labels_match(
+    assert!(!sench_coder_provider_core::model_route_provider_labels_match(
         "OpenAI",
         "OpenRouter"
     ));
@@ -540,19 +540,19 @@ fn model_picker_recommended_route_is_provider_aware() {
     };
 
     assert!(model_picker_route_is_recommended(
-        jcode_provider_core::DEFAULT_OPENAI_MODEL,
+        sench_coder_provider_core::DEFAULT_OPENAI_MODEL,
         &openai_oauth_route
     ));
     assert!(!model_picker_route_is_recommended(
-        jcode_provider_core::DEFAULT_OPENAI_MODEL,
+        sench_coder_provider_core::DEFAULT_OPENAI_MODEL,
         &openai_api_key_route
     ));
     assert!(!model_picker_route_is_recommended(
-        jcode_provider_core::DEFAULT_OPENAI_MODEL,
+        sench_coder_provider_core::DEFAULT_OPENAI_MODEL,
         &copilot_route
     ));
     assert!(!model_picker_route_is_recommended(
-        jcode_provider_core::DEFAULT_OPENAI_MODEL,
+        sench_coder_provider_core::DEFAULT_OPENAI_MODEL,
         &unavailable_openai_oauth_route,
     ));
 
@@ -560,7 +560,7 @@ fn model_picker_recommended_route_is_provider_aware() {
     // the default Claude flagship is recommended; older Opus and
     // OpenRouter/Copilot routes are not.
     assert!(model_picker_route_is_recommended(
-        jcode_provider_core::DEFAULT_CLAUDE_MODEL,
+        sench_coder_provider_core::DEFAULT_CLAUDE_MODEL,
         &claude_oauth_route,
     ));
     assert!(!model_picker_route_is_recommended(
@@ -568,11 +568,11 @@ fn model_picker_recommended_route_is_provider_aware() {
         &claude_oauth_route,
     ));
     assert!(!model_picker_route_is_recommended(
-        jcode_provider_core::DEFAULT_CLAUDE_MODEL,
+        sench_coder_provider_core::DEFAULT_CLAUDE_MODEL,
         &claude_openrouter_route,
     ));
     assert!(!model_picker_route_is_recommended(
-        jcode_provider_core::DEFAULT_CLAUDE_MODEL,
+        sench_coder_provider_core::DEFAULT_CLAUDE_MODEL,
         &copilot_route,
     ));
 
@@ -626,7 +626,7 @@ fn remote_model_catalog_cache_keeps_flattened_legacy_schema() {
 
 #[test]
 fn remote_model_catalog_cache_rejects_stale_and_future_timestamps() {
-    let snapshot = jcode_provider_core::ModelCatalogSnapshot::new(
+    let snapshot = sench_coder_provider_core::ModelCatalogSnapshot::new(
         Some("OpenAI".to_string()),
         Some("gpt-5.5".to_string()),
         vec!["gpt-5.5".to_string()],
@@ -649,7 +649,7 @@ fn remote_model_catalog_cache_rejects_stale_and_future_timestamps() {
 
 #[test]
 fn remote_model_catalog_cache_rejects_forged_or_oversized_routes() {
-    let safe_snapshot = jcode_provider_core::ModelCatalogSnapshot::new(
+    let safe_snapshot = sench_coder_provider_core::ModelCatalogSnapshot::new(
         Some("AWS Bedrock".to_string()),
         Some("us.anthropic.claude-sonnet-4-6".to_string()),
         vec!["us.anthropic.claude-sonnet-4-6".to_string()],

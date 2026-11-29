@@ -4,7 +4,7 @@
 //! panel a user sees is their own work. Unlike `import`, nothing is saved,
 //! copied, or sent anywhere. Files are only read.
 
-use jcode_import_core::{
+use sench_coder_import_core::{
     ClaudeCodeContent, ClaudeCodeContentBlock, ClaudeCodeEntry, collect_recent_files_recursive,
     ordered_claude_code_message_entries,
 };

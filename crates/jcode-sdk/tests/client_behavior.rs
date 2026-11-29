@@ -8,11 +8,11 @@
 
 #![cfg(unix)]
 
-use jcode_harness_api::{
+use sench_coder_harness_api::{
     API_VERSION_MAJOR, ApiEvent, ApiRequest, ClientFrame, ModelRouteInfo, ServerFrame, SessionInfo,
     TextMatch, read_frame, write_frame,
 };
-use jcode_sdk::{ConnectOptions, JcodeClient, SearchTextOptions, Transport};
+use sench_coder_sdk::{ConnectOptions, JcodeClient, SearchTextOptions, Transport};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::sync::mpsc::channel;
@@ -30,7 +30,7 @@ struct PairTransport(UnixStream);
 impl Transport for PairTransport {
     fn split(
         self: Box<Self>,
-    ) -> jcode_sdk::Result<(Box<dyn BufRead + Send>, Box<dyn Write + Send>)> {
+    ) -> sench_coder_sdk::Result<(Box<dyn BufRead + Send>, Box<dyn Write + Send>)> {
         let writer = self.0.try_clone().expect("socket pair must clone");
         Ok((Box::new(BufReader::new(self.0)), Box::new(writer)))
     }
@@ -125,7 +125,7 @@ fn an_error_frame_becomes_a_typed_failure() {
         reply(
             frame,
             ApiEvent::Error {
-                code: jcode_harness_api::ErrorCode::UnknownSession,
+                code: sench_coder_harness_api::ErrorCode::UnknownSession,
                 message: "no such session".to_string(),
             },
             writer,
@@ -369,7 +369,7 @@ fn an_error_mid_turn_fails_the_run_instead_of_hanging() {
             );
             push(
                 ApiEvent::Error {
-                    code: jcode_harness_api::ErrorCode::Internal,
+                    code: sench_coder_harness_api::ErrorCode::Internal,
                     message: "provider exploded".to_string(),
                 },
                 writer,
@@ -497,7 +497,7 @@ fn model_switch_refusal_is_a_typed_error_not_a_success() {
         reply(
             frame,
             ApiEvent::Error {
-                code: jcode_harness_api::ErrorCode::InvalidRequest,
+                code: sench_coder_harness_api::ErrorCode::InvalidRequest,
                 message: "provider credential is missing".into(),
             },
             writer,
@@ -508,7 +508,7 @@ fn model_switch_refusal_is_a_typed_error_not_a_success() {
         .expect_err("switch must fail");
     assert_eq!(
         error.kind,
-        jcode_sdk::ErrorKind::Harness(jcode_harness_api::ErrorCode::InvalidRequest)
+        sench_coder_sdk::ErrorKind::Harness(sench_coder_harness_api::ErrorCode::InvalidRequest)
     );
     assert!(error.message.contains("credential"));
 }
@@ -578,10 +578,10 @@ fn side_panel_events_hydrate_before_attach_and_route_only_to_matching_session() 
                 push(
                     ApiEvent::SidePanelState {
                         session_id: sid.into(),
-                        snapshot: jcode_sdk::SidePanelSnapshot {
+                        snapshot: sench_coder_sdk::SidePanelSnapshot {
                             focus_revision: 0,
                             focused_page_id: Some("notes".into()),
-                            pages: vec![jcode_sdk::SidePanelPage {
+                            pages: vec![sench_coder_sdk::SidePanelPage {
                                 id: "notes".into(),
                                 content: "# Notes".into(),
                                 ..Default::default()
@@ -677,8 +677,8 @@ fn run_collects_framed_final_answer_and_retracts_completed_retry_output() {
     assert_eq!(result.messages[0].message_id.as_deref(), Some("narration"));
 }
 
-fn custom_tool() -> jcode_sdk::SessionToolDefinition {
-    jcode_sdk::SessionToolDefinition {
+fn custom_tool() -> sench_coder_sdk::SessionToolDefinition {
+    sench_coder_sdk::SessionToolDefinition {
         name: "greet".into(),
         description: "Greet a person".into(),
         parameters: serde_json::from_value(serde_json::json!({
@@ -718,7 +718,7 @@ fn session_tool_configuration_and_listing_preserve_typed_payloads() {
     client
         .configure_tools(
             "s1",
-            jcode_sdk::ToolConfiguration {
+            sench_coder_sdk::ToolConfiguration {
                 enabled: Some(vec!["read".into(), "greet".into()]),
                 disabled: vec!["bash".into()],
                 custom: vec![custom_tool()],
@@ -811,7 +811,7 @@ fn session_tool_methods_propagate_harness_errors() {
         reply(
             frame,
             ApiEvent::Error {
-                code: jcode_sdk::api::ErrorCode::UnknownRequest,
+                code: sench_coder_sdk::api::ErrorCode::UnknownRequest,
                 message: "session tools unavailable".into(),
             },
             writer,
@@ -821,7 +821,7 @@ fn session_tool_methods_propagate_harness_errors() {
         client
             .configure_tools(
                 "s1",
-                jcode_sdk::ToolConfiguration {
+                sench_coder_sdk::ToolConfiguration {
                     enabled: None,
                     disabled: vec![],
                     custom: vec![],
@@ -836,7 +836,7 @@ fn session_tool_methods_propagate_harness_errors() {
     for error in errors {
         assert_eq!(
             error.kind,
-            jcode_sdk::ErrorKind::Harness(jcode_sdk::api::ErrorCode::UnknownRequest)
+            sench_coder_sdk::ErrorKind::Harness(sench_coder_sdk::api::ErrorCode::UnknownRequest)
         );
         assert!(error.to_string().contains("session tools unavailable"));
     }
@@ -849,7 +849,7 @@ fn session_tool_methods_reject_unexpected_replies() {
         client
             .configure_tools(
                 "s1",
-                jcode_sdk::ToolConfiguration {
+                sench_coder_sdk::ToolConfiguration {
                     enabled: Some(vec![]),
                     disabled: vec![],
                     custom: vec![],
@@ -863,7 +863,7 @@ fn session_tool_methods_reject_unexpected_replies() {
 
 #[test]
 fn create_session_options_preserve_system_prompt_wire_values() {
-    use jcode_sdk::CreateSessionOptions;
+    use sench_coder_sdk::CreateSessionOptions;
 
     let (ours, theirs) = UnixStream::pair().expect("socket pair");
     let (tx, rx) = channel();
@@ -1013,7 +1013,7 @@ fn set_session_env_rejects_correlated_error_then_accepts_valid_map() {
         if let ApiRequest::SetSessionEnv { env, .. } = &frame.request {
             let event = if env.keys().any(|key| key.contains('=')) {
                 ApiEvent::Error {
-                    code: jcode_harness_api::ErrorCode::Internal,
+                    code: sench_coder_harness_api::ErrorCode::Internal,
                     message: "Invalid session environment".into(),
                 }
             } else {
@@ -1030,7 +1030,7 @@ fn set_session_env_rejects_correlated_error_then_accepts_valid_map() {
         .expect_err("invalid env must reject");
     assert!(matches!(
         error.kind,
-        jcode_sdk::ErrorKind::Harness(jcode_harness_api::ErrorCode::Internal)
+        sench_coder_sdk::ErrorKind::Harness(sench_coder_harness_api::ErrorCode::Internal)
     ));
     client
         .set_session_env(
@@ -1042,7 +1042,7 @@ fn set_session_env_rejects_correlated_error_then_accepts_valid_map() {
 
 #[test]
 fn run_retains_abnormal_stop_and_filters_other_sessions() {
-    use jcode_sdk::TurnStopReason;
+    use sench_coder_sdk::TurnStopReason;
     let client = fake_harness(|frame, writer| {
         if let ApiRequest::SendMessage { session_id, .. } = &frame.request {
             push(
@@ -1088,7 +1088,7 @@ fn run_retains_abnormal_stop_and_filters_other_sessions() {
 
 #[test]
 fn failure_callback_receives_structured_stop_before_error() {
-    use jcode_sdk::{RunOptions, TurnStopReason};
+    use sench_coder_sdk::{RunOptions, TurnStopReason};
     let client = fake_harness(|frame, writer| {
         if let ApiRequest::SendMessage { session_id, .. } = &frame.request {
             push(
@@ -1108,7 +1108,7 @@ fn failure_callback_receives_structured_stop_before_error() {
             );
             push(
                 ApiEvent::Error {
-                    code: jcode_harness_api::ErrorCode::Internal,
+                    code: sench_coder_harness_api::ErrorCode::Internal,
                     message: "Caught runtime panic".into(),
                 },
                 writer,

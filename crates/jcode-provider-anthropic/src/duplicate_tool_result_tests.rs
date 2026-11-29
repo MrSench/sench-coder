@@ -11,7 +11,7 @@
 //! rejects every subsequent request and the session is permanently wedged.
 
 use super::*;
-use jcode_message_types::{ContentBlock, Message, Role};
+use sench_coder_message_types::{ContentBlock, Message, Role};
 
 fn text_msg(role: Role, text: &str) -> Message {
     Message {

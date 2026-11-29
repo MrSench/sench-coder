@@ -71,7 +71,7 @@ fn available_models_display_prefers_discovered_models_and_current_model() {
 
 #[test]
 fn available_models_display_without_discovery_uses_current_model_only() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().expect("tempdir");
     let _home = EnvVarGuard::set_path("JCODE_HOME", temp.path());
 
@@ -86,12 +86,12 @@ fn available_models_display_without_discovery_uses_current_model_only() {
 
 #[test]
 fn available_models_display_seeds_from_persisted_catalog() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().expect("tempdir");
     let _home = EnvVarGuard::set_path("JCODE_HOME", temp.path());
 
     let path = GeminiProvider::persisted_catalog_path().expect("catalog path");
-    jcode_base::storage::write_json(
+    sench_coder_base::storage::write_json(
         &path,
         &PersistedCatalog {
             models: vec!["gemini-3-pro-preview".to_string()],
@@ -112,7 +112,7 @@ fn available_models_display_seeds_from_persisted_catalog() {
 fn direct_neon_404_preserves_selected_model_and_original_error() {
     use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
     use tokio_stream::StreamExt;
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let _key = EnvVarGuard::set_value("GEMINI_API_KEY", "loopback-key");
@@ -175,7 +175,7 @@ fn direct_neon_404_preserves_selected_model_and_original_error() {
 #[test]
 fn developer_catalog_paginates_and_preserves_cache_on_failure() {
     use std::io::{BufRead, Write};
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -294,7 +294,7 @@ fn developer_catalog_paginates_and_preserves_cache_on_failure() {
 fn developer_api_streams_thoughts_live_over_sse() {
     use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
     use tokio_stream::StreamExt;
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let _key = EnvVarGuard::set_value("GEMINI_API_KEY", "loopback-key");
@@ -425,7 +425,7 @@ fn developer_api_streams_thoughts_live_over_sse() {
 fn developer_api_retries_without_thinking_config_when_rejected() {
     use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
     use tokio_stream::StreamExt;
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let _key = EnvVarGuard::set_value("GEMINI_API_KEY", "loopback-key");

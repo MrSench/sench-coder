@@ -1,7 +1,7 @@
 use super::*;
 
 pub(crate) fn normalize_model_id(model: &str) -> String {
-    jcode_provider_core::model_id::canonical(model)
+    sench_coder_provider_core::model_id::canonical(model)
 }
 
 pub(super) fn normalize_provider_id(provider: &str) -> String {
@@ -186,11 +186,11 @@ pub(super) fn model_ids_with_context_aliases(models: Vec<String>) -> Vec<String>
 /// the prior behavior: alias when the cached catalog limit is >= 1M.
 pub(super) fn model_exposes_1m_alias(normalized_model: &str) -> bool {
     if normalized_model.starts_with("claude-") {
-        let mode = jcode_provider_core::anthropic_context_mode(normalized_model);
+        let mode = sench_coder_provider_core::anthropic_context_mode(normalized_model);
         // Only trust the classifier for models it actually recognizes; for
         // anything it maps to `Standard` we can't tell a genuine 200K model from
         // an unrecognized future one, so fall back to the catalog heuristic.
-        if mode != jcode_provider_core::AnthropicContextMode::Standard {
+        if mode != sench_coder_provider_core::AnthropicContextMode::Standard {
             return mode.exposes_1m_alias();
         }
     }
@@ -378,12 +378,12 @@ pub(crate) fn openai_route_context_limit_resolver() -> impl Fn(&str, &str) -> Op
     let oauth_scope = current_openai_account_scope();
     move |model, api_method| {
         let scope = if matches!(
-            jcode_provider_core::ModelRouteApiMethod::parse(api_method),
-            jcode_provider_core::ModelRouteApiMethod::OpenAIApiKey
+            sench_coder_provider_core::ModelRouteApiMethod::parse(api_method),
+            sench_coder_provider_core::ModelRouteApiMethod::OpenAIApiKey
         ) {
             api_scope.as_deref()
         } else {
-            Some(jcode_provider_core::oauth_account_label(api_method).unwrap_or(&oauth_scope))
+            Some(sench_coder_provider_core::oauth_account_label(api_method).unwrap_or(&oauth_scope))
         };
         context_limit_for_model_with_provider_and_cache(model, Some("openai"), |model| {
             scope
@@ -499,7 +499,7 @@ pub(crate) fn config_context_limit_cache_keys(profile_id: &str, model_id: &str) 
         return Vec::new();
     }
     let mut keys = vec![id.clone()];
-    let slash_base = jcode_provider_core::model_id::slash_base(&id).to_string();
+    let slash_base = sench_coder_provider_core::model_id::slash_base(&id).to_string();
     if slash_base != id && !slash_base.is_empty() {
         keys.push(slash_base);
     }

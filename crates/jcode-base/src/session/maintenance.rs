@@ -2,7 +2,7 @@
 //!
 //! Session transcripts (`<id>.json`) are kept forever, but the atomic-write
 //! layer also leaves a single rolling `<id>.bak` next to each file as a
-//! crash-recovery copy (see `jcode_storage::write_bytes_inner`). That backup is
+//! crash-recovery copy (see `sench_coder_storage::write_bytes_inner`). That backup is
 //! only ever consulted when the primary `.json` is found to be corrupt on the
 //! very next read. For sessions that have not been touched in weeks the primary
 //! is stable, so the stale `.bak` is pure disk overhead (these accumulate into
@@ -63,7 +63,7 @@ fn claim_prune_slot(base: &Path) -> bool {
         return false;
     }
     // Touch (create or refresh) the marker to claim the slot.
-    jcode_storage::touch_stamp(&marker).is_ok()
+    sench_coder_storage::touch_stamp(&marker).is_ok()
 }
 
 /// Core of [`prune_old_session_backups`], parameterized on the directory and

@@ -980,7 +980,7 @@ fn login_openai_compatible_flow(
     Ok(())
 }
 
-pub use jcode_terminal_prompt::read_secret_line;
+pub use sench_coder_terminal_prompt::read_secret_line;
 
 mod presenter;
 pub use presenter::install_terminal_login_presenter;

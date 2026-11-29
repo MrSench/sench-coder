@@ -255,7 +255,7 @@ pub(super) fn extract_bracketed_system_message(message: &str) -> Option<String> 
 }
 
 pub(super) fn launch_client_executable() -> PathBuf {
-    crate::build::client_update_candidate(jcode_selfdev_types::client_selfdev_requested())
+    crate::build::client_update_candidate(sench_coder_selfdev_types::client_selfdev_requested())
         .map(|(path, _label)| path)
         .or_else(|| std::env::current_exe().ok())
         .unwrap_or_else(|| PathBuf::from("jcode"))
@@ -752,7 +752,7 @@ pub(super) fn inferred_reasoning_efforts(
     provider_name: Option<&str>,
     model_name: Option<&str>,
 ) -> Vec<&'static str> {
-    jcode_provider_core::inferred_reasoning_efforts(provider_name, model_name)
+    sench_coder_provider_core::inferred_reasoning_efforts(provider_name, model_name)
 }
 
 pub(super) fn effort_bar(index: usize, total: usize) -> String {
@@ -970,7 +970,7 @@ pub(super) fn ssh_child_invocation_args(session_id: &str) -> Vec<String> {
         }
     }
     args.extend(["--resume".to_string(), session_id.to_string()]);
-    if jcode_selfdev_types::client_selfdev_requested() {
+    if sench_coder_selfdev_types::client_selfdev_requested() {
         args.push("self-dev".to_string());
     }
     args
@@ -1035,7 +1035,7 @@ pub(super) fn build_resume_command(
             let args = resume_invocation_args(&imported_id, socket);
             let title = format!(
                 "🧵 Claude Code {}",
-                jcode_core::util::truncate_str(session_id, 8)
+                sench_coder_core::util::truncate_str(session_id, 8)
             );
             (exe, args, title)
         }
@@ -1043,7 +1043,7 @@ pub(super) fn build_resume_command(
             let exe = launch_client_executable();
             let imported_id = crate::import::imported_codex_session_id(session_id);
             let args = resume_invocation_args(&imported_id, socket);
-            let title = format!("🧠 Codex {}", jcode_core::util::truncate_str(session_id, 8));
+            let title = format!("🧠 Codex {}", sench_coder_core::util::truncate_str(session_id, 8));
             (exe, args, title)
         }
         ResumeTarget::PiSession { session_path } => {
@@ -1065,7 +1065,7 @@ pub(super) fn build_resume_command(
             let args = resume_invocation_args(&imported_id, socket);
             let title = format!(
                 "◌ OpenCode {}",
-                jcode_core::util::truncate_str(session_id, 8)
+                sench_coder_core::util::truncate_str(session_id, 8)
             );
             (exe, args, title)
         }
@@ -1073,7 +1073,7 @@ pub(super) fn build_resume_command(
             let exe = launch_client_executable();
             let imported_id = crate::import::imported_cursor_session_id(session_id);
             let args = resume_invocation_args(&imported_id, socket);
-            let title = format!("▮ Cursor {}", jcode_core::util::truncate_str(session_id, 8));
+            let title = format!("▮ Cursor {}", sench_coder_core::util::truncate_str(session_id, 8));
             (exe, args, title)
         }
     }

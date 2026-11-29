@@ -14,12 +14,12 @@ use crate::storage;
 use anyhow::Result;
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
-use jcode_import_core::{
+use sench_coder_import_core::{
     ExternalMessageRecord, ExternalSessionRecord, ImportCoreResult, collect_recent_files_recursive,
     load_claude_external_messages, load_codex_external_session, load_cursor_external_session,
     load_opencode_external_session, load_pi_external_session,
 };
-use jcode_session_types::{
+use sench_coder_session_types::{
     SessionSearchContextLine as ResultContextLine, SessionSearchQueryProfile as QueryProfile,
     SessionSearchRenderOptions, SessionSearchReport as SearchReport,
     SessionSearchResult as SearchResult, SessionSearchResultKind as SearchResultKind,
@@ -1118,9 +1118,9 @@ fn load_external_candidates_parallel(
 /// Indexed text includes the session metadata (id, prompt, summary, project)
 /// so metadata-only matches keep working.
 fn claude_index_candidates(
-    sessions: &[jcode_import_core::ClaudeCodeSessionInfo],
+    sessions: &[sench_coder_import_core::ClaudeCodeSessionInfo],
     query: &QueryProfile,
-) -> Vec<jcode_import_core::ClaudeCodeSessionInfo> {
+) -> Vec<sench_coder_import_core::ClaudeCodeSessionInfo> {
     let index = index_dir()
         .map(|dir| dir.join("session_search_claude_index_v2.bin"))
         .and_then(|index_path| {
@@ -1177,7 +1177,7 @@ fn claude_index_candidates(
 /// Pre-filter and load Claude Code session files in parallel, mirroring the
 /// JSONL source scan above.
 fn load_claude_candidates_parallel(
-    sessions: &[jcode_import_core::ClaudeCodeSessionInfo],
+    sessions: &[sench_coder_import_core::ClaudeCodeSessionInfo],
     query: &QueryProfile,
     options: &SearchOptions,
 ) -> Vec<ExternalSessionRecord> {
@@ -1221,7 +1221,7 @@ fn load_claude_candidates_parallel(
                         session_id: session.session_id.clone(),
                         short_name: Some(format!(
                             "claude {}",
-                            jcode_core::util::truncate_str(&session.session_id, 8)
+                            sench_coder_core::util::truncate_str(&session.session_id, 8)
                         )),
                         title: Some(title),
                         working_dir: session.project_path.clone(),
@@ -1261,7 +1261,7 @@ fn external_path_or_raw_matches_query(path: &Path, query: &QueryProfile) -> bool
 }
 
 fn external_text_matches_query(text: &str, query: &QueryProfile) -> bool {
-    jcode_session_types::normalized_session_search_text_matches(&text.to_lowercase(), query)
+    sench_coder_session_types::normalized_session_search_text_matches(&text.to_lowercase(), query)
 }
 
 fn collect_opencode_external_sessions(

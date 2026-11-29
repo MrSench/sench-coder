@@ -1,5 +1,5 @@
 [package]
-name = "jcode-terminal-prompt"
+name = "sench-coder-terminal-prompt"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -9,7 +9,7 @@ description = "Terminal-only login presentation for jcode clients: masked secret
 # depend on this crate. The CLI installs it into jcode-base's login presenter
 # hook at startup, so a headless or remote server never touches a terminal.
 [lib]
-name = "jcode_terminal_prompt"
+name = "sench_coder_terminal_prompt"
 path = "src/lib.rs"
 
 [dependencies]

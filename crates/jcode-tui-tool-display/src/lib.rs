@@ -85,7 +85,7 @@ fn exit_code(line: &str) -> Option<i32> {
     match number.parse() {
         Ok(code) => Some(code),
         Err(error) => {
-            jcode_logging::debug(&format!("Ignoring malformed tool exit status: {error}"));
+            sench_coder_logging::debug(&format!("Ignoring malformed tool exit status: {error}"));
             None
         }
     }

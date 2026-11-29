@@ -1,5 +1,5 @@
 //! Standalone allocator isolates this probe from the library test allocator.
-use jcode_message_types::provider_native::{ProviderNativeItems, provider_native_display};
+use sench_coder_message_types::provider_native::{ProviderNativeItems, provider_native_display};
 use serde_json::{Value, json};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;

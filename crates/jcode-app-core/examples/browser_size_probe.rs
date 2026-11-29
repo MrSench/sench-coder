@@ -1,6 +1,6 @@
 //! Run with `justrust run --release -p jcode-app-core --example browser_size_probe`.
 //! Measures serialization CPU and allocation traffic, not process RSS.
-use jcode_app_core::process_memory::estimate_json_bytes;
+use sench_coder_app_core::process_memory::estimate_json_bytes;
 use serde_json::{Value, json};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::hint::black_box;

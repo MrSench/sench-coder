@@ -23,7 +23,7 @@ impl OpenAIProvider {
         let catalog = if is_chatgpt_mode {
             let access_token =
                 openai_access_token(self.refresh_account_label(), &self.credentials).await?;
-            match jcode_base::provider::fetch_openai_model_catalog(&access_token).await {
+            match sench_coder_base::provider::fetch_openai_model_catalog(&access_token).await {
                 Ok(catalog) => catalog,
                 // The server can reject a token that still looks fresh by its
                 // local expiry (revoked/rotated). The chat path recovers by
@@ -39,7 +39,7 @@ impl OpenAIProvider {
                     if refresh_token.is_empty() {
                         return Err(err);
                     }
-                    jcode_base::logging::info(
+                    sench_coder_base::logging::info(
                         "OpenAI model catalog fetch rejected the access token; force-refreshing and retrying",
                     );
                     let refreshed =
@@ -54,12 +54,12 @@ impl OpenAIProvider {
                             "token force-refresh after catalog 401/403 also failed: {refresh_err:#}"
                         ))
                         })?;
-                    jcode_base::provider::fetch_openai_model_catalog(&refreshed).await?
+                    sench_coder_base::provider::fetch_openai_model_catalog(&refreshed).await?
                 }
                 Err(err) => return Err(err),
             }
         } else {
-            jcode_base::provider::fetch_openai_api_key_model_catalog(&access_token).await?
+            sench_coder_base::provider::fetch_openai_api_key_model_catalog(&access_token).await?
         };
         let current_credential_identity = {
             let credentials = self.credentials.read().await;
@@ -68,7 +68,7 @@ impl OpenAIProvider {
         if current_credential_identity != credential_identity
             || self.refresh_account_label() != account_label
         {
-            jcode_base::logging::info(
+            sench_coder_base::logging::info(
                 "Discarding OpenAI model catalog fetched for credentials that are no longer active",
             );
             return Ok(());
@@ -83,12 +83,12 @@ impl OpenAIProvider {
             .unwrap_or_else(|p| p.into_inner()) = catalog.service_tiers.clone();
         self.warn_unsupported_service_tier();
         self.revalidate_reasoning_effort();
-        jcode_base::provider::persist_openai_model_catalog_for_scope(&scope, &catalog);
+        sench_coder_base::provider::persist_openai_model_catalog_for_scope(&scope, &catalog);
         if !catalog.context_limits.is_empty() {
-            jcode_base::provider::populate_context_limits(catalog.context_limits);
+            sench_coder_base::provider::populate_context_limits(catalog.context_limits);
         }
         if !catalog.available_models.is_empty() {
-            jcode_base::provider::populate_account_models_for_scope(
+            sench_coder_base::provider::populate_account_models_for_scope(
                 &scope,
                 catalog.available_models,
             );

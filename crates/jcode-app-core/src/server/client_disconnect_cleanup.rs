@@ -7,7 +7,7 @@ use super::{
 #[cfg(test)]
 use crate::agent::Agent;
 use anyhow::Result;
-use jcode_agent_runtime::InterruptSignal;
+use sench_coder_agent_runtime::InterruptSignal;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;

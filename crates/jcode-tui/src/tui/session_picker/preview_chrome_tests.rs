@@ -191,13 +191,13 @@ fn persisted_session_widget_matches_real_margin_engine_and_buffer() {
             .iter()
             .any(|cell| cell.symbol() != " ")
     );
-    let image_regions = [jcode_tui_messages::ImageRegion {
+    let image_regions = [sench_coder_tui_messages::ImageRegion {
         abs_line_idx: 0,
         end_line: 100,
         hash: 0,
         height: 100,
         width: 120,
-        render: jcode_tui_messages::ImageRegionRender::Crop,
+        render: sench_coder_tui_messages::ImageRegionRender::Crop,
     }];
     let mut occupied = Terminal::new(TestBackend::new(120, 30)).unwrap();
     occupied

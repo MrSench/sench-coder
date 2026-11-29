@@ -127,7 +127,7 @@ fn legacy_repair(messages: &[Message]) -> Vec<Message> {
             let ContentBlock::ProviderNative { provider, item } = block else {
                 continue;
             };
-            if provider != jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
+            if provider != sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
                 continue;
             }
             match item.get("type").and_then(Value::as_str) {
@@ -153,7 +153,7 @@ fn legacy_repair(messages: &[Message]) -> Vec<Message> {
         let Some(ContentBlock::ProviderNative { provider, item }) = message.content.last() else {
             return None;
         };
-        if provider != jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
+        if provider != sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
             return None;
         }
         (item.get("type").and_then(Value::as_str) == Some("server_tool_use"))
@@ -171,7 +171,7 @@ fn legacy_repair(messages: &[Message]) -> Vec<Message> {
                 continue;
             };
 
-            if provider != jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
+            if provider != sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
                 content.push(block.clone());
                 continue;
             }

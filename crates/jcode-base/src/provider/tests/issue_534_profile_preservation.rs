@@ -20,7 +20,7 @@ input = ["text"]
         crate::config::invalidate_config_cache();
         external::register_openrouter_factory(|spec| {
             use external::OpenRouterRuntimeSpec;
-            use jcode_provider_openrouter_runtime::OpenRouterProvider;
+            use sench_coder_provider_openrouter_runtime::OpenRouterProvider;
             let provider: Arc<dyn Provider> = match spec {
                 OpenRouterRuntimeSpec::OpenRouterApiKey => {
                     if std::env::var_os("OPENROUTER_API_KEY").is_none() {

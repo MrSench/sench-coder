@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn borrowed_request_fingerprint_fields_match_owned_fields() {
-    use jcode_provider_core::fingerprint::stable_hash_json;
+    use sench_coder_provider_core::fingerprint::stable_hash_json;
 
     fn fingerprint(value: &Value) -> (u64, usize) {
         (
@@ -108,8 +108,8 @@ fn canonical_selection_matches_frozen_bytes_hash_and_borrowing() {
         let reconstructed: Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(reconstructed, frozen);
         assert_eq!(
-            jcode_provider_core::fingerprint::stable_hash_json(&reconstructed),
-            jcode_provider_core::fingerprint::stable_hash_json(&frozen)
+            sench_coder_provider_core::fingerprint::stable_hash_json(&reconstructed),
+            sench_coder_provider_core::fingerprint::stable_hash_json(&frozen)
         );
         for (key, value) in fields {
             if let Some(source) = request.get(key) {

@@ -1,5 +1,5 @@
 //! Exact legacy oracle plus an isolated single-allocator optimized Linux probe.
-use jcode_session_types::*;
+use sench_coder_session_types::*;
 mod legacy {
     use super::*;
     include!("search_traversal_legacy.inc");

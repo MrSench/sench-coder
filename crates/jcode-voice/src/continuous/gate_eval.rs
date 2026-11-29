@@ -201,7 +201,7 @@ fn provider_replay() {
         Ok("1"),
         "set JCODE_RUN_JEV_EVAL=1 to consent to provider calls"
     );
-    let client = jcode_base::jev::JevClient::for_voice().expect("configure a Jev voice account");
+    let client = sench_coder_base::jev::JevClient::for_voice().expect("configure a Jev voice account");
     println!(
         "provider={} model={}",
         client.provider_name(),

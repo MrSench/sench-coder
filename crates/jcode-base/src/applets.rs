@@ -1,8 +1,8 @@
 //! Persistence for agent-mounted applet instances, one file per session at
 //! `~/.jcode/agent_applets/<session_id>.json`.
 use anyhow::{Context, Result, anyhow, bail};
-pub use jcode_applet_types::agent::{self, AgentApplets};
-use jcode_applet_types::{
+pub use sench_coder_applet_types::agent::{self, AgentApplets};
+use sench_coder_applet_types::{
     Document, Instance, Limits, PatchOp, Placement, apply_patch, validate_document,
 };
 use std::path::PathBuf;
@@ -171,7 +171,7 @@ pub fn set_state(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_applet_types::{Anchor, Lifetime, Scope};
+    use sench_coder_applet_types::{Anchor, Lifetime, Scope};
     use serde_json::json;
 
     fn inst(id: &str, title: &str) -> Instance {
@@ -325,11 +325,11 @@ pub fn mount_mcp_resource(
         applet: agent::APPLET_ID.to_string(),
         placement: Placement::Inline {
             session_id: session_id.to_string(),
-            anchor: jcode_applet_types::Anchor::ToolCall {
+            anchor: sench_coder_applet_types::Anchor::ToolCall {
                 call_id: call_id.to_string(),
             },
         },
-        scope: jcode_applet_types::Scope::Session {
+        scope: sench_coder_applet_types::Scope::Session {
             session_id: session_id.to_string(),
         },
         lifetime: Default::default(),

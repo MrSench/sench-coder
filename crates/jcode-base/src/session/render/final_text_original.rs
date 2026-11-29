@@ -273,7 +273,7 @@ pub fn render_messages_and_images_with_compacted_history(
                     }
                 }
                 ContentBlock::ProviderNative { provider, item } => {
-                    use jcode_message_types::provider_native::provider_native_display;
+                    use sench_coder_message_types::provider_native::provider_native_display;
                     let Some(display) = provider_native_display(provider, item) else {
                         continue;
                     };

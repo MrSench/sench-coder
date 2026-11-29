@@ -36,7 +36,7 @@ pub fn now_unix_ms() -> u64 {
         Err(_) => {
             static WARNING: std::sync::Once = std::sync::Once::new();
             WARNING.call_once(|| {
-                jcode_logging::warn(
+                sench_coder_logging::warn(
                     "system clock precedes Unix epoch; durable waits cannot expire yet",
                 )
             });
@@ -56,7 +56,7 @@ pub fn load(runtime_dir: &Path, id: &str) -> Option<AwaitDependency> {
         Ok(state) => state,
         Err(_) => {
             static WARNING: std::sync::Once = std::sync::Once::new();
-            WARNING.call_once(|| jcode_logging::warn("durable wait state could not be read or decoded; treating dependency as actionable"));
+            WARNING.call_once(|| sench_coder_logging::warn("durable wait state could not be read or decoded; treating dependency as actionable"));
             None
         }
     }

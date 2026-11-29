@@ -116,7 +116,7 @@ impl App {
                 provider: "copilot_code".to_string(),
                 success: true,
                 message: {
-                    let qr_section = jcode_terminal_prompt::qr::markdown_section_for_tui(
+                    let qr_section = sench_coder_terminal_prompt::qr::markdown_section_for_tui(
                         &verification_uri,
                         "Scan this on another device to open the GitHub verification page:",
                     )
@@ -279,7 +279,7 @@ impl App {
                 success: true,
                 message: {
                     let warning = crate::auth::muse::experimental_warning_message();
-                    let qr_section = jcode_terminal_prompt::qr::markdown_section_for_tui(
+                    let qr_section = sench_coder_terminal_prompt::qr::markdown_section_for_tui(
                         &url,
                         "Scan this on another device to open the Meta verification page:",
                     )

@@ -470,9 +470,9 @@ impl Agent {
             // Provider-executed tool items (e.g. native web search), stored
             // verbatim at their position in the response for exact replay.
             let mut provider_native_items =
-                jcode_message_types::provider_native::ProviderNativeItems::default();
+                sench_coder_message_types::provider_native::ProviderNativeItems::default();
             let mut provider_native_tracker =
-                jcode_message_types::provider_native::ProviderNativeTracker::default();
+                sench_coder_message_types::provider_native::ProviderNativeTracker::default();
             let mut openai_native_compaction: Option<(String, usize, Option<u64>, String)> = None;
             let mut tool_id_to_name: std::collections::HashMap<String, String> =
                 std::collections::HashMap::new();
@@ -728,9 +728,9 @@ impl Agent {
                             });
                         }
                         // Render as a regular tool row: start, input, exec, done.
-                        use jcode_message_types::provider_native::ProviderNativeToolEvent;
+                        use sench_coder_message_types::provider_native::ProviderNativeToolEvent;
                         let already_open =
-                            jcode_message_types::provider_native::provider_native_display(
+                            sench_coder_message_types::provider_native::provider_native_display(
                                 &provider, &item,
                             )
                             .is_some_and(|display| provider_native_tracker.is_started(&display.id));
@@ -754,7 +754,7 @@ impl Agent {
                                 is_error,
                             }) => {
                                 if already_open
-                                    && provider == jcode_message_types::provider_native::PROVIDER_NATIVE_OPENAI
+                                    && provider == sench_coder_message_types::provider_native::PROVIDER_NATIVE_OPENAI
                                 {
                                     // OpenAI only supplies action/query metadata in
                                     // the final snapshot, after execution started.
@@ -789,7 +789,7 @@ impl Agent {
                             None => {}
                         }
                         if let Some(display) =
-                            jcode_message_types::provider_native::provider_native_display(
+                            sench_coder_message_types::provider_native::provider_native_display(
                                 &provider, &item,
                             )
                         {

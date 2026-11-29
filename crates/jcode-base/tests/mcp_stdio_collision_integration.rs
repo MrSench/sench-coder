@@ -2,11 +2,11 @@
 //! servers are loaded. The test re-execs itself with an empty home/environment
 //! before constructing a runtime, keeping config/provenance globals isolated.
 
-use jcode_base::mcp::{
+use sench_coder_base::mcp::{
     McpConfig, McpManager, McpServerConfig, McpToolDef, create_mcp_tools,
     create_mcp_tools_from_cached_many, dispatch_name,
 };
-use jcode_tool_core::{Tool, ToolContext, ToolExecutionMode};
+use sench_coder_tool_core::{Tool, ToolContext, ToolExecutionMode};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
 use std::process::{Command, Stdio};

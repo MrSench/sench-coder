@@ -2143,7 +2143,7 @@ fn load_external_claude_code_sessions(scan_limit: usize) -> Vec<SessionInfo> {
                 .and_then(|name| name.to_str())
                 .map(|name| name.to_string())
                 .unwrap_or_else(|| {
-                    format!("claude {}", jcode_core::util::truncate_str(&session_id, 8))
+                    format!("claude {}", sench_coder_core::util::truncate_str(&session_id, 8))
                 });
             // Keep /resume startup focused on cheap metadata. Transcript-backed
             // search text is intentionally loaded lazily through preview loading;
@@ -2319,10 +2319,10 @@ fn load_codex_session_stub(path: &Path) -> Result<Option<SessionInfo>> {
         .get("cwd")
         .and_then(|v| v.as_str())
         .map(|s| s.to_string());
-    let short_name = format!("codex {}", jcode_core::util::truncate_str(&session_id, 8));
+    let short_name = format!("codex {}", sench_coder_core::util::truncate_str(&session_id, 8));
     let title = format!(
         "Codex session {}",
-        jcode_core::util::truncate_str(&session_id, 8)
+        sench_coder_core::util::truncate_str(&session_id, 8)
     );
     let search_index = build_search_index(
         &format!("codex:{session_id}"),
@@ -2537,7 +2537,7 @@ fn load_opencode_session_stub(path: &Path) -> Result<Option<SessionInfo>> {
         .map(|s| s.to_string());
     let short_name = format!(
         "opencode {}",
-        jcode_core::util::truncate_str(&session_id, 8)
+        sench_coder_core::util::truncate_str(&session_id, 8)
     );
     let title = value
         .get("title")
@@ -2546,7 +2546,7 @@ fn load_opencode_session_stub(path: &Path) -> Result<Option<SessionInfo>> {
         .unwrap_or_else(|| {
             format!(
                 "OpenCode session {}",
-                jcode_core::util::truncate_str(&session_id, 8)
+                sench_coder_core::util::truncate_str(&session_id, 8)
             )
         });
     let search_index = build_search_index(
@@ -2718,14 +2718,14 @@ fn load_cursor_session_stub(path: &Path) -> Result<Option<SessionInfo>> {
         .and_then(|dir| Path::new(dir).file_name())
         .and_then(|name| name.to_str())
         .map(|name| name.to_string())
-        .unwrap_or_else(|| format!("cursor {}", jcode_core::util::truncate_str(&session_id, 8)));
+        .unwrap_or_else(|| format!("cursor {}", sench_coder_core::util::truncate_str(&session_id, 8)));
     let title = first_user_text
         .as_deref()
         .map(|text| truncate_title_text(text, 72))
         .unwrap_or_else(|| {
             format!(
                 "Cursor session {}",
-                jcode_core::util::truncate_str(&session_id, 8)
+                sench_coder_core::util::truncate_str(&session_id, 8)
             )
         });
     let search_index = build_search_index(

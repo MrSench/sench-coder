@@ -236,7 +236,7 @@ async fn uncaught_errors_without_side_effects_are_tool_errors() {
 fn report_renders_strings_raw_and_lists_store_keys() {
     let mut store = Map::new();
     store.insert("k".into(), json!(1));
-    let out = jcode_codemode::RunOutput {
+    let out = sench_coder_codemode::RunOutput {
         result: Some(json!("plain text")),
         tool_calls: 1,
         store,

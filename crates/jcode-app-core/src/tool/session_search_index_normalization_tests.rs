@@ -13,7 +13,7 @@ fn prelowercased_index_matches_legacy_hash_and_overflow_policy() {
             .collect(),
     );
     for text in texts {
-        let tokens = jcode_session_types::tokenize_session_search_query(&text.to_lowercase());
+        let tokens = sench_coder_session_types::tokenize_session_search_query(&text.to_lowercase());
         let mut hashes: Vec<_> = tokens
             .iter()
             .filter(|t| t.len() <= MAX_INDEX_TOKEN_LEN)

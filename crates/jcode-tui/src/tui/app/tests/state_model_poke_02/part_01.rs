@@ -1307,15 +1307,15 @@ fn configure_test_remote_models_with_openai_recommendations(app: &mut App) {
         "gpt-5.3-codex-spark".to_string(),
         "gpt-5.3-codex".to_string(),
         "claude-opus-4-8".to_string(),
-        jcode_provider_core::DEFAULT_OPENAI_MODEL.to_string(),
-        jcode_provider_core::DEFAULT_CLAUDE_MODEL.to_string(),
+        sench_coder_provider_core::DEFAULT_OPENAI_MODEL.to_string(),
+        sench_coder_provider_core::DEFAULT_CLAUDE_MODEL.to_string(),
     ];
     app.remote_model_options = app
         .remote_available_entries
         .iter()
         .filter(|model| {
             model.as_str() != "claude-opus-4-8"
-                && model.as_str() != jcode_provider_core::DEFAULT_CLAUDE_MODEL
+                && model.as_str() != sench_coder_provider_core::DEFAULT_CLAUDE_MODEL
         })
         .cloned()
         .map(|model| crate::provider::ModelRoute {
@@ -1348,7 +1348,7 @@ fn configure_test_remote_models_with_openai_recommendations(app: &mut App) {
     });
     for api_method in ["claude-oauth", "claude-api"] {
         app.remote_model_options.push(crate::provider::ModelRoute {
-            model: jcode_provider_core::DEFAULT_CLAUDE_MODEL.to_string(),
+            model: sench_coder_provider_core::DEFAULT_CLAUDE_MODEL.to_string(),
             provider: "Anthropic".to_string(),
             api_method: api_method.to_string(),
             available: true,

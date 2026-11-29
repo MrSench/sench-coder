@@ -1,9 +1,9 @@
 use anyhow::Result;
 use clap::Parser;
-use jcode::id::new_id;
-use jcode::message::{Message, ToolDefinition};
-use jcode::provider::{EventStream, Provider};
-use jcode::tool::{Registry, ToolContext, ToolExecutionMode};
+use sench_coder::id::new_id;
+use sench_coder::message::{Message, ToolDefinition};
+use sench_coder::provider::{EventStream, Provider};
+use sench_coder::tool::{Registry, ToolContext, ToolExecutionMode};
 use serde_json::json;
 use std::path::PathBuf;
 use std::sync::Arc;

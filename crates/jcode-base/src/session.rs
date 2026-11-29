@@ -33,7 +33,7 @@ pub use crash::{
     CrashedSessionsInfo, detect_crashed_sessions, find_recent_crashed_sessions,
     find_session_by_name_or_id, recover_crashed_sessions, recover_crashed_sessions_by_ids,
 };
-pub use jcode_session_types::{
+pub use sench_coder_session_types::{
     EnvSnapshot, GitState, SessionImproveMode, SessionStatus, StoredCompactionState,
     StoredDisplayRole, StoredMemoryInjection, StoredMessage, StoredTokenUsage,
 };
@@ -58,7 +58,7 @@ pub(crate) mod resume_cache;
 pub(crate) use storage_paths::session_path_in_dir;
 use storage_paths::{estimate_json_bytes, persist_vector_mode_label};
 pub use storage_paths::{session_exists, session_journal_path, session_path};
-pub use {jcode_session_types::prompt_title, persistence::drain_saves_for_shutdown};
+pub use {sench_coder_session_types::prompt_title, persistence::drain_saves_for_shutdown};
 
 #[path = "session/message_helpers.rs"]
 mod message_helpers;
@@ -429,7 +429,7 @@ impl Session {
 
         // Diagnostic-only traversal of both retained roots. One accounting pass
         // avoids charging shared canonical/provider payload allocations twice.
-        let mut capacity = jcode_message_types::content_capacity::ContentCapacityAccounting::new();
+        let mut capacity = sench_coder_message_types::content_capacity::ContentCapacityAccounting::new();
         capacity.record_vec_allocation(&self.messages);
         capacity.record_vec_allocation(&self.provider_messages_cache);
         for message in &self.messages {
@@ -1121,7 +1121,7 @@ request in this new forked session, using the inherited conversation only as con
     }
 
     /// Why this in-memory copy may not run turns or persist on this machine
-    /// because the session migrated (see `jcode_storage::session_lease`).
+    /// because the session migrated (see `sench_coder_storage::session_lease`).
     pub fn migration_lease_block(&self) -> Option<crate::storage::SessionLeaseBlock> {
         crate::storage::session_lease_block(&self.id, self.migration_epoch)
     }
@@ -1370,7 +1370,7 @@ request in this new forked session, using the inherited conversation only as con
     /// Returns the number of images replaced.
     pub fn decay_old_tool_images(&mut self) -> usize {
         let mut contents: Vec<_> = self.messages.iter_mut().map(|m| &mut m.content).collect();
-        let stripped = jcode_compaction_core::decay_old_tool_images_in_contents(&mut contents);
+        let stripped = sench_coder_compaction_core::decay_old_tool_images_in_contents(&mut contents);
         if stripped > 0 {
             self.mark_memory_profile_dirty();
             self.mark_messages_full_dirty();
@@ -1441,7 +1441,7 @@ request in this new forked session, using the inherited conversation only as con
     /// number of images that were stripped.
     pub fn strip_oversized_images(&mut self, target_total_chars: usize) -> usize {
         let mut contents: Vec<_> = self.messages.iter_mut().map(|m| &mut m.content).collect();
-        let stripped = jcode_compaction_core::strip_large_images_in_contents(
+        let stripped = sench_coder_compaction_core::strip_large_images_in_contents(
             &mut contents,
             target_total_chars,
         );

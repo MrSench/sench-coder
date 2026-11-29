@@ -67,7 +67,7 @@ pub struct FileStatus {
 pub struct TurnResult {
     /// None for natural completion. Failures still return Err and are also
     /// delivered to on_event as TurnStopped before the legacy Error event.
-    pub stop_reason: Option<jcode_harness_api::TurnStopReason>,
+    pub stop_reason: Option<sench_coder_harness_api::TurnStopReason>,
     pub stop_message: Option<String>,
     /// All assistant text in the turn, including tool narration.
     pub text: String,

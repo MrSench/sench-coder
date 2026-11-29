@@ -19,7 +19,7 @@ fn render_markdown_lazy_with_link_urls(
     visible_range: std::ops::Range<usize>,
     show_link_urls: bool,
 ) -> Vec<Line<'static>> {
-    let text = jcode_render_core::normalize_latex_math(text);
+    let text = sench_coder_render_core::normalize_latex_math(text);
     let text = escape_currency_dollars(&text);
     let text = preserve_line_oriented_softbreaks(&text);
     let text = text.as_str();
@@ -62,7 +62,7 @@ fn render_markdown_lazy_with_link_urls(
     let mut table_rows: Vec<Vec<String>> = Vec::new();
     // Per-column alignment from the delimiter row. Carried so a numeric column
     // the author right-aligned is not silently re-read as left-aligned.
-    let mut table_alignments: Vec<jcode_render_core::Alignment> = Vec::new();
+    let mut table_alignments: Vec<sench_coder_render_core::Alignment> = Vec::new();
     let mut current_cell = String::new();
     let mut _is_header_row = false;
 
@@ -531,7 +531,7 @@ fn render_markdown_lazy_with_link_urls(
                     match latex_mode {
                         LatexRenderingMode::None => current_cell.push_str(&format!("${math}$")),
                         LatexRenderingMode::Unicode | LatexRenderingMode::Image => {
-                            current_cell.push_str(&jcode_render_core::render_inline_latex(&math));
+                            current_cell.push_str(&sench_coder_render_core::render_inline_latex(&math));
                         }
                     }
                 } else {
@@ -571,7 +571,7 @@ fn render_markdown_lazy_with_link_urls(
                     match latex_mode {
                         LatexRenderingMode::None => current_cell.push_str(&format!("$${math}$$")),
                         LatexRenderingMode::Unicode | LatexRenderingMode::Image => {
-                            current_cell.push_str(&jcode_render_core::render_inline_latex(&math));
+                            current_cell.push_str(&sench_coder_render_core::render_inline_latex(&math));
                         }
                     }
                 } else {
@@ -865,9 +865,9 @@ fn render_markdown_lazy_with_link_urls(
                 table_alignments = aligns
                     .iter()
                     .map(|align| match align {
-                        pulldown_cmark::Alignment::Right => jcode_render_core::Alignment::Right,
-                        pulldown_cmark::Alignment::Center => jcode_render_core::Alignment::Center,
-                        _ => jcode_render_core::Alignment::Left,
+                        pulldown_cmark::Alignment::Right => sench_coder_render_core::Alignment::Right,
+                        pulldown_cmark::Alignment::Center => sench_coder_render_core::Alignment::Center,
+                        _ => sench_coder_render_core::Alignment::Left,
                     })
                     .collect();
                 flush_current_line_with_alignment(

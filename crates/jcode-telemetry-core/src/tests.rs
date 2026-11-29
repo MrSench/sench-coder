@@ -33,9 +33,9 @@ impl Drop for TestEnvironment {
 
 fn restore_env_var(key: &str, value: Option<OsString>) {
     if let Some(value) = value {
-        jcode_core::env::set_var(key, value);
+        sench_coder_core::env::set_var(key, value);
     } else {
-        jcode_core::env::remove_var(key);
+        sench_coder_core::env::remove_var(key);
     }
 }
 
@@ -49,9 +49,9 @@ fn global_test_lock() -> TestEnvironment {
     let previous_home = std::env::var_os("JCODE_HOME");
     let previous_no_telemetry = std::env::var_os("JCODE_NO_TELEMETRY");
     let previous_do_not_track = std::env::var_os("DO_NOT_TRACK");
-    jcode_core::env::set_var("JCODE_HOME", home.path());
-    jcode_core::env::remove_var("JCODE_NO_TELEMETRY");
-    jcode_core::env::remove_var("DO_NOT_TRACK");
+    sench_coder_core::env::set_var("JCODE_HOME", home.path());
+    sench_coder_core::env::remove_var("JCODE_NO_TELEMETRY");
+    sench_coder_core::env::remove_var("DO_NOT_TRACK");
 
     TestEnvironment {
         _home: home,
@@ -134,7 +134,7 @@ fn telemetry_status_reports_marker_file_opt_out() {
 fn environment_opt_out_takes_precedence_over_marker_file() {
     let _guard = lock_test_env();
     assert!(set_usage_telemetry_enabled(false));
-    jcode_core::env::set_var("DO_NOT_TRACK", "1");
+    sench_coder_core::env::set_var("DO_NOT_TRACK", "1");
 
     let snapshot = status();
 
@@ -170,41 +170,41 @@ fn test_is_ci_detects_ci_env() {
         "NEXTEST",
         "JCODE_E2E_BIN",
     ] {
-        jcode_core::env::remove_var(key);
+        sench_coder_core::env::remove_var(key);
     }
     assert!(
         !is_ci(),
         "expected non-CI baseline after clearing CI markers"
     );
-    jcode_core::env::set_var("CI", "true");
+    sench_coder_core::env::set_var("CI", "true");
     assert!(
         is_ci(),
         "CI env var should mark the run as CI (gates install skip)"
     );
-    jcode_core::env::remove_var("CI");
+    sench_coder_core::env::remove_var("CI");
     assert!(!is_ci());
 
-    jcode_core::env::set_var("JCODE_CI", "1");
+    sench_coder_core::env::set_var("JCODE_CI", "1");
     assert!(is_ci(), "explicit JCODE_CI=1 should mark any runtime as CI");
-    jcode_core::env::remove_var("JCODE_CI");
+    sench_coder_core::env::remove_var("JCODE_CI");
 
-    jcode_core::env::set_var("CI", "true");
-    jcode_core::env::set_var("JCODE_CI", "0");
+    sench_coder_core::env::set_var("CI", "true");
+    sench_coder_core::env::set_var("JCODE_CI", "0");
     assert!(
         !is_ci(),
         "explicit JCODE_CI=0 should override inherited provider markers"
     );
-    jcode_core::env::remove_var("JCODE_CI");
-    jcode_core::env::remove_var("CI");
+    sench_coder_core::env::remove_var("JCODE_CI");
+    sench_coder_core::env::remove_var("CI");
 
-    jcode_core::env::set_var("CI", "true");
-    jcode_core::env::set_var("JCODE_CI", "invalid");
+    sench_coder_core::env::set_var("CI", "true");
+    sench_coder_core::env::set_var("JCODE_CI", "invalid");
     assert!(
         is_ci(),
         "invalid explicit values should fall back to provider detection"
     );
-    jcode_core::env::remove_var("JCODE_CI");
-    jcode_core::env::remove_var("CI");
+    sench_coder_core::env::remove_var("JCODE_CI");
+    sench_coder_core::env::remove_var("CI");
 
     // Vendor-specific markers count on their own: several providers never set
     // the generic `CI` variable, and those runners used to look like people.
@@ -214,16 +214,16 @@ fn test_is_ci_detects_ci_env() {
         "DRONE",
         "BITBUCKET_BUILD_NUMBER",
     ] {
-        jcode_core::env::set_var(key, "1");
+        sench_coder_core::env::set_var(key, "1");
         assert!(is_ci(), "{key} should mark the run as CI");
-        jcode_core::env::remove_var(key);
+        sench_coder_core::env::remove_var(key);
         assert!(!is_ci());
     }
 
     // Test harnesses are automation: they mint a throwaway id per process.
-    jcode_core::env::set_var("NEXTEST", "1");
+    sench_coder_core::env::set_var("NEXTEST", "1");
     assert!(is_ci(), "nextest runs should be tagged as automation");
-    jcode_core::env::remove_var("NEXTEST");
+    sench_coder_core::env::remove_var("NEXTEST");
     assert!(!is_ci());
 }
 
@@ -751,7 +751,7 @@ fn usage_report_falls_back_to_global_session_and_skips_zero_usage() {
         "openai",
         "gpt-5.6-luna",
         UsageSource::Compaction,
-        jcode_provider_core::SimpleCompletionUsage {
+        sench_coder_provider_core::SimpleCompletionUsage {
             input_tokens: Some(3_000),
             output_tokens: Some(400),
             cache_read_input_tokens: None,
@@ -822,7 +822,7 @@ fn simple_completion_usage_prefers_observed_request_metadata() {
             "openai",
             "fallback-model",
             UsageSource::Compaction,
-            jcode_provider_core::SimpleCompletionUsage {
+            sench_coder_provider_core::SimpleCompletionUsage {
                 requested_model: Some("private-alias".into()),
                 resolved_model,
                 input_tokens: Some(10),
@@ -844,9 +844,9 @@ fn simple_completion_usage_prefers_observed_request_metadata() {
 fn simple_completion_failure_reports_only_observed_usage() {
     let _guard = lock_telemetry_test_state();
     TEST_EMITTED_PAYLOADS.lock().unwrap().clear();
-    let error = anyhow::Error::new(jcode_provider_core::SimpleCompletionError::new(
+    let error = anyhow::Error::new(sench_coder_provider_core::SimpleCompletionError::new(
         anyhow::anyhow!("private provider response content"),
-        jcode_provider_core::SimpleCompletionUsage {
+        sench_coder_provider_core::SimpleCompletionUsage {
             requested_model: Some("private-alias".into()),
             resolved_model: Some("served-model".into()),
             input_tokens: Some(100),
@@ -886,9 +886,9 @@ fn simple_completion_failure_reports_only_observed_usage() {
         &anyhow::anyhow!("untyped"),
     );
     for input_tokens in [None, Some(0)] {
-        let empty = jcode_provider_core::SimpleCompletionError::new(
+        let empty = sench_coder_provider_core::SimpleCompletionError::new(
             anyhow::anyhow!("no spend observed"),
-            jcode_provider_core::SimpleCompletionUsage {
+            sench_coder_provider_core::SimpleCompletionUsage {
                 input_tokens,
                 ..Default::default()
             },
@@ -899,9 +899,9 @@ fn simple_completion_failure_reports_only_observed_usage() {
         record_simple_completion_failure_usage(None, UsageSource::Compaction, &empty);
     }
     assert!(TEST_EMITTED_PAYLOADS.lock().unwrap().is_empty());
-    jcode_core::env::set_var("JCODE_NO_TELEMETRY", "1");
+    sench_coder_core::env::set_var("JCODE_NO_TELEMETRY", "1");
     record_simple_completion_failure_usage(Some("failed-side-call"), UsageSource::Sidecar, &error);
-    jcode_core::env::remove_var("JCODE_NO_TELEMETRY");
+    sench_coder_core::env::remove_var("JCODE_NO_TELEMETRY");
     assert!(TEST_EMITTED_PAYLOADS.lock().unwrap().is_empty());
 }
 
@@ -909,7 +909,7 @@ fn simple_completion_failure_reports_only_observed_usage() {
 fn usage_report_respects_opt_out() {
     let _guard = lock_telemetry_test_state();
     TEST_EMITTED_PAYLOADS.lock().unwrap().clear();
-    jcode_core::env::set_var("JCODE_NO_TELEMETRY", "1");
+    sench_coder_core::env::set_var("JCODE_NO_TELEMETRY", "1");
     record_provider_usage(
         Some("s"),
         "openai",
@@ -922,7 +922,7 @@ fn usage_report_respects_opt_out() {
             cache_creation_input_tokens: None,
         },
     );
-    jcode_core::env::remove_var("JCODE_NO_TELEMETRY");
+    sench_coder_core::env::remove_var("JCODE_NO_TELEMETRY");
     assert!(
         TEST_EMITTED_PAYLOADS
             .lock()
@@ -1059,7 +1059,7 @@ fn test_install_marker_tracks_current_telemetry_id() {
     let _guard = lock_test_env();
     let prev_home = std::env::var_os("JCODE_HOME");
     let temp = tempfile::TempDir::new().expect("create temp dir");
-    jcode_core::env::set_var("JCODE_HOME", temp.path());
+    sench_coder_core::env::set_var("JCODE_HOME", temp.path());
 
     assert!(!install_recorded_for_id("id-a"));
     mark_install_recorded("id-a");
@@ -1067,9 +1067,9 @@ fn test_install_marker_tracks_current_telemetry_id() {
     assert!(!install_recorded_for_id("id-b"));
 
     if let Some(prev_home) = prev_home {
-        jcode_core::env::set_var("JCODE_HOME", prev_home);
+        sench_coder_core::env::set_var("JCODE_HOME", prev_home);
     } else {
-        jcode_core::env::remove_var("JCODE_HOME");
+        sench_coder_core::env::remove_var("JCODE_HOME");
     }
 }
 
@@ -1078,7 +1078,7 @@ fn test_install_conversion_id_is_validated_and_consumed() {
     let _guard = lock_test_env();
     let prev_home = std::env::var_os("JCODE_HOME");
     let temp = tempfile::TempDir::new().expect("create temp dir");
-    jcode_core::env::set_var("JCODE_HOME", temp.path());
+    sench_coder_core::env::set_var("JCODE_HOME", temp.path());
 
     let path = install_conversion_id_path().expect("conversion path");
     write_private_file(&path, "11111111-2222-4333-8444-555555555555\n");
@@ -1099,9 +1099,9 @@ fn test_install_conversion_id_is_validated_and_consumed() {
     ));
 
     if let Some(prev_home) = prev_home {
-        jcode_core::env::set_var("JCODE_HOME", prev_home);
+        sench_coder_core::env::set_var("JCODE_HOME", prev_home);
     } else {
-        jcode_core::env::remove_var("JCODE_HOME");
+        sench_coder_core::env::remove_var("JCODE_HOME");
     }
 }
 
@@ -1110,7 +1110,7 @@ fn test_attributed_install_bypasses_existing_install_marker() {
     let _guard = lock_test_env();
     let prev_home = std::env::var_os("JCODE_HOME");
     let temp = tempfile::TempDir::new().expect("create temp dir");
-    jcode_core::env::set_var("JCODE_HOME", temp.path());
+    sench_coder_core::env::set_var("JCODE_HOME", temp.path());
 
     let id = get_or_create_id().expect("telemetry id");
     mark_install_recorded(&id);
@@ -1126,9 +1126,9 @@ fn test_attributed_install_bypasses_existing_install_marker() {
     assert!(should_record_install_for_id(&id, conversion_id.as_deref()));
 
     if let Some(prev_home) = prev_home {
-        jcode_core::env::set_var("JCODE_HOME", prev_home);
+        sench_coder_core::env::set_var("JCODE_HOME", prev_home);
     } else {
-        jcode_core::env::remove_var("JCODE_HOME");
+        sench_coder_core::env::remove_var("JCODE_HOME");
     }
 }
 
@@ -1137,19 +1137,19 @@ fn test_install_conversion_id_is_removed_when_telemetry_is_disabled() {
     let _guard = lock_test_env();
     let prev_home = std::env::var_os("JCODE_HOME");
     let temp = tempfile::TempDir::new().expect("create temp dir");
-    jcode_core::env::set_var("JCODE_HOME", temp.path());
+    sench_coder_core::env::set_var("JCODE_HOME", temp.path());
     let path = install_conversion_id_path().expect("conversion path");
     write_private_file(&path, "11111111-2222-4333-8444-555555555555\n");
 
-    jcode_core::env::set_var("JCODE_NO_TELEMETRY", "1");
+    sench_coder_core::env::set_var("JCODE_NO_TELEMETRY", "1");
     record_install_if_first_run();
-    jcode_core::env::remove_var("JCODE_NO_TELEMETRY");
+    sench_coder_core::env::remove_var("JCODE_NO_TELEMETRY");
     assert!(!path.exists());
 
     if let Some(prev_home) = prev_home {
-        jcode_core::env::set_var("JCODE_HOME", prev_home);
+        sench_coder_core::env::set_var("JCODE_HOME", prev_home);
     } else {
-        jcode_core::env::remove_var("JCODE_HOME");
+        sench_coder_core::env::remove_var("JCODE_HOME");
     }
 }
 
@@ -1336,7 +1336,7 @@ fn todo_telemetry_opt_out_emits_nothing() {
     let _guard = lock_telemetry_test_state();
     *SESSION_STATE.lock().unwrap() = None;
     TEST_EMITTED_PAYLOADS.lock().unwrap().clear();
-    jcode_core::env::set_var("JCODE_NO_TELEMETRY", "1");
+    sench_coder_core::env::set_var("JCODE_NO_TELEMETRY", "1");
 
     begin_session("private-provider", "private-model");
     record_todo_update(TodoTelemetryUpdate {
@@ -1349,7 +1349,7 @@ fn todo_telemetry_opt_out_emits_nothing() {
     let correlation = current_session_correlation_id();
     let emitted = TEST_EMITTED_PAYLOADS.lock().unwrap().clone();
 
-    jcode_core::env::remove_var("JCODE_NO_TELEMETRY");
+    sench_coder_core::env::remove_var("JCODE_NO_TELEMETRY");
     assert!(SESSION_STATE.lock().unwrap().is_none());
     assert!(correlation.is_none());
     assert!(emitted.is_empty(), "opt-out emitted payloads: {emitted:?}");
@@ -1362,7 +1362,7 @@ fn todo_telemetry_opt_out_emits_nothing() {
 #[test]
 fn test_begin_session_closes_superseded_session() {
     let _guard = lock_telemetry_test_state();
-    jcode_core::env::set_var("JCODE_TELEMETRY_DISABLED", "1");
+    sench_coder_core::env::set_var("JCODE_TELEMETRY_DISABLED", "1");
 
     begin_session("prov-a", "model-a");
     let first_id = SESSION_STATE
@@ -1387,7 +1387,7 @@ fn test_begin_session_closes_superseded_session() {
     );
     drop(second);
 
-    jcode_core::env::remove_var("JCODE_TELEMETRY_DISABLED");
+    sench_coder_core::env::remove_var("JCODE_TELEMETRY_DISABLED");
 }
 
 #[test]
@@ -1543,7 +1543,7 @@ fn concurrency_guard_emits_versioned_runtime_events_without_counting_legacy_tui_
 fn concurrency_guard_opt_out_is_inert_and_opt_out_after_start_still_releases_ownership() {
     let _guard = lock_telemetry_test_state();
     TEST_EMITTED_PAYLOADS.lock().unwrap().clear();
-    jcode_core::env::set_var("JCODE_NO_TELEMETRY", "1");
+    sench_coder_core::env::set_var("JCODE_NO_TELEMETRY", "1");
     let mut disabled = begin_concurrency_session("disabled-session", None);
     assert!(!disabled.is_active());
     assert_eq!(disabled.session_id(), "disabled-session");
@@ -1555,11 +1555,11 @@ fn concurrency_guard_opt_out_is_inert_and_opt_out_after_start_still_releases_own
             .exists()
     );
     assert!(TEST_EMITTED_PAYLOADS.lock().unwrap().is_empty());
-    jcode_core::env::remove_var("JCODE_NO_TELEMETRY");
+    sench_coder_core::env::remove_var("JCODE_NO_TELEMETRY");
     let mut active = begin_concurrency_session("active", None);
-    jcode_core::env::set_var("DO_NOT_TRACK", "1");
+    sench_coder_core::env::set_var("DO_NOT_TRACK", "1");
     active.finish();
-    jcode_core::env::remove_var("DO_NOT_TRACK");
+    sench_coder_core::env::remove_var("DO_NOT_TRACK");
     let mut fresh = begin_concurrency_session("fresh", None);
     fresh.finish();
     let payloads = TEST_EMITTED_PAYLOADS.lock().unwrap();
@@ -1725,7 +1725,7 @@ fn desktop_upgrade_is_sent_only_on_version_change() {
 fn desktop_telemetry_respects_opt_out() {
     let _guard = lock_test_env();
     TEST_EMITTED_PAYLOADS.lock().unwrap().clear();
-    jcode_core::env::set_var("JCODE_NO_TELEMETRY", "1");
+    sench_coder_core::env::set_var("JCODE_NO_TELEMETRY", "1");
     record_desktop_active("0.5.0");
     record_desktop_update("0.5.0", "0.6.0", "portable", "failure", Some("download"));
     assert!(emitted_events().is_empty());

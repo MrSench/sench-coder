@@ -1,7 +1,7 @@
 use super::{SwarmMember, SwarmTaskProgress, VersionedPlan};
 use crate::protocol::ServerEvent;
 use crate::storage;
-use jcode_swarm_core::{SwarmLifecycleStatus, SwarmMemberRecord};
+use sench_coder_swarm_core::{SwarmLifecycleStatus, SwarmMemberRecord};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock, Mutex as StdMutex, Weak};
@@ -72,7 +72,7 @@ fn persisted_plan_is_dormant(plan: &PersistedVersionedPlan) -> bool {
         || plan
             .items
             .iter()
-            .all(|item| item.assigned_to.is_none() && !jcode_plan::is_active_status(&item.status))
+            .all(|item| item.assigned_to.is_none() && !sench_coder_plan::is_active_status(&item.status))
 }
 
 fn persisted_plan_is_expired(

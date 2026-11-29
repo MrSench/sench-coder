@@ -232,7 +232,7 @@ pub fn default_model() -> &'static CuratedModel {
 /// routing suffix, the `[1m]` long-context suffix, and lowercases.
 fn normalize_model_key(model: &str) -> String {
     let base = model.trim().split('@').next().unwrap_or("").trim();
-    jcode_provider_core::model_id::canonical(base)
+    sench_coder_provider_core::model_id::canonical(base)
 }
 
 pub fn find_curated_model(model: &str) -> Option<&'static CuratedModel> {
@@ -479,11 +479,11 @@ mod tests {
             usage: None,
             cheapness: None,
         };
-        let selection = jcode_provider_core::RouteSelection::from_model_route(&route);
+        let selection = sench_coder_provider_core::RouteSelection::from_model_route(&route);
         assert_eq!(selection.routed_model_spec(), "claude-sonnet-4-6");
         assert_eq!(
             selection.runtime_key,
-            jcode_provider_core::RuntimeKey::JcodeSubscription
+            sench_coder_provider_core::RuntimeKey::JcodeSubscription
         );
     }
 

@@ -1,8 +1,8 @@
-use jcode_message_types::{
+use sench_coder_message_types::{
     ContentBlock, Message as ChatMessage, Role, TOOL_OUTPUT_MISSING_TEXT, ToolDefinition,
     sanitize_tool_id,
 };
-use jcode_provider_core::openai_schema::{
+use sench_coder_provider_core::openai_schema::{
     openai_compatible_schema, schema_supports_strict, strict_normalize_schema,
 };
 use serde_json::Value;
@@ -175,7 +175,7 @@ pub fn build_responses_input(messages: &[ChatMessage]) -> Vec<Value> {
 /// compaction), so the request never carries hosted-tool history it does not
 /// declare.
 pub fn downgrade_web_search_calls(input: &mut [Value]) {
-    use jcode_message_types::provider_native::{
+    use sench_coder_message_types::provider_native::{
         PROVIDER_NATIVE_OPENAI, provider_native_text_fallback,
     };
     for item in input.iter_mut() {
@@ -318,7 +318,7 @@ pub fn build_responses_input_with_logger(
                 for block in &msg.content {
                     match block {
                         ContentBlock::ProviderNative { provider, item } => {
-                            use jcode_message_types::provider_native;
+                            use sench_coder_message_types::provider_native;
                             let is_web_search_call = provider
                                 == provider_native::PROVIDER_NATIVE_OPENAI
                                 && item.get("type").and_then(Value::as_str)
@@ -702,7 +702,7 @@ fn reorder_outputs<F: FnMut(OpenAiRequestLogLevel, &str)>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_message_types::ToolDefinition;
+    use sench_coder_message_types::ToolDefinition;
     use serde_json::json;
 
     fn tool_call(id: &str) -> ChatMessage {

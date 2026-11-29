@@ -1,10 +1,10 @@
 [package]
-name = "jcode-provider-bedrock"
+name = "sench-coder-provider-bedrock"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "jcode_provider_bedrock"
+name = "sench_coder_provider_bedrock"
 path = "src/lib.rs"
 
 [dependencies]
@@ -24,12 +24,12 @@ aws-types = { version = "1.4.0", optional = true }
 base64 = "0.22"
 chrono = { version = "0.4", features = ["serde"] }
 futures = "0.3"
-jcode-core = { path = "../jcode-core" }
-jcode-logging = { path = "../jcode-logging" }
-jcode-message-types = { path = "../jcode-message-types" }
-jcode-provider-core = { path = "../jcode-provider-core" }
-jcode-provider-env = { path = "../jcode-provider-env" }
-jcode-storage = { path = "../jcode-storage" }
+sench-coder-core = { path = "../jcode-core" }
+sench-coder-logging = { path = "../jcode-logging" }
+sench-coder-message-types = { path = "../jcode-message-types" }
+sench-coder-provider-core = { path = "../jcode-provider-core" }
+sench-coder-provider-env = { path = "../jcode-provider-env" }
+sench-coder-storage = { path = "../jcode-storage" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "process", "rt", "sync"] }

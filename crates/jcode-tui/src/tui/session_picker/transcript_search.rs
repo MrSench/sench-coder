@@ -390,7 +390,7 @@ fn phrase_words(text: &str, limit: usize) -> Vec<String> {
 struct PhraseQuery {
     words: Vec<String>,
     compact: String,
-    prepared: Vec<jcode_fuzzy::PreparedTokenQuery>,
+    prepared: Vec<sench_coder_fuzzy::PreparedTokenQuery>,
 }
 
 impl PhraseQuery {
@@ -403,7 +403,7 @@ impl PhraseQuery {
             compact: words.concat(),
             prepared: words
                 .iter()
-                .map(|word| jcode_fuzzy::PreparedTokenQuery::new(word))
+                .map(|word| sench_coder_fuzzy::PreparedTokenQuery::new(word))
                 .collect(),
             words,
         })
@@ -812,7 +812,7 @@ impl<'a> Scan<'a> {
                 *found = true;
                 *best = Some(source);
                 if self.fuzzy {
-                    self.score += i64::from(jcode_fuzzy::fuzzy_score(token, token).unwrap_or(0));
+                    self.score += i64::from(sench_coder_fuzzy::fuzzy_score(token, token).unwrap_or(0));
                 }
             } else if self.fuzzy
                 && token.chars().count() >= 4

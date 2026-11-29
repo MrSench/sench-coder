@@ -29,7 +29,7 @@ fn lock_state(state: &Mutex<ScopedState>) -> MutexGuard<'_, ScopedState> {
         Err(poisoned) => {
             let mut state = poisoned.into_inner();
             state.unhealthy = true;
-            jcode_logging::error(
+            sench_coder_logging::error(
                 "Runtime activity accounting poisoned; admission disabled until restart",
             );
             state
@@ -93,7 +93,7 @@ impl Drop for ActivityReservation {
             Some(_) => {}
             None => {
                 state.unhealthy = true;
-                jcode_logging::error(
+                sench_coder_logging::error(
                     "Runtime activity reservation missing from accounting; admission disabled until restart",
                 );
             }
@@ -239,7 +239,7 @@ impl ActivityGate {
             match self.reserve(runtime, session.clone(), origin) {
                 Ok(reservation) => return reservation,
                 Err(error) => {
-                    jcode_logging::debug(&format!("Runtime activity admission waiting: {error}"));
+                    sench_coder_logging::debug(&format!("Runtime activity admission waiting: {error}"));
                 }
             }
             changed.await;
@@ -375,7 +375,7 @@ impl ActivityGate {
         let reserved = match self.try_enter_owned(session) {
             Ok(reserved) => reserved,
             Err(error) => {
-                jcode_logging::debug(&format!("Runtime activity spawn rejected: {error}"));
+                sench_coder_logging::debug(&format!("Runtime activity spawn rejected: {error}"));
                 return None;
             }
         };

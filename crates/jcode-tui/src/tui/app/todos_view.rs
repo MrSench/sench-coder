@@ -295,7 +295,7 @@ impl App {
             .map(|member| {
                 let mut agent = crate::tui::ui::TodoCardAgent::from_member(member);
                 agent.shortcut = self.swarm_agent_shortcut_digit(&member.session_id);
-                if jcode_tui_render::swarm_gallery::is_active_status(&member.status)
+                if sench_coder_tui_render::swarm_gallery::is_active_status(&member.status)
                     && let Some(received_at) = self.remote_swarm_members_received_at
                 {
                     advance_todo_agent_elapsed(&mut agent, received_at.elapsed());

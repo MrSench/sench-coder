@@ -1,13 +1,13 @@
 [package]
-name = "jcode-tui-markdown"
+name = "sench-coder-tui-markdown"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [dependencies]
-jcode-render-core = { path = "../jcode-render-core" }
-jcode-tui-mermaid = { path = "../jcode-tui-mermaid", optional = true }
-jcode-tui-workspace = { path = "../jcode-tui-workspace" }
+sench-coder-render-core = { path = "../jcode-render-core" }
+sench-coder-tui-mermaid = { path = "../jcode-tui-mermaid", optional = true }
+sench-coder-tui-workspace = { path = "../jcode-tui-workspace" }
 dirs = "5"
 image = { version = "0.25", default-features = false, features = ["png"] }
 mdwright-latex = "0.1.3"
@@ -22,4 +22,4 @@ wait-timeout = "0.2"
 
 [features]
 default = ["mermaid-renderer"]
-mermaid-renderer = ["dep:jcode-tui-mermaid"]
+mermaid-renderer = ["dep:sench-coder-tui-mermaid"]

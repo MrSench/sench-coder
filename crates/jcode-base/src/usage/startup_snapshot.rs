@@ -1,7 +1,7 @@
 //! Best-effort, local-only first-paint quota hints published by the daemon.
 //! This file is advisory, never an authentication or account-routing source.
 
-use jcode_protocol::AccountUsageSnapshot;
+use sench_coder_protocol::AccountUsageSnapshot;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -431,22 +431,22 @@ mod tests {
     fn reset_boundary_discards_exhaustion_but_preserves_error() {
         let mut accounts = vec![AccountUsageSnapshot {
             additional_windows: vec![
-                jcode_protocol::AccountUsageWindow {
+                sench_coder_protocol::AccountUsageWindow {
                     label: "Fable".into(),
                     usage_ratio: 0.9,
                     resets_at: Some("2026-01-01T00:00:00Z".into()),
                 },
-                jcode_protocol::AccountUsageWindow {
+                sench_coder_protocol::AccountUsageWindow {
                     label: "Future".into(),
                     usage_ratio: 0.3,
                     resets_at: Some("2099-01-01T00:00:00Z".into()),
                 },
-                jcode_protocol::AccountUsageWindow {
+                sench_coder_protocol::AccountUsageWindow {
                     label: "Invalid reset".into(),
                     usage_ratio: 0.7,
                     resets_at: Some("not-a-timestamp".into()),
                 },
-                jcode_protocol::AccountUsageWindow {
+                sench_coder_protocol::AccountUsageWindow {
                     label: "Unknown reset".into(),
                     usage_ratio: 0.8,
                     resets_at: None,

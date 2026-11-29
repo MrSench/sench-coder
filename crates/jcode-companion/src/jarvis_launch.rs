@@ -5,7 +5,7 @@
 //! when possible, so restarting `jcode-companion.service` (whose cgroup is
 //! killed as a whole) never takes the new Jarvis window down with it.
 
-use jcode_base::terminal_launch::TerminalCommand;
+use sench_coder_base::terminal_launch::TerminalCommand;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -26,11 +26,11 @@ pub(crate) fn jarvis_command(program: PathBuf, extra: &[String]) -> TerminalComm
 
 /// Open the Jarvis window. `Ok(false)` when no terminal emulator was found.
 pub(crate) fn launch(extra: &[String]) -> anyhow::Result<bool> {
-    let program = match jcode_build_support::launcher_binary_path() {
+    let program = match sench_coder_build_support::launcher_binary_path() {
         Ok(path) if path.exists() => path,
         Ok(_) => PathBuf::from("jcode"),
         Err(error) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Cannot resolve launcher, falling back to PATH: {error}"
             ));
             PathBuf::from("jcode")
@@ -43,20 +43,20 @@ pub(crate) fn launch(extra: &[String]) -> anyhow::Result<bool> {
         .unwrap_or_else(|| PathBuf::from("/"));
     // A configured spawn hook owns window placement. The companion never
     // routes to itself here (`JCODE_COMPANION` is set in this process).
-    if jcode_base::terminal_launch::configured_spawn_hook().is_some() {
-        return jcode_base::terminal_launch::spawn_command_in_new_terminal(&command, &cwd);
+    if sench_coder_base::terminal_launch::configured_spawn_hook().is_some() {
+        return sench_coder_base::terminal_launch::spawn_command_in_new_terminal(&command, &cwd);
     }
-    jcode_base::terminal_launch::spawn_command_in_new_terminal_with(&command, &cwd, |cmd| {
+    sench_coder_base::terminal_launch::spawn_command_in_new_terminal_with(&command, &cwd, |cmd| {
         // `systemd-run` itself always starts, so a missing terminal must be
         // caught here for the next candidate to be tried.
         if !cmd_exists(cmd) {
             return Err(std::io::ErrorKind::NotFound.into());
         }
-        match jcode_base::platform::spawn_detached(&mut scoped(cmd)) {
+        match sench_coder_base::platform::spawn_detached(&mut scoped(cmd)) {
             Ok(_) => Ok(()),
             // No systemd: start the terminal directly instead.
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                jcode_base::platform::spawn_detached(cmd).map(|_| ())
+                sench_coder_base::platform::spawn_detached(cmd).map(|_| ())
             }
             Err(error) => Err(error),
         }

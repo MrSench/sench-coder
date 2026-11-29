@@ -3,7 +3,7 @@
 //!
 //! The flow is:
 //!   1. enumerate jcode's configured bindings as `(field, label, KeyChord)`
-//!      from [`jcode_config_types::KeybindingsConfig`] ([`jcode_bindings`]),
+//!      from [`sench_coder_config_types::KeybindingsConfig`] ([`jcode_bindings`]),
 //!   2. index the discovered machine bindings from a [`KeymapSnapshot`],
 //!   3. report every overlap as a [`Conflict`] that names the exact config
 //!      field so a warning can point the user at the right line.
@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 
-use jcode_config_types::KeybindingsConfig;
+use sench_coder_config_types::KeybindingsConfig;
 
 use super::KeymapSnapshot;
 use super::chord::KeyChord;

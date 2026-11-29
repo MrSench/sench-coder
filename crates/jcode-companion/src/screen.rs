@@ -2,7 +2,7 @@
 //! Wire schema: https://docs.rs/niri-ipc/latest/niri_ipc/enum.Request.html
 //! No screenshots, OCR, input monitoring, focus changes, or compositor actions.
 use anyhow::{Context, Result, ensure};
-use jcode_base::protocol::{ScreenInteraction, ScreenOutput, ScreenSnapshot, ScreenWindow};
+use sench_coder_base::protocol::{ScreenInteraction, ScreenOutput, ScreenSnapshot, ScreenWindow};
 use serde_json::{Value, json};
 use std::time::{Duration, Instant};
 use tokio::sync::watch;
@@ -83,7 +83,7 @@ fn snapshot(
     };
     for window in ordered
         .into_iter()
-        .take(jcode_base::protocol::SCREEN_MAX_WINDOWS)
+        .take(sench_coder_base::protocol::SCREEN_MAX_WINDOWS)
     {
         let id = window
             .get("id")
@@ -115,7 +115,7 @@ fn snapshot(
     ordered_outputs.sort_by_key(|(name, _)| *name);
     for (name, output) in ordered_outputs
         .into_iter()
-        .take(jcode_base::protocol::SCREEN_MAX_OUTPUTS)
+        .take(sench_coder_base::protocol::SCREEN_MAX_OUTPUTS)
     {
         let logical = &output["logical"];
         result.outputs.push(ScreenOutput {
@@ -129,7 +129,7 @@ fn snapshot(
         });
     }
     // Total bound takes precedence over count. Preserve focus at index zero.
-    while serde_json::to_vec(&result)?.len() > jcode_base::protocol::SCREEN_MAX_BYTES {
+    while serde_json::to_vec(&result)?.len() > sench_coder_base::protocol::SCREEN_MAX_BYTES {
         if result.windows.len() > 1 {
             result.windows.pop();
         } else if !result.outputs.is_empty() {
@@ -351,7 +351,7 @@ mod tests {
         assert_eq!(first.focused_window, Some(99));
         assert!(first.windows.len() <= 32);
         assert!(
-            serde_json::to_vec(&first).unwrap().len() <= jcode_base::protocol::SCREEN_MAX_BYTES
+            serde_json::to_vec(&first).unwrap().len() <= sench_coder_base::protocol::SCREEN_MAX_BYTES
         );
         assert_eq!(text(&json!("hello\n\u{1b}[31m"), 128).unwrap(), "hello[31m");
     }

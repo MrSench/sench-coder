@@ -26,11 +26,11 @@ use base64::Engine;
 #[cfg(feature = "aws-sdk")]
 use base64::engine::general_purpose::STANDARD as BASE64;
 #[cfg(feature = "aws-sdk")]
-use jcode_message_types::{ContentBlock as JContentBlock, Role as JRole, StreamEvent};
-use jcode_message_types::{Message as JMessage, ToolDefinition};
+use sench_coder_message_types::{ContentBlock as JContentBlock, Role as JRole, StreamEvent};
+use sench_coder_message_types::{Message as JMessage, ToolDefinition};
 #[cfg(feature = "aws-sdk")]
-use jcode_provider_core::summarize_model_catalog_refresh;
-use jcode_provider_core::{
+use sench_coder_provider_core::summarize_model_catalog_refresh;
+use sench_coder_provider_core::{
     DEFAULT_CONTEXT_LIMIT, EventStream, ModelCatalogRefreshSummary, ModelRoute, Provider,
     RouteCheapnessEstimate, RouteCostConfidence, RouteCostSource,
 };
@@ -126,7 +126,7 @@ impl BedrockProvider {
         }
         match self.model.write() {
             Ok(mut current) if current.as_str() == DEFAULT_MODEL && current.as_str() != model => {
-                jcode_logging::info(&format!(
+                sench_coder_logging::info(&format!(
                     "Bedrock default model {DEFAULT_MODEL} -> {model} (newest flagship in catalog)"
                 ));
                 *current = model.to_string();
@@ -263,7 +263,7 @@ impl BedrockProvider {
     }
 
     pub fn configured_bearer_token() -> Option<String> {
-        jcode_provider_env::load_api_key_from_env_or_config(API_KEY_ENV, ENV_FILE)
+        sench_coder_provider_env::load_api_key_from_env_or_config(API_KEY_ENV, ENV_FILE)
     }
 
     #[cfg(any(feature = "aws-sdk", test))]
@@ -279,7 +279,7 @@ impl BedrockProvider {
             .ok()
             .map(|v| v.trim().to_string())
             .filter(|v| !v.is_empty())
-            .or_else(|| jcode_provider_env::load_env_value_from_env_or_config(name, ENV_FILE))
+            .or_else(|| sench_coder_provider_env::load_env_value_from_env_or_config(name, ENV_FILE))
     }
 
     // Pure string logic; only reachable from aws-sdk request paths and tests.
@@ -1104,7 +1104,7 @@ impl BedrockProvider {
                             &Self::sdk_error_message(&err)
                         )));
                     }
-                    jcode_logging::info(&format!(
+                    sench_coder_logging::info(&format!(
                         "Bedrock inference profile discovery skipped: {}",
                         Self::classify_error_message(&Self::sdk_error_message(&err))
                     ));
@@ -1222,7 +1222,7 @@ impl Provider for BedrockProvider {
             "supports_vision": info.supports_vision,
             "inference_config_present": inference_config.is_some(),
         });
-        jcode_provider_core::log_provider_canonical_input(
+        sench_coder_provider_core::log_provider_canonical_input(
             "bedrock",
             &model,
             "bedrock_converse_logical",

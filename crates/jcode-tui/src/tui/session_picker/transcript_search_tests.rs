@@ -641,11 +641,11 @@ fn benchmark_resume_search_keystroke_latency() {
         .collect();
     let baseline = Instant::now();
     let tokens = search_query_tokens("modal cli");
-    let fuzzy = jcode_fuzzy::PreparedTokenQuery::new("modal cli");
+    let fuzzy = sench_coder_fuzzy::PreparedTokenQuery::new("modal cli");
     for session in &sessions {
         for token in &tokens {
             std::hint::black_box(
-                jcode_fuzzy::PreparedTokenQuery::new(token)
+                sench_coder_fuzzy::PreparedTokenQuery::new(token)
                     .matches_search_text(&session.search_index),
             );
         }

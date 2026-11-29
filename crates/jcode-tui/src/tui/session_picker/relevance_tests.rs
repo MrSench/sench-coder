@@ -147,7 +147,7 @@ fn fuzzy_rank_sums_literal_and_fuzzy_terms() {
         .iter()
         .map(|token| {
             i64::from(
-                jcode_fuzzy::PreparedTokenQuery::new(token)
+                sench_coder_fuzzy::PreparedTokenQuery::new(token)
                     .score(index)
                     .unwrap(),
             )

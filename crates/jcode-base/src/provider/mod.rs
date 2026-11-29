@@ -44,7 +44,7 @@ use account_failover::{
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 #[cfg(test)]
-use jcode_provider_core::FailoverDecision;
+use sench_coder_provider_core::FailoverDecision;
 use registry::ProviderRegistry;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, RwLock};
@@ -57,9 +57,9 @@ pub use catalog_routes::{
     remote_model_routes_lightweight_fallback, remote_model_should_offer_copilot_route,
     remote_openai_compatible_route_for_model, simplified_model_routes_for_picker,
 };
-pub use jcode_provider_core::attempt_tracker;
-pub use jcode_provider_core::cli_provider_arg_for_session_key;
-pub use jcode_provider_core::{
+pub use sench_coder_provider_core::attempt_tracker;
+pub use sench_coder_provider_core::cli_provider_arg_for_session_key;
+pub use sench_coder_provider_core::{
     ALL_CLAUDE_MODELS, ALL_OPENAI_MODELS, CHATGPT_WEB_MODEL, CHEAPNESS_REFERENCE_INPUT_TOKENS,
     CHEAPNESS_REFERENCE_OUTPUT_TOKENS, CredentialMode, DEFAULT_CONTEXT_LIMIT, EventStream,
     JCODE_USER_AGENT, ModelCapabilities, ModelCatalogRefreshSummary, ModelRoute,
@@ -71,12 +71,12 @@ pub use jcode_provider_core::{
     oauth_account_label, provider_from_model_key, shared_http_client,
     summarize_model_catalog_refresh,
 };
-pub use jcode_provider_core::{
+pub use sench_coder_provider_core::{
     FallbackPickOptions, error_looks_like_credential_failure, model_route_provider_labels_match,
     normalize_model_route_provider_label, pick_next_fallback_route,
     pick_next_fallback_route_with_options,
 };
-pub use jcode_provider_core::{ProviderFailoverPrompt, parse_failover_prompt_message};
+pub use sench_coder_provider_core::{ProviderFailoverPrompt, parse_failover_prompt_message};
 pub use route_builders::{
     build_anthropic_oauth_route, build_chatgpt_web_route, build_copilot_route,
     build_openai_api_key_route, build_openai_oauth_route, build_openrouter_auto_route,
@@ -163,8 +163,8 @@ pub use stream_timeout::{
 
 /// Effective `[provider] request_compression` policy. Unknown values fall back
 /// to `Auto` (the shipped default) rather than silently disabling.
-pub fn request_compression_mode() -> jcode_provider_core::request_compression::CompressionMode {
-    use jcode_provider_core::request_compression::CompressionMode;
+pub fn request_compression_mode() -> sench_coder_provider_core::request_compression::CompressionMode {
+    use sench_coder_provider_core::request_compression::CompressionMode;
     CompressionMode::parse(&crate::config::config().provider.request_compression)
         .unwrap_or(CompressionMode::Auto)
 }
@@ -916,7 +916,7 @@ impl MultiProvider {
         let (prefix, rest) = model.split_once(':')?;
         if explicit_model_provider_prefix(model).is_some()
             || model.split_once(':').is_some_and(|(method, _)| {
-                jcode_provider_core::oauth_account_label(method).is_some()
+                sench_coder_provider_core::oauth_account_label(method).is_some()
             })
             || Self::openai_compatible_model_prefix(model).is_some()
         {
@@ -1534,7 +1534,7 @@ impl MultiProvider {
         // fallback default model.
         if explicit_model_provider_prefix(model).is_some()
             || model.split_once(':').is_some_and(|(method, _)| {
-                jcode_provider_core::oauth_account_label(method).is_some()
+                sench_coder_provider_core::oauth_account_label(method).is_some()
             })
             || Self::openai_compatible_model_prefix(model).is_some()
         {
@@ -1586,17 +1586,17 @@ impl MultiProvider {
             // do NOT pin a credential: they keep Auto mode (so an API-only user
             // with `default_provider = "claude"` still resolves their key
             // instead of failing to load absent OAuth credentials).
-            let pinned = jcode_provider_core::AuthRoute::parse_explicit_credential_prefix(pref);
+            let pinned = sench_coder_provider_core::AuthRoute::parse_explicit_credential_prefix(pref);
             let anthropic_credential_mode = pinned.and_then(|route| {
                 matches!(
                     route.provider,
-                    jcode_provider_core::DualAuthProvider::Anthropic
+                    sench_coder_provider_core::DualAuthProvider::Anthropic
                 )
                 .then(|| match route.mode {
-                    jcode_provider_core::AuthMode::ApiKey => {
+                    sench_coder_provider_core::AuthMode::ApiKey => {
                         anthropic::AnthropicCredentialMode::ApiKey
                     }
-                    jcode_provider_core::AuthMode::Oauth => {
+                    sench_coder_provider_core::AuthMode::Oauth => {
                         anthropic::AnthropicCredentialMode::OAuth
                     }
                 })
@@ -1604,11 +1604,11 @@ impl MultiProvider {
             let openai_credential_mode = pinned.and_then(|route| {
                 matches!(
                     route.provider,
-                    jcode_provider_core::DualAuthProvider::OpenAI
+                    sench_coder_provider_core::DualAuthProvider::OpenAI
                 )
                 .then(|| match route.mode {
-                    jcode_provider_core::AuthMode::ApiKey => openai::OpenAICredentialMode::ApiKey,
-                    jcode_provider_core::AuthMode::Oauth => openai::OpenAICredentialMode::OAuth,
+                    sench_coder_provider_core::AuthMode::ApiKey => openai::OpenAICredentialMode::ApiKey,
+                    sench_coder_provider_core::AuthMode::Oauth => openai::OpenAICredentialMode::OAuth,
                 })
             });
             return self.set_model_on_provider_with_credential_modes(
@@ -1638,7 +1638,7 @@ impl MultiProvider {
                     // the bare provider key (route without pinning a credential).
                     anthropic
                         .credential_mode()
-                        .auth_route(jcode_provider_core::DualAuthProvider::Anthropic)
+                        .auth_route(sench_coder_provider_core::DualAuthProvider::Anthropic)
                         .map(|route| route.model_prefix())
                         .unwrap_or("claude")
                 } else {
@@ -1649,7 +1649,7 @@ impl MultiProvider {
                 if let Some(openai) = self.openai_provider() {
                     openai
                         .credential_mode()
-                        .auth_route(jcode_provider_core::DualAuthProvider::OpenAI)
+                        .auth_route(sench_coder_provider_core::DualAuthProvider::OpenAI)
                         .map(|route| route.model_prefix())
                         .unwrap_or("openai")
                 } else {
@@ -1800,13 +1800,13 @@ impl Provider for MultiProvider {
                 if let Some(anthropic) = self.anthropic_provider() {
                     anthropic.model()
                 } else {
-                    jcode_provider_core::DEFAULT_CLAUDE_MODEL.to_string()
+                    sench_coder_provider_core::DEFAULT_CLAUDE_MODEL.to_string()
                 }
             }
             ActiveProvider::OpenAI => self
                 .openai_provider()
                 .map(|o| o.model())
-                .unwrap_or_else(|| jcode_provider_core::DEFAULT_OPENAI_MODEL.to_string()),
+                .unwrap_or_else(|| sench_coder_provider_core::DEFAULT_OPENAI_MODEL.to_string()),
             ActiveProvider::Copilot => self
                 .copilot_provider()
                 .map(|o| o.model())
@@ -1841,8 +1841,8 @@ impl Provider for MultiProvider {
             .and_then(|provider| provider.explicit_provider_pin_for_current_model())
     }
 
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        use jcode_provider_core::ResolvedCredential;
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        use sench_coder_provider_core::ResolvedCredential;
         match self.active_provider() {
             ActiveProvider::Claude => {
                 let anthropic = self.anthropic_provider()?;
@@ -1967,8 +1967,8 @@ impl Provider for MultiProvider {
         Ok(())
     }
 
-    fn active_explicit_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        use jcode_provider_core::ResolvedCredential;
+    fn active_explicit_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        use sench_coder_provider_core::ResolvedCredential;
         // Only report an *explicit* in-memory pin. Auto mode returns `None` so
         // callers fall back to their cheaper cached heuristic without forcing
         // a disk read on every frame. This stays in lockstep with
@@ -2066,11 +2066,11 @@ impl Provider for MultiProvider {
         // opt back into the normal active-account preference.
         if let Some((prefix, _)) = requested_model.split_once(':')
             && let Some(route) =
-                jcode_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix)
+                sench_coder_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix)
         {
             let runtime = match route.provider {
-                jcode_provider_core::DualAuthProvider::Anthropic => self.anthropic_provider(),
-                jcode_provider_core::DualAuthProvider::OpenAI => self.openai_provider(),
+                sench_coder_provider_core::DualAuthProvider::Anthropic => self.anthropic_provider(),
+                sench_coder_provider_core::DualAuthProvider::OpenAI => self.openai_provider(),
             };
             if let Some(runtime) = runtime {
                 runtime.set_oauth_account(None)?;
@@ -2127,27 +2127,27 @@ impl Provider for MultiProvider {
             // The single canonical parser decides whether this prefix pins a
             // dual-auth credential (and which provider/mode). Bare `claude:` /
             // `openai:` prefixes route without pinning a credential.
-            let pinned = jcode_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix);
+            let pinned = sench_coder_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix);
             let openai_credential_mode = pinned.and_then(|route| {
                 matches!(
                     route.provider,
-                    jcode_provider_core::DualAuthProvider::OpenAI
+                    sench_coder_provider_core::DualAuthProvider::OpenAI
                 )
                 .then(|| match route.mode {
-                    jcode_provider_core::AuthMode::ApiKey => openai::OpenAICredentialMode::ApiKey,
-                    jcode_provider_core::AuthMode::Oauth => openai::OpenAICredentialMode::OAuth,
+                    sench_coder_provider_core::AuthMode::ApiKey => openai::OpenAICredentialMode::ApiKey,
+                    sench_coder_provider_core::AuthMode::Oauth => openai::OpenAICredentialMode::OAuth,
                 })
             });
             let anthropic_credential_mode = pinned.and_then(|route| {
                 matches!(
                     route.provider,
-                    jcode_provider_core::DualAuthProvider::Anthropic
+                    sench_coder_provider_core::DualAuthProvider::Anthropic
                 )
                 .then(|| match route.mode {
-                    jcode_provider_core::AuthMode::ApiKey => {
+                    sench_coder_provider_core::AuthMode::ApiKey => {
                         anthropic::AnthropicCredentialMode::ApiKey
                     }
-                    jcode_provider_core::AuthMode::Oauth => {
+                    sench_coder_provider_core::AuthMode::Oauth => {
                         anthropic::AnthropicCredentialMode::OAuth
                     }
                 })
@@ -2315,9 +2315,9 @@ impl Provider for MultiProvider {
         None
     }
 
-    fn model_catalog_snapshot(&self) -> jcode_provider_core::ModelCatalogSnapshot {
+    fn model_catalog_snapshot(&self) -> sench_coder_provider_core::ModelCatalogSnapshot {
         let entry = self.fresh_routes_memo_entry();
-        jcode_provider_core::ModelCatalogSnapshot::new(
+        sench_coder_provider_core::ModelCatalogSnapshot::new(
             Some(self.display_name()),
             Some(self.model()),
             entry.listable_models.clone(),
@@ -2978,8 +2978,8 @@ pub fn cache_ttl_for_provider(provider: &str) -> Option<u64> {
 /// OpenAI documents typical, maximum, or minimum lifetimes depending on model.
 /// The generic OpenRouter/subscription/Gemini values are also only heuristics.
 pub fn cache_ttl_is_estimate(provider: &str) -> bool {
-    jcode_provider_core::AuthRoute::parse(provider)
-        .is_some_and(|route| route.provider == jcode_provider_core::DualAuthProvider::OpenAI)
+    sench_coder_provider_core::AuthRoute::parse(provider)
+        .is_some_and(|route| route.provider == sench_coder_provider_core::DualAuthProvider::OpenAI)
         || matches!(
             provider.trim().to_ascii_lowercase().as_str(),
             "openrouter" | "jcode subscription" | "gemini"
@@ -2991,12 +2991,12 @@ pub fn cache_ttl_is_estimate(provider: &str) -> bool {
 /// This is a cache-retention estimate, not a guaranteed expiry or cache hit.
 /// It depends on the auth route, model and configured request retention.
 pub fn cache_ttl_for_provider_model(provider: &str, model: Option<&str>) -> Option<u64> {
-    if let Some(route) = jcode_provider_core::AuthRoute::parse(provider)
-        && route.provider == jcode_provider_core::DualAuthProvider::OpenAI
+    if let Some(route) = sench_coder_provider_core::AuthRoute::parse(provider)
+        && route.provider == sench_coder_provider_core::DualAuthProvider::OpenAI
     {
         // Codex OAuth omits API retention controls. A generic runtime name does
         // not identify the credential mode, so don't claim an API-only lifetime.
-        return (route.mode == jcode_provider_core::AuthMode::ApiKey).then(|| {
+        return (route.mode == sench_coder_provider_core::AuthMode::ApiKey).then(|| {
             openai::prompt_cache_ttl_for_model(
                 model,
                 openai::prompt_cache_retention_from_env().as_deref(),

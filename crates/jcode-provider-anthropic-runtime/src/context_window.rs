@@ -7,8 +7,8 @@
 
 /// Resolve the context window for `model` on the Anthropic route.
 pub(crate) fn resolve(model: &str) -> usize {
-    jcode_base::provider::context_limit_for_model_with_provider(model, Some("claude"))
-        .unwrap_or(jcode_provider_core::DEFAULT_CONTEXT_LIMIT)
+    sench_coder_base::provider::context_limit_for_model_with_provider(model, Some("claude"))
+        .unwrap_or(sench_coder_provider_core::DEFAULT_CONTEXT_LIMIT)
 }
 
 #[cfg(test)]

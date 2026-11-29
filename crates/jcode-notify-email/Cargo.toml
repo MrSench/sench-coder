@@ -1,10 +1,10 @@
 [package]
-name = "jcode-notify-email"
+name = "sench-coder-notify-email"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "jcode_notify_email"
+name = "sench_coder_notify_email"
 path = "src/lib.rs"
 
 [package.metadata.cargo-machete]

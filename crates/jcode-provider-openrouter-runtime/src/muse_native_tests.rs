@@ -1,9 +1,9 @@
 use super::*;
-use jcode_base::auth::{muse, test_sandbox::AuthTestSandbox};
-use jcode_base::provider_catalog::MUSE_SUBSCRIPTION_PROFILE;
+use sench_coder_base::auth::{muse, test_sandbox::AuthTestSandbox};
+use sench_coder_base::provider_catalog::MUSE_SUBSCRIPTION_PROFILE;
 
 fn save_native_test_login() {
-    jcode_base::env::set_var(muse::EXPERIMENTAL_ENV_VAR, "1");
+    sench_coder_base::env::set_var(muse::EXPERIMENTAL_ENV_VAR, "1");
     muse::save_credentials(&muse::MuseCredentials {
         api_key: "native-runtime-test-key".into(),
         access_token: "dca:native-runtime-test-grant".into(),
@@ -47,7 +47,7 @@ async fn native_muse_provider_rechecks_opt_in_before_starting_a_turn() {
     let provider =
         OpenRouterProvider::new_openai_compatible_profile_runtime(MUSE_SUBSCRIPTION_PROFILE)
             .unwrap();
-    jcode_base::env::remove_var(muse::EXPERIMENTAL_ENV_VAR);
+    sench_coder_base::env::remove_var(muse::EXPERIMENTAL_ENV_VAR);
     let result = provider
         .complete(&[Message::user("must not send")], &[], "system", None)
         .await;
@@ -61,9 +61,9 @@ async fn native_muse_provider_rechecks_opt_in_before_starting_a_turn() {
 #[test]
 fn native_muse_runtime_does_not_accept_a_paid_meta_key_as_login() {
     let _sandbox = AuthTestSandbox::new().unwrap();
-    jcode_base::env::set_var(muse::EXPERIMENTAL_ENV_VAR, "1");
-    jcode_base::env::set_var("META_MUSE_API_KEY", "paid-runtime-test-key");
-    jcode_base::env::set_var(muse::API_KEY_ENV, "not-a-device-login");
+    sench_coder_base::env::set_var(muse::EXPERIMENTAL_ENV_VAR, "1");
+    sench_coder_base::env::set_var("META_MUSE_API_KEY", "paid-runtime-test-key");
+    sench_coder_base::env::set_var(muse::API_KEY_ENV, "not-a-device-login");
     let result =
         OpenRouterProvider::new_openai_compatible_profile_runtime(MUSE_SUBSCRIPTION_PROFILE);
     let error = match result {

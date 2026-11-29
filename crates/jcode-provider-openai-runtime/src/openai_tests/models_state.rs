@@ -1,6 +1,6 @@
 #[test]
 fn test_openai_supports_codex_models() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let home = tempfile::TempDir::new().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let _model = EnvVarGuard::remove("JCODE_OPENAI_MODEL");
@@ -16,7 +16,7 @@ fn test_openai_supports_codex_models() {
     let provider = OpenAIProvider::new(creds);
     // Model validation uses the loaded credential's catalog, not the active
     // account's generic slot. Seed exactly that scope under an isolated home.
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &provider.catalog_scope(),
         vec![
             "gpt-5.6-sol".to_string(),
@@ -41,9 +41,9 @@ fn test_openai_supports_codex_models() {
 
 #[test]
 fn test_openai_switching_models_include_dynamic_catalog_entries() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let dynamic_model = "gpt-5.9-switching-test";
-    jcode_base::auth::codex::set_active_account_override(Some("switching-test".to_string()));
+    sench_coder_base::auth::codex::set_active_account_override(Some("switching-test".to_string()));
 
     let provider = OpenAIProvider::new(CodexCredentials {
         access_token: "test".to_string(),
@@ -53,7 +53,7 @@ fn test_openai_switching_models_include_dynamic_catalog_entries() {
         expires_at: None,
     });
     // The catalog is scoped to the credential the runtime holds.
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &provider.catalog_scope(),
         vec!["gpt-5.4".to_string(), dynamic_model.to_string()],
     );
@@ -62,12 +62,12 @@ fn test_openai_switching_models_include_dynamic_catalog_entries() {
     assert!(models.contains(&"gpt-5.4".to_string()));
     assert!(models.contains(&dynamic_model.to_string()));
 
-    jcode_base::auth::codex::set_active_account_override(None);
+    sench_coder_base::auth::codex::set_active_account_override(None);
 }
 
 #[test]
 fn test_openai_scoped_future_model_is_available_for_switching_and_display() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let home = tempfile::TempDir::new().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let _model = EnvVarGuard::remove("JCODE_OPENAI_MODEL");
@@ -82,7 +82,7 @@ fn test_openai_scoped_future_model_is_available_for_switching_and_display() {
     });
     // Populate only the held credential's catalog: a future release must not
     // need an entry in the compiled fallback list to reach either picker API.
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &provider.catalog_scope(),
         vec![future_model.to_string()],
     );
@@ -100,7 +100,7 @@ fn test_openai_scoped_future_model_is_available_for_switching_and_display() {
 
 #[test]
 fn test_chatgpt_web_model_bypasses_live_api_catalog() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let home = tempfile::TempDir::new().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let _model = EnvVarGuard::set("JCODE_OPENAI_MODEL", CHATGPT_WEB_MODEL);
@@ -113,7 +113,7 @@ fn test_chatgpt_web_model_bypasses_live_api_catalog() {
         expires_at: None,
     });
 
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &provider.catalog_scope(),
         vec!["gpt-5.6-sol".to_string()],
     );
@@ -131,7 +131,7 @@ fn test_chatgpt_web_model_bypasses_live_api_catalog() {
 
 #[test]
 fn test_chatgpt_browser_only_runtime_rejects_api_models_and_uses_local_compaction() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let provider = OpenAIProvider::new_browser_only();
 
     assert_eq!(provider.model(), CHATGPT_WEB_MODEL);
@@ -153,7 +153,7 @@ fn test_chatgpt_browser_only_runtime_rejects_api_models_and_uses_local_compactio
 
 #[test]
 fn test_chatgpt_web_model_environment_override_is_trimmed() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _model = EnvVarGuard::set("JCODE_OPENAI_MODEL", "  gpt-5.6-pro[web]  ");
     let provider = OpenAIProvider::new(CodexCredentials {
         access_token: "test".to_string(),
@@ -288,8 +288,8 @@ async fn persistent_ws_background_keepalive_round_trips_and_answers_server_ping(
     reason = "test intentionally serializes process-wide active OpenAI account model cache across async websocket state setup"
 )]
 async fn test_set_model_clears_persistent_ws_state() {
-    let _guard = jcode_base::storage::lock_test_env();
-    jcode_base::auth::codex::set_active_account_override(Some(
+    let _guard = sench_coder_base::storage::lock_test_env();
+    sench_coder_base::auth::codex::set_active_account_override(Some(
         "openai-set-model-clears-ws".to_string(),
     ));
     let provider = OpenAIProvider::new(CodexCredentials {
@@ -299,7 +299,7 @@ async fn test_set_model_clears_persistent_ws_state() {
         account_id: None,
         expires_at: None,
     });
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &provider.catalog_scope(),
         vec!["gpt-5.3-codex".to_string()],
     );
@@ -313,7 +313,7 @@ async fn test_set_model_clears_persistent_ws_state() {
         "changing models should reset the persistent websocket chain"
     );
     server.abort();
-    jcode_base::auth::codex::set_active_account_override(None);
+    sench_coder_base::auth::codex::set_active_account_override(None);
 }
 
 #[tokio::test]
@@ -325,7 +325,7 @@ async fn test_switching_to_https_clears_persistent_ws_state() {
     // provider construction reads that process-global env var, so an
     // unsynchronized overlap can construct this provider pinned to the
     // browser-only web model and fail the HTTPS transport switch below.
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let provider = OpenAIProvider::new(CodexCredentials {
         access_token: "test".to_string(),
         refresh_token: String::new(),
@@ -446,7 +446,7 @@ fn openai_catalog_and_chat_endpoints_agree_on_credential_shape() {
 /// while ChatGPT/Codex OAuth mode stays pinned to the Codex backend.
 #[test]
 fn responses_url_honors_api_base_override_in_api_key_mode() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _b = EnvVarGuard::remove("JCODE_OPENAI_API_BASE");
     let _c = EnvVarGuard::remove("OPENAI_BASE_URL");
     let _d = EnvVarGuard::remove("OPENAI_API_BASE");
@@ -485,7 +485,7 @@ fn responses_url_honors_api_base_override_in_api_key_mode() {
 
 #[test]
 fn responses_url_ignores_override_in_chatgpt_mode() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _override = EnvVarGuard::set("JCODE_OPENAI_API_BASE", "http://127.0.0.1:8317/v1");
 
     let oauth_creds = CodexCredentials {
@@ -504,7 +504,7 @@ fn responses_url_ignores_override_in_chatgpt_mode() {
 
 #[test]
 fn resolve_api_base_precedence_and_validation() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _a = EnvVarGuard::remove("JCODE_OPENAI_API_BASE");
     let _b = EnvVarGuard::remove("OPENAI_BASE_URL");
     let _c = EnvVarGuard::remove("OPENAI_API_BASE");
@@ -529,7 +529,7 @@ fn resolve_api_base_precedence_and_validation() {
 
 #[test]
 fn test_ultrafast_service_tier_round_trips_into_request_payload() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     for credentials in [api_key_creds("sk-ultrafast-test"), oauth_creds()] {
         let provider = OpenAIProvider::new(credentials);
         provider.model_service_tiers.write().unwrap().clear();
@@ -564,7 +564,7 @@ fn test_ultrafast_service_tier_round_trips_into_request_payload() {
 
 #[test]
 fn test_ultrafast_rejects_unsupported_models_and_filters_saved_or_retained_tiers() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     for credentials in [api_key_creds("sk-ultrafast-test"), oauth_creds()] {
         let provider = OpenAIProvider::new(credentials);
         provider.model_service_tiers.write().unwrap().clear();
@@ -602,7 +602,7 @@ fn test_ultrafast_rejects_unsupported_models_and_filters_saved_or_retained_tiers
 
 #[test]
 fn advertised_service_tiers_filter_selection_badge_and_actual_request_model() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     for credentials in [api_key_creds("sk-tier-metadata"), oauth_creds()] {
         let provider = OpenAIProvider::new(credentials);
         *provider.model.try_write().unwrap() = "gpt-6-astra".into();
@@ -692,7 +692,7 @@ fn advertised_service_tiers_filter_selection_badge_and_actual_request_model() {
 
 #[test]
 fn service_tier_capability_refresh_only_for_unknown_oauth_metadata() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     for (credentials, expected) in [
         (oauth_creds(), true),
         (api_key_creds("sk-refresh-probe"), false),
@@ -753,10 +753,10 @@ fn oauth_creds() -> CodexCredentials {
 /// "Unsupported OpenAI model" right after an OAuth catalog refresh.
 #[test]
 fn oauth_catalog_refresh_does_not_clobber_api_key_catalog() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", temp.path());
-    jcode_base::auth::codex::set_active_account_override(Some("split-scope".to_string()));
+    sench_coder_base::auth::codex::set_active_account_override(Some("split-scope".to_string()));
 
     let api = OpenAIProvider::new(api_key_creds("sk-split-scope-test"));
     let oauth = OpenAIProvider::new(oauth_creds());
@@ -769,11 +769,11 @@ fn oauth_catalog_refresh_does_not_clobber_api_key_catalog() {
     );
 
     // API-key refresh lists an API-only model, then an OAuth refresh lands.
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &api_scope,
         vec!["gpt-5.5".into(), "gpt-split-api-only".into()],
     );
-    jcode_base::provider::populate_account_models_for_scope(
+    sench_coder_base::provider::populate_account_models_for_scope(
         &oauth_scope,
         vec!["gpt-5.5".into(), "gpt-split-oauth-only".into()],
     );
@@ -797,10 +797,10 @@ fn oauth_catalog_refresh_does_not_clobber_api_key_catalog() {
 
     // A runtime unavailability marker on one route must not hide the model on
     // the other route.
-    jcode_base::provider::record_model_unavailable_for_scope(&oauth_scope, "gpt-5.5", "denied");
+    sench_coder_base::provider::record_model_unavailable_for_scope(&oauth_scope, "gpt-5.5", "denied");
     assert!(api.set_model("gpt-5.5").is_ok());
 
-    jcode_base::auth::codex::set_active_account_override(None);
+    sench_coder_base::auth::codex::set_active_account_override(None);
 }
 
 #[test]

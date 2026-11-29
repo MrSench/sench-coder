@@ -1182,10 +1182,10 @@ fn assert_thinking_tool_adjacency(embedded_assistant: bool, compact: bool) {
             if embedded_assistant {
                 DisplayMessage::assistant(format!(
                     "{}\n",
-                    jcode_tui_markdown::reasoning_line_markup("**Thinking compactly**",)
+                    sench_coder_tui_markdown::reasoning_line_markup("**Thinking compactly**",)
                 ))
             } else {
-                DisplayMessage::reasoning(jcode_tui_markdown::reasoning_line_markup(
+                DisplayMessage::reasoning(sench_coder_tui_markdown::reasoning_line_markup(
                     "Thinking compactly",
                 ))
             },
@@ -1234,7 +1234,7 @@ fn assert_streaming_thinking_spacing(compact: bool) {
             display_messages: vec![DisplayMessage::system("Previous activity")],
             status: ProcessingStatus::Streaming,
             streaming_text: if thinking {
-                jcode_tui_markdown::reasoning_partial_markup("**Live thinking**")
+                sench_coder_tui_markdown::reasoning_partial_markup("**Live thinking**")
             } else {
                 "Ordinary answer".into()
             },

@@ -4,7 +4,7 @@
 //! Never put prompts, callback input, child output, or API keys in transcripts,
 //! telemetry, or debug logs. Remote SDK connections must not use this local client.
 use crate::{Error, ErrorKind, Result};
-use jcode_provider_metadata::{LoginProviderDescriptor, LoginProviderTarget};
+use sench_coder_provider_metadata::{LoginProviderDescriptor, LoginProviderTarget};
 use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -88,7 +88,7 @@ impl AuthClient {
     /// Only methods implemented by the scriptable CLI or harness key API.
     /// Jcode subscription is API-key-only here, not its interactive device flow.
     pub fn providers(&self) -> Vec<LoginProvider> {
-        jcode_provider_metadata::cli_login_providers()
+        sench_coder_provider_metadata::cli_login_providers()
             .into_iter()
             .filter_map(supported)
             .collect()
@@ -96,7 +96,7 @@ impl AuthClient {
 
     /// Resolve canonical IDs, shared aliases, or display names, then capability-filter.
     pub fn resolve_provider(&self, input: &str) -> Option<LoginProvider> {
-        jcode_provider_metadata::resolve_login_provider_loose(input).and_then(supported)
+        sench_coder_provider_metadata::resolve_login_provider_loose(input).and_then(supported)
     }
 
     /// Allocate a unique, cancellable login. Call `start` off the UI thread.
@@ -456,11 +456,11 @@ impl FlowInner {
             .options
             .socket
             .clone()
-            .unwrap_or_else(jcode_harness_api::legacy_socket_path);
+            .unwrap_or_else(sench_coder_harness_api::legacy_socket_path);
         let provider = self.provider;
         let (tx, rx) = mpsc::sync_channel(1);
         std::thread::spawn(move || {
-            if let Ok(mut stream) = jcode_transport::SyncStream::connect(&socket) {
+            if let Ok(mut stream) = sench_coder_transport::SyncStream::connect(&socket) {
                 #[cfg(unix)]
                 let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
                 let request = serde_json::json!({

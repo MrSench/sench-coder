@@ -3,7 +3,7 @@ use super::openai_stream_diagnostics::{
     StreamProgress, add_cache_comparison, reqwest_header_fields, tungstenite_header_fields,
 };
 use super::*;
-use jcode_provider_openai::websocket_health::WebsocketEventClassification;
+use sench_coder_provider_openai::websocket_health::WebsocketEventClassification;
 
 #[path = "openai_ws_cancel_recovery.rs"]
 mod openai_ws_cancel_recovery;
@@ -64,7 +64,7 @@ fn opaque_ws_rejection_event(
         && error.get("message").and_then(Value::as_str) == Some("Invalid request")
     {
         // Log shape only. Error envelopes may contain user content or headers.
-        jcode_base::logging::warn(&format!(
+        sench_coder_base::logging::warn(&format!(
             "OpenAI opaque websocket rejection not recovered: response_started={} response_present={} envelope_keys={:?} error_keys={:?} status={:?}",
             *response_started,
             value.get("response").is_some_and(|value| !value.is_null()),
@@ -89,12 +89,12 @@ pub(super) async fn recover_opaque_ws_rejection(
     tx: &mpsc::Sender<Result<StreamEvent>>,
 ) {
     emit_status_detail(tx, "opaque websocket rejection: trying HTTPS once").await;
-    jcode_base::logging::warn(
+    sench_coder_base::logging::warn(
         "OpenAI opaque websocket rejection before response: one full-request HTTPS recovery",
     );
     let (recovery_tx, mut recovery_rx) = mpsc::channel(100);
     let recovery = stream_response(
-        jcode_provider_core::fresh_transport_client(),
+        sench_coder_provider_core::fresh_transport_client(),
         credentials,
         account_label,
         request,
@@ -136,7 +136,7 @@ pub(super) async fn recover_opaque_ws_rejection(
             }
         }
     }
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "OpenAI opaque websocket HTTPS recovery finished: success={} failure={}",
         !failed,
         failure_detail.as_deref().unwrap_or("none")
@@ -160,22 +160,22 @@ pub(super) async fn recover_opaque_ws_rejection(
 /// active login can be a different account with different quota.
 pub(super) fn serving_account_usage(
     credentials: &CodexCredentials,
-) -> (Option<String>, jcode_base::usage::OpenAIUsageData) {
-    let label = match jcode_base::auth::codex::list_accounts() {
+) -> (Option<String>, sench_coder_base::usage::OpenAIUsageData) {
+    let label = match sench_coder_base::auth::codex::list_accounts() {
         Ok(accounts) => {
-            jcode_base::auth::codex::account_label_for_credentials(&accounts, credentials)
+            sench_coder_base::auth::codex::account_label_for_credentials(&accounts, credentials)
         }
         Err(error) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Cannot attribute OpenAI usage to an account: {error}"
             ));
             None
         }
     };
     let usage = match label.as_deref() {
-        Some(label) => jcode_base::usage::get_openai_usage_for_label_sync(label),
+        Some(label) => sench_coder_base::usage::get_openai_usage_for_label_sync(label),
         // Not a saved login (legacy single-account file): the active usage is it.
-        None => jcode_base::usage::get_openai_usage_sync(),
+        None => sench_coder_base::usage::get_openai_usage_sync(),
     };
     (label, usage)
 }
@@ -255,7 +255,7 @@ pub(super) async fn openai_access_token(
             // Cloud handoff/login can replace the file while this daemon keeps
             // its provider alive. Never send or refresh the old cached copy.
             let mut tokens = credentials.write().await;
-            *tokens = jcode_base::auth::codex::load_credentials_for_account(label)?;
+            *tokens = sench_coder_base::auth::codex::load_credentials_for_account(label)?;
         }
     }
     let (access_token, refresh_token, needs_refresh, is_oauth) = {
@@ -281,7 +281,7 @@ pub(super) async fn openai_access_token(
 
     if is_oauth && let Some(label) = account_label.as_deref() {
         // A deleted explicit login must not continue using its cached bearer.
-        jcode_base::auth::codex::load_credentials_for_account(label)?;
+        sench_coder_base::auth::codex::load_credentials_for_account(label)?;
     }
 
     if !needs_refresh {
@@ -402,7 +402,7 @@ fn response_http_request(
     }
     if let Some(built) = builder.try_clone().and_then(|builder| builder.build().ok()) {
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "https_request_routing_headers",
             routing_header_log_fields(built.headers()),
         );
@@ -561,7 +561,7 @@ pub(super) async fn try_persistent_ws_continuation(
             | PersistentWsResult::OpaqueWsRejection
     ) {
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Warn,
+            sench_coder_base::logging::LogLevel::Warn,
             "persistent_state_reset",
             vec![
                 ("model", openai_request_model(request)),
@@ -573,7 +573,7 @@ pub(super) async fn try_persistent_ws_continuation(
         if let Some(slot) = attempt.slot.as_mut() {
             **slot = attempt.state.take();
         } else {
-            jcode_base::logging::warn(
+            sench_coder_base::logging::warn(
                 "Persistent WebSocket lease unavailable, discarding completed transport state",
             );
         }
@@ -595,7 +595,7 @@ async fn continue_persistent_ws_locked(
         Some(s) => s,
         None => {
             log_openai_stream_lifecycle(
-                jcode_base::logging::LogLevel::Info,
+                sench_coder_base::logging::LogLevel::Info,
                 "persistent_reuse_unavailable_detail",
                 vec![
                     ("model", request_model.clone()),
@@ -615,7 +615,7 @@ async fn continue_persistent_ws_locked(
     {
         *guard = None;
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "persistent_state_reset",
             vec![
                 ("model", request_model.clone()),
@@ -628,7 +628,7 @@ async fn continue_persistent_ws_locked(
     if state.cache_key.as_deref() != request.get("prompt_cache_key").and_then(Value::as_str) {
         *guard = None;
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "persistent_state_reset",
             vec![
                 ("model", request_model.clone()),
@@ -640,10 +640,10 @@ async fn continue_persistent_ws_locked(
 
     // Check connection age - reconnect before the 60-min server limit
     if state.connected_at.elapsed() >= Duration::from_secs(WEBSOCKET_PERSISTENT_MAX_AGE_SECS) {
-        jcode_base::logging::info("Persistent WS connection too old; forcing reconnect");
+        sench_coder_base::logging::info("Persistent WS connection too old; forcing reconnect");
         *guard = None;
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "persistent_state_reset",
             vec![
                 ("model", request_model.clone()),
@@ -667,13 +667,13 @@ async fn continue_persistent_ws_locked(
             reset_reason,
             detail,
         }) => {
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Persistent WS healthcheck requested reconnect before reuse: {}",
                 detail
             ));
             *guard = None;
             log_openai_stream_lifecycle(
-                jcode_base::logging::LogLevel::Info,
+                sench_coder_base::logging::LogLevel::Info,
                 "persistent_state_reset",
                 vec![
                     ("model", request_model.clone()),
@@ -685,13 +685,13 @@ async fn continue_persistent_ws_locked(
             return PersistentWsResult::NotAvailable;
         }
         Err(err) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Persistent WS healthcheck failed: {}; forcing reconnect",
                 err
             ));
             *guard = None;
             log_openai_stream_lifecycle(
-                jcode_base::logging::LogLevel::Warn,
+                sench_coder_base::logging::LogLevel::Warn,
                 "persistent_state_reset",
                 vec![
                     ("model", request_model.clone()),
@@ -711,12 +711,12 @@ async fn continue_persistent_ws_locked(
         || has_unanswered_tool_calls(&state.last_response_output, input);
     if !full_replay && input_item_count <= state.last_input_item_count {
         let last_input_item_count = state.last_input_item_count;
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Input items didn't grow ({} <= {}); conversation may have been compacted, reconnecting",
             input_item_count, last_input_item_count
         ));
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "persistent_state_reset",
             vec![
                 ("model", request_model.clone()),
@@ -738,7 +738,7 @@ async fn continue_persistent_ws_locked(
             || !input_item_hashes.starts_with(&state.last_input_item_hashes))
     {
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "persistent_state_reset",
             vec![
                 ("model", request_model.clone()),
@@ -778,16 +778,16 @@ async fn continue_persistent_ws_locked(
         (std::borrow::Cow::Owned(items), skipped)
     };
     if skipped_output_items > 0 {
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Skipped {} prior response output item(s) in persistent WS continuation delta",
             skipped_output_items
         ));
     }
     if incremental_items.is_empty() {
-        jcode_base::logging::info("No incremental items to send; need fresh request");
+        sench_coder_base::logging::info("No incremental items to send; need fresh request");
         *guard = None;
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "persistent_state_reset",
             vec![
                 ("model", request_model.clone()),
@@ -812,15 +812,15 @@ async fn continue_persistent_ws_locked(
     };
     let request_prompt_cache_key_hash = request
         .get("prompt_cache_key")
-        .map(jcode_provider_core::fingerprint::stable_hash_json);
+        .map(sench_coder_provider_core::fingerprint::stable_hash_json);
     let (usage_diag, usage_exhausted) = serving_account_diag(&*credentials.read().await);
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "OpenAI limit diag: attempting persistent WS reuse previous_response_id_present={} usage=({}) state=({})",
         !previous_response_id.is_empty(),
         usage_diag,
         state.diag_snapshot().log_fields()
     ));
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "Persistent WS continuation: previous_response_id={} {} tool_callback={} (was {} now {})",
         previous_response_id,
         incremental_stats.log_fields(),
@@ -829,7 +829,7 @@ async fn continue_persistent_ws_locked(
         input_item_count,
     ));
     log_openai_stream_lifecycle(
-        jcode_base::logging::LogLevel::Info,
+        sench_coder_base::logging::LogLevel::Info,
         "persistent_reuse_start",
         vec![
             ("model", request_model.clone()),
@@ -926,14 +926,14 @@ async fn continue_persistent_ws_locked(
         .unwrap_or(0);
     let prompt_cache_key_hash = continuation_request
         .get("prompt_cache_key")
-        .map(jcode_provider_core::fingerprint::stable_hash_json);
+        .map(sench_coder_provider_core::fingerprint::stable_hash_json);
     let model_for_fingerprint = continuation_request
         .get("model")
         .and_then(|value| value.as_str())
         .unwrap_or("unknown");
     let continuation_payload = serde_json::json!({
         "type": continuation_request.get("type"),
-        "previous_response_id_hash": jcode_provider_core::fingerprint::stable_hash_str(&previous_response_id),
+        "previous_response_id_hash": sench_coder_provider_core::fingerprint::stable_hash_str(&previous_response_id),
         "model": continuation_request.get("model"),
         "instructions": continuation_request.get("instructions"),
         "input": &incremental_items,
@@ -947,7 +947,7 @@ async fn continue_persistent_ws_locked(
         "prompt_cache_key": continuation_request.get("prompt_cache_key"),
         "prompt_cache_retention": continuation_request.get("prompt_cache_retention"),
     });
-    jcode_provider_core::fingerprint::log_provider_canonical_input(
+    sench_coder_provider_core::fingerprint::log_provider_canonical_input(
         "openai",
         model_for_fingerprint,
         if full_replay {
@@ -1039,7 +1039,7 @@ async fn continue_persistent_ws_locked(
 
     // Send the continuation request on the existing WebSocket
     let send_started_at = Instant::now();
-    emit_connection_phase(tx, jcode_message_types::ConnectionPhase::SendingRequest).await;
+    emit_connection_phase(tx, sench_coder_message_types::ConnectionPhase::SendingRequest).await;
     // Health checks and event backpressure above can yield to a credential
     // change in another fork. Revalidate at the send boundary and keep the
     // read guard until the frame is flushed, not throughout generation.
@@ -1067,9 +1067,9 @@ async fn continue_persistent_ws_locked(
     }
     drop(send_credentials);
     *recovery_phase = RecoveryPhase::InFlight;
-    emit_connection_phase(tx, jcode_message_types::ConnectionPhase::WaitingForResponse).await;
+    emit_connection_phase(tx, sench_coder_message_types::ConnectionPhase::WaitingForResponse).await;
     state.last_activity_at = Instant::now();
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "Persistent WS continuation request sent in {}ms ({})",
         send_started_at.elapsed().as_millis(),
         incremental_stats.log_fields(),
@@ -1163,9 +1163,9 @@ async fn continue_persistent_ws_locked(
                     return PersistentWsResult::OpaqueWsRejection;
                 }
                 if !logged_first_server_event {
-                    emit_connection_phase(tx, jcode_message_types::ConnectionPhase::Streaming)
+                    emit_connection_phase(tx, sench_coder_message_types::ConnectionPhase::Streaming)
                         .await;
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Persistent WS first server event after {}ms ({})",
                         stream_started.elapsed().as_millis(),
                         incremental_stats.log_fields(),
@@ -1196,14 +1196,14 @@ async fn continue_persistent_ws_locked(
                         .and_then(|id| id.as_str())
                 {
                     new_response_id = Some(id.to_string());
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Persistent WS got new response_id after {}ms: {} ({})",
                         stream_started.elapsed().as_millis(),
                         id,
                         incremental_stats.log_fields(),
                     ));
                     if usage_exhausted {
-                        jcode_base::logging::warn(&format!(
+                        sench_coder_base::logging::warn(&format!(
                             "OpenAI limit diag: persistent WS reuse accepted request while the serving account's usage indicates exhausted usage=({}) state=({})",
                             usage_diag,
                             state.diag_snapshot().log_fields()
@@ -1319,11 +1319,11 @@ async fn continue_persistent_ws_locked(
     // already arrived. The owner will bounded-drain if needed and preserve only
     // the transport, never this response's implicit continuation context.
     if consumer_dropped || !saw_response_completed {
-        jcode_base::logging::info(
+        sench_coder_base::logging::info(
             "Persistent WS consumer dropped; recovering transport without response chain",
         );
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "persistent_state_reset",
             vec![
                 ("model", request_model),
@@ -1346,14 +1346,14 @@ async fn continue_persistent_ws_locked(
         state.message_count += 1;
         state.last_activity_at = Instant::now();
         state.last_response_completed_at = Instant::now();
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Persistent WS continuation success after {}ms (chain length: {}, {})",
             stream_started.elapsed().as_millis(),
             state.message_count,
             incremental_stats.log_fields(),
         ));
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "persistent_reuse_stream_complete",
             vec![
                 ("model", request_model),
@@ -1369,10 +1369,10 @@ async fn continue_persistent_ws_locked(
         PersistentWsResult::Success
     } else {
         // Got response but no response_id - can't chain further
-        jcode_base::logging::warn("Persistent WS: no response_id in response; breaking chain");
+        sench_coder_base::logging::warn("Persistent WS: no response_id in response; breaking chain");
         *guard = None;
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Warn,
+            sench_coder_base::logging::LogLevel::Warn,
             "persistent_state_reset",
             vec![
                 ("model", request_model),
@@ -1446,7 +1446,7 @@ async fn stream_response_websocket_authenticated(
     input_item_count: usize,
     access_token: String,
 ) -> Result<(), OpenAIStreamFailure> {
-    use jcode_message_types::ConnectionPhase;
+    use sench_coder_message_types::ConnectionPhase;
     let requested_tier = request
         .get("service_tier")
         .and_then(Value::as_str)
@@ -1460,7 +1460,7 @@ async fn stream_response_websocket_authenticated(
         .unwrap_or_else(|| "unknown".to_string());
     let stream_started_at = Instant::now();
     log_openai_stream_lifecycle(
-        jcode_base::logging::LogLevel::Info,
+        sench_coder_base::logging::LogLevel::Info,
         "fresh_ws_request_start",
         vec![
             ("model", request_model_label.clone()),
@@ -1470,7 +1470,7 @@ async fn stream_response_websocket_authenticated(
     );
 
     let (usage_diag, usage_exhausted) = serving_account_diag(&*credentials.read().await);
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "OpenAI limit diag: opening fresh persistent WS request usage=({usage_diag})"
     ));
     emit_status_detail(&tx, "opening websocket").await;
@@ -1498,7 +1498,7 @@ async fn stream_response_websocket_authenticated(
         request.get("service_tier").and_then(Value::as_str),
     );
     log_openai_stream_lifecycle(
-        jcode_base::logging::LogLevel::Info,
+        sench_coder_base::logging::LogLevel::Info,
         "fresh_ws_request_routing_headers",
         routing_header_log_fields(ws_request.headers()),
     );
@@ -1523,7 +1523,7 @@ async fn stream_response_websocket_authenticated(
     let (mut ws_stream, _response) = match connect_result {
         Ok((stream, response)) => {
             let connect_ms = connect_start.elapsed().as_millis();
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "WebSocket connection established in {}ms (persistent mode)",
                 connect_ms
             ));
@@ -1534,7 +1534,7 @@ async fn stream_response_websocket_authenticated(
             // Handshake correlation ids identify the socket provider-side.
             fields.extend(tungstenite_header_fields(&response));
             log_openai_stream_lifecycle(
-                jcode_base::logging::LogLevel::Info,
+                sench_coder_base::logging::LogLevel::Info,
                 "fresh_ws_connected",
                 fields,
             );
@@ -1599,7 +1599,7 @@ async fn stream_response_websocket_authenticated(
     .await
     .map_err(|err| OpenAIStreamFailure::Other(anyhow::anyhow!(err)))?;
     emit_connection_phase(&tx, ConnectionPhase::WaitingForResponse).await;
-    jcode_base::logging::info(&format!(
+    sench_coder_base::logging::info(&format!(
         "Fresh WS request sent in {}ms ({})",
         request_send_started_at.elapsed().as_millis(),
         request_input_stats.log_fields(),
@@ -1685,7 +1685,7 @@ async fn stream_response_websocket_authenticated(
                     }
                     if !logged_first_server_event {
                         emit_connection_phase(&tx, ConnectionPhase::Streaming).await;
-                        jcode_base::logging::info(&format!(
+                        sench_coder_base::logging::info(&format!(
                             "Fresh WS first server event after {}ms ({})",
                             ws_started_at.elapsed().as_millis(),
                             request_input_stats.log_fields(),
@@ -1713,14 +1713,14 @@ async fn stream_response_websocket_authenticated(
                             .and_then(|id| id.as_str())
                     {
                         response_id = Some(id.to_string());
-                        jcode_base::logging::info(&format!(
+                        sench_coder_base::logging::info(&format!(
                             "Fresh WS got response_id after {}ms: {} (will save for continuation; {})",
                             ws_started_at.elapsed().as_millis(),
                             id,
                             request_input_stats.log_fields(),
                         ));
                         if usage_exhausted {
-                            jcode_base::logging::warn(&format!(
+                            sench_coder_base::logging::warn(&format!(
                                 "OpenAI limit diag: fresh WS request accepted while the serving account's usage indicates exhausted usage=({usage_diag})"
                             ));
                         }
@@ -1769,7 +1769,7 @@ async fn stream_response_websocket_authenticated(
                         usage_recorder.observe(&event).await;
                         if tx.send(Ok(event)).await.is_err() {
                             log_openai_stream_lifecycle(
-                                jcode_base::logging::LogLevel::Warn,
+                                sench_coder_base::logging::LogLevel::Warn,
                                 "consumer_dropped",
                                 vec![
                                     ("model", request_model_label.clone()),
@@ -1811,7 +1811,7 @@ async fn stream_response_websocket_authenticated(
                         usage_recorder.observe(&event).await;
                         if tx.send(Ok(event)).await.is_err() {
                             log_openai_stream_lifecycle(
-                                jcode_base::logging::LogLevel::Warn,
+                                sench_coder_base::logging::LogLevel::Warn,
                                 "consumer_dropped",
                                 vec![
                                     ("model", request_model_label.clone()),
@@ -1870,14 +1870,14 @@ async fn stream_response_websocket_authenticated(
     // Save the WebSocket connection and response_id for reuse on next turn
     if let Some(resp_id) = response_id {
         let mut guard = persistent_ws.lock().await;
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "Saving persistent WS connection after {}ms (response_id={}, {})",
             ws_started_at.elapsed().as_millis(),
             resp_id,
             request_input_stats.log_fields(),
         ));
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Info,
+            sench_coder_base::logging::LogLevel::Info,
             "fresh_ws_stream_complete_saved",
             vec![
                 ("model", request_model_label.clone()),
@@ -1909,11 +1909,11 @@ async fn stream_response_websocket_authenticated(
             request_model_label.clone(),
         );
     } else {
-        jcode_base::logging::info(
+        sench_coder_base::logging::info(
             "No response_id captured from WS stream; connection not saved for reuse",
         );
         log_openai_stream_lifecycle(
-            jcode_base::logging::LogLevel::Warn,
+            sench_coder_base::logging::LogLevel::Warn,
             "fresh_ws_stream_complete_not_saved",
             vec![
                 ("model", request_model_label),

@@ -14,7 +14,7 @@ impl Serialize for IdentityInput<'_> {
                 let mut map = serializer.serialize_map(None)?;
                 for (key, value) in object {
                     if key != "intent"
-                        && key != jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY
+                        && key != sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY
                         && !value.is_null()
                     {
                         map.serialize_entry(key, value)?;

@@ -7,13 +7,13 @@ fn oauth_login_progress_disclosure_and_success_preserve_history() {
     let index = app.display_messages.len() - 1;
     assert!(app.login_input_hint().unwrap().contains("not sent to AI"));
     assert!(
-        !jcode_tui_messages::parse_collapsible_swarm_content(&app.display_messages[index].content)
+        !sench_coder_tui_messages::parse_collapsible_swarm_content(&app.display_messages[index].content)
             .unwrap()
             .expanded
     );
     assert!(app.toggle_swarm_message_expand(index));
     assert!(
-        jcode_tui_messages::parse_collapsible_swarm_content(&app.display_messages[index].content)
+        sench_coder_tui_messages::parse_collapsible_swarm_content(&app.display_messages[index].content)
             .unwrap()
             .expanded
     );

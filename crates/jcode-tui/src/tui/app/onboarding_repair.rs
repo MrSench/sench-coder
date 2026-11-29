@@ -142,7 +142,7 @@ pub(crate) fn build_repair_brief(
     provider_hint: Option<&str>,
 ) -> String {
     let provider = provider_hint.unwrap_or("<provider>");
-    let log_line = jcode_logging::log_path()
+    let log_line = sench_coder_logging::log_path()
         .map(|p| format!("Logs:    {}", p.display()))
         .unwrap_or_else(|| "Logs:    ~/.jcode/logs/jcode-<date>.log".to_string());
 

@@ -18,7 +18,7 @@ fn speech_text(input: serde_json::Value) -> anyhow::Result<String> {
     anyhow::ensure!(
         !input.text.trim().is_empty()
             && input.text.chars().count() <= 2000
-            && input.text.len() <= jcode_voice::speech::MAX_TEXT_BYTES
+            && input.text.len() <= sench_coder_voice::speech::MAX_TEXT_BYTES
             && !input.text.contains('\0'),
         "Speech must be nonempty, NUL-free, at most 2000 characters and 4096 UTF-8 bytes"
     );

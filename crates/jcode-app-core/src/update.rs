@@ -1,12 +1,12 @@
 use crate::build;
 use crate::storage;
 use anyhow::{Context, Result};
-use jcode_update_core::{
+use sench_coder_update_core::{
     BACKGROUND_UPDATE_THRESHOLD, estimate_release_update_duration, estimate_source_update_duration,
     format_duration_estimate, get_asset_name, summarize_git_pull_failure, update_estimate,
     verify_asset_checksum_text, version_is_newer,
 };
-pub use jcode_update_core::{
+pub use sench_coder_update_core::{
     DownloadProgress, GIT_PULL_DIVERGED_SUMMARY, GitHubAsset, GitHubRelease, PreparedUpdate,
     UpdateCheckResult, UpdateEstimate, format_download_progress_bar, summarize_update_error,
     summary_is_divergence,
@@ -60,11 +60,11 @@ const DOWNLOAD_MAX_ATTEMPTS: usize = 10;
 const DOWNLOAD_PROGRESS_UPDATE_STEP: u64 = 1_048_576;
 
 pub fn is_release_build() -> bool {
-    jcode_build_meta::is_release_build()
+    sench_coder_build_meta::is_release_build()
 }
 
 fn current_update_semver() -> &'static str {
-    jcode_build_meta::update_semver()
+    sench_coder_build_meta::update_semver()
 }
 
 /// Dev display versions include a commit-count offset, not release precedence.
@@ -261,7 +261,7 @@ fn github_api_request(
     // shared unauthenticated 60 req/h per-IP bucket, which other tools on the
     // same machine or NAT can exhaust and cause spurious 403s on update
     // checks. Falls back to unauthenticated when no token is available.
-    if let Some(token) = jcode_base::github::github_public_api_token() {
+    if let Some(token) = sench_coder_base::github::github_public_api_token() {
         request.bearer_auth(token)
     } else {
         request
@@ -389,7 +389,7 @@ fn install_main_source_update_blocking(latest_sha: &str) -> Result<PathBuf> {
 }
 
 fn prepare_release_update(release: GitHubRelease) -> Result<PreparedUpdate> {
-    let current_version = jcode_build_meta::version();
+    let current_version = sench_coder_build_meta::version();
 
     let Ok(asset) = platform_asset(&release) else {
         return Ok(PreparedUpdate::None {
@@ -419,11 +419,11 @@ fn prepare_release_update(release: GitHubRelease) -> Result<PreparedUpdate> {
 }
 
 fn prepare_main_update_blocking() -> Result<PreparedUpdate> {
-    let current_hash = jcode_build_meta::git_hash();
+    let current_hash = sench_coder_build_meta::git_hash();
     if current_hash.is_empty() || current_hash == "unknown" {
         crate::logging::info("Main channel: no git hash in binary, skipping update check");
         return Ok(PreparedUpdate::None {
-            current: jcode_build_meta::version().to_string(),
+            current: sench_coder_build_meta::version().to_string(),
         });
     }
 
@@ -629,7 +629,7 @@ pub fn check_for_update_blocking() -> Result<Option<GitHubRelease>> {
 ///   - Tries to build from source if cargo is available
 ///   - Falls back to latest GitHub Release if not
 fn check_for_main_update_blocking() -> Result<Option<GitHubRelease>> {
-    let current_hash = jcode_build_meta::git_hash();
+    let current_hash = sench_coder_build_meta::git_hash();
     if current_hash.is_empty() || current_hash == "unknown" {
         crate::logging::info("Main channel: no git hash in binary, skipping update check");
         return Ok(None);
@@ -1214,7 +1214,7 @@ pub fn check_and_maybe_update(auto_install: bool) -> UpdateCheckResult {
 
     match check_for_update_blocking() {
         Ok(Some(release)) => {
-            let current = jcode_build_meta::version().to_string();
+            let current = sench_coder_build_meta::version().to_string();
             let latest = release.tag_name.clone();
 
             Bus::global().publish(BusEvent::UpdateStatus(UpdateStatus::Available {

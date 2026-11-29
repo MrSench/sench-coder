@@ -679,7 +679,7 @@ async fn apply_terminal_event<B: Backend>(
             app.set_client_focused(false);
         }
         Some(Ok(Event::Key(key))) => {
-            let key = jcode_tui_core::korean_input::normalize_key_event(key);
+            let key = sench_coder_tui_core::korean_input::normalize_key_event(key);
             // Start key-to-paint timing at the key read, not at dispatch.
             crate::tui::ui::note_key_event_read();
             input_attribution.event = Some(if app.remote_login.is_some() {
@@ -1072,7 +1072,7 @@ where
             app.set_client_focused(false);
         }
         Some(Ok(Event::Key(key))) => {
-            let key = jcode_tui_core::korean_input::normalize_key_event(key);
+            let key = sench_coder_tui_core::korean_input::normalize_key_event(key);
             app.note_client_interaction();
             app.update_copy_badge_key_event(key);
             app.observe_voice_key_release(&key);
@@ -1825,7 +1825,7 @@ async fn handle_debug_command(app: &mut App, cmd: &str, remote: &mut RemoteConne
             "remote": true,
             "server_version": app.remote_server_version,
             "server_has_update": app.remote_server_has_update,
-            "version": jcode_build_meta::version(),
+            "version": sench_coder_build_meta::version(),
             "diagram_mode": format!("{:?}", app.diagram_mode),
         })
         .to_string();

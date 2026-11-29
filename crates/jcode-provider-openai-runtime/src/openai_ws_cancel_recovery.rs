@@ -78,7 +78,7 @@ impl Drop for RecoverableAttempt {
                 *slot = Some(state);
             }
             log_openai_stream_lifecycle(
-                jcode_base::logging::LogLevel::Info,
+                sench_coder_base::logging::LogLevel::Info,
                 "persistent_cancel_recovery",
                 vec![
                     ("transport_retained", recovered.to_string()),
@@ -201,7 +201,7 @@ mod tests {
 
     #[tokio::test]
     async fn cancellation_drain_rejects_errors_malformed_frames_and_budgets() {
-        let _env_lock = jcode_base::storage::lock_test_env();
+        let _env_lock = sench_coder_base::storage::lock_test_env();
         let cases = vec![
             vec![WsMessage::Text("not json".into())],
             vec![WsMessage::Text(
@@ -252,7 +252,7 @@ mod tests {
 
     #[tokio::test]
     async fn cancellation_drain_answers_ping_and_clears_entire_response_chain() {
-        let _env_lock = jcode_base::storage::lock_test_env();
+        let _env_lock = sench_coder_base::storage::lock_test_env();
         let (state, mut peer) = pair().await;
         let connected_at = state.connected_at;
         let server = tokio::spawn(async move {
@@ -288,7 +288,7 @@ mod tests {
 
     #[tokio::test]
     async fn cancellation_retains_affinity_when_completion_takes_over_half_a_second() {
-        let _env_lock = jcode_base::storage::lock_test_env();
+        let _env_lock = sench_coder_base::storage::lock_test_env();
         let (state, mut peer) = pair().await;
         let connected_at = state.connected_at;
         let server = tokio::spawn(async move {
@@ -318,7 +318,7 @@ mod tests {
 
     #[tokio::test]
     async fn cancellation_after_terminal_consumed_does_not_drain_next_response() {
-        let _env_lock = jcode_base::storage::lock_test_env();
+        let _env_lock = sench_coder_base::storage::lock_test_env();
         let (state, _peer) = pair().await;
         let (attempt, slot) = attempt(state, RecoveryPhase::Completed);
         drop(attempt);
@@ -330,7 +330,7 @@ mod tests {
 
     #[test]
     fn cancellation_guard_can_be_dropped_after_runtime_shutdown() {
-        let _env_lock = jcode_base::storage::lock_test_env();
+        let _env_lock = sench_coder_base::storage::lock_test_env();
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()

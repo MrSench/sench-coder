@@ -158,8 +158,8 @@ pub(crate) async fn run_main(mut args: Args) -> Result<()> {
                 .map_err(|_| {
                     anyhow::anyhow!("api --stdio: timed out starting the jcode server")
                 })??;
-                jcode_harness_api_server::run_bridge_stdio(
-                    jcode_harness_api_server::legacy_socket_path(),
+                sench_coder_harness_api_server::run_bridge_stdio(
+                    sench_coder_harness_api_server::legacy_socket_path(),
                 )
                 .await?;
                 return Ok(());
@@ -187,11 +187,11 @@ pub(crate) async fn run_main(mut args: Args) -> Result<()> {
             }
             let api_socket = api_socket
                 .map(std::path::PathBuf::from)
-                .unwrap_or_else(jcode_harness_api_server::api_socket_path);
+                .unwrap_or_else(sench_coder_harness_api_server::api_socket_path);
             // The global `--socket` (and `JCODE_SOCKET`) already selects the
             // daemon socket; `set_socket_path` exported it during startup.
-            let legacy_socket = jcode_harness_api_server::legacy_socket_path();
-            jcode_harness_api_server::run_bridge(api_socket, legacy_socket).await?;
+            let legacy_socket = sench_coder_harness_api_server::legacy_socket_path();
+            sench_coder_harness_api_server::run_bridge(api_socket, legacy_socket).await?;
         }
         Some(Command::Server { action }) => match action {
             #[cfg(unix)]

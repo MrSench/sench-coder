@@ -3,8 +3,8 @@
 use super::*;
 use anyhow::Result;
 use futures::{SinkExt, StreamExt};
-use jcode_base::auth::codex::CodexCredentials;
-use jcode_message_types::{ContentBlock, Role};
+use sench_coder_base::auth::codex::CodexCredentials;
+use sench_coder_message_types::{ContentBlock, Role};
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -23,19 +23,19 @@ struct EnvVarGuard {
 impl EnvVarGuard {
     fn set(key: &'static str, value: &str) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::set_var(key, value);
+        sench_coder_base::env::set_var(key, value);
         Self { key, previous }
     }
 
     fn set_path(key: &'static str, value: &std::path::Path) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::set_var(key, value);
+        sench_coder_base::env::set_var(key, value);
         Self { key, previous }
     }
 
     fn remove(key: &'static str) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::remove_var(key);
+        sench_coder_base::env::remove_var(key);
         Self { key, previous }
     }
 }
@@ -43,9 +43,9 @@ impl EnvVarGuard {
 impl Drop for EnvVarGuard {
     fn drop(&mut self) {
         if let Some(previous) = &self.previous {
-            jcode_base::env::set_var(self.key, previous);
+            sench_coder_base::env::set_var(self.key, previous);
         } else {
-            jcode_base::env::remove_var(self.key);
+            sench_coder_base::env::remove_var(self.key);
         }
     }
 }
@@ -172,7 +172,7 @@ struct LiveOpenAITestEnv {
 
 impl LiveOpenAITestEnv {
     fn new() -> Result<Option<Self>> {
-        let lock = jcode_base::storage::lock_test_env();
+        let lock = sench_coder_base::storage::lock_test_env();
         let Some(source_auth) = real_codex_auth_path() else {
             return Ok(None);
         };
@@ -210,18 +210,18 @@ fn real_codex_auth_path() -> Option<PathBuf> {
     path.exists().then_some(path)
 }
 
-async fn live_openai_catalog() -> Result<Option<jcode_base::provider::OpenAIModelCatalog>> {
+async fn live_openai_catalog() -> Result<Option<sench_coder_base::provider::OpenAIModelCatalog>> {
     let Some(_env) = LiveOpenAITestEnv::new()? else {
         return Ok(None);
     };
-    let creds = jcode_base::auth::codex::load_credentials()?;
+    let creds = sench_coder_base::auth::codex::load_credentials()?;
     if !OpenAIProvider::is_chatgpt_mode(&creds) {
         return Ok(None);
     }
 
     let token = openai_access_token(None, &Arc::new(RwLock::new(creds))).await?;
     Ok(Some(
-        jcode_base::provider::fetch_openai_model_catalog(&token).await?,
+        sench_coder_base::provider::fetch_openai_model_catalog(&token).await?,
     ))
 }
 
@@ -229,7 +229,7 @@ async fn live_openai_smoke(model: &str, sentinel: &str) -> Result<Option<String>
     let Some(_env) = LiveOpenAITestEnv::new()? else {
         return Ok(None);
     };
-    let creds = jcode_base::auth::codex::load_credentials()?;
+    let creds = sench_coder_base::auth::codex::load_credentials()?;
     if !OpenAIProvider::is_chatgpt_mode(&creds) {
         return Ok(None);
     }
@@ -255,26 +255,26 @@ include!("openai_tests/parsing_tools.rs");
 /// actually use.
 #[test]
 fn openai_credential_mode_runtime_provider_identity_round_trips() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let previous = std::env::var_os("JCODE_RUNTIME_PROVIDER");
 
-    jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", "openai");
+    sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", "openai");
     assert_eq!(
-        OpenAICredentialMode::from_runtime_env(jcode_provider_core::DualAuthProvider::OpenAI),
+        OpenAICredentialMode::from_runtime_env(sench_coder_provider_core::DualAuthProvider::OpenAI),
         OpenAICredentialMode::OAuth,
         "OAuth selection must surface as the OAuth runtime identity"
     );
 
-    jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", "openai-api");
+    sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", "openai-api");
     assert_eq!(
-        OpenAICredentialMode::from_runtime_env(jcode_provider_core::DualAuthProvider::OpenAI),
+        OpenAICredentialMode::from_runtime_env(sench_coder_provider_core::DualAuthProvider::OpenAI),
         OpenAICredentialMode::ApiKey,
         "API-key selection must surface as the API-key runtime identity"
     );
 
     match previous {
-        Some(value) => jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", value),
-        None => jcode_base::env::remove_var("JCODE_RUNTIME_PROVIDER"),
+        Some(value) => sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", value),
+        None => sench_coder_base::env::remove_var("JCODE_RUNTIME_PROVIDER"),
     }
 }
 

@@ -51,15 +51,15 @@ fn assert_formula_resolves(text: impl Into<String>) {
     let text = text.into();
 
     let render = || {
-        jcode_tui_mermaid::with_image_protocol_override(Some(true), || {
-            jcode_tui_markdown::render_markdown_with_width(&text, Some(90))
+        sench_coder_tui_mermaid::with_image_protocol_override(Some(true), || {
+            sench_coder_tui_markdown::render_markdown_with_width(&text, Some(90))
         })
     };
 
     let first = render();
     let pending = first
         .iter()
-        .any(jcode_tui_markdown::line_is_mermaid_pending_placeholder);
+        .any(sench_coder_tui_markdown::line_is_mermaid_pending_placeholder);
     if !pending {
         // Already cached from a previous run: the invariant under test cannot
         // be observed, but the end state (an image, not a placeholder) still
@@ -78,7 +78,7 @@ fn assert_formula_resolves(text: impl Into<String>) {
         let lines = render();
         if !lines
             .iter()
-            .any(jcode_tui_markdown::line_is_mermaid_pending_placeholder)
+            .any(sench_coder_tui_markdown::line_is_mermaid_pending_placeholder)
         {
             assert!(
                 rendered_a_formula_image(&lines),
@@ -103,8 +103,8 @@ fn assert_formula_resolves(text: impl Into<String>) {
 /// "rendering math..." placeholder or a Unicode-only fallback.
 fn rendered_a_formula_image(lines: &[ratatui::text::Line<'static>]) -> bool {
     let has_placeholder = lines.iter().any(|line| {
-        jcode_tui_mermaid::parse_image_placeholder(line).is_some()
-            || jcode_tui_mermaid::parse_inline_image_placeholder(line).is_some()
+        sench_coder_tui_mermaid::parse_image_placeholder(line).is_some()
+            || sench_coder_tui_mermaid::parse_inline_image_placeholder(line).is_some()
     });
     let describes_geometry = lines.iter().any(|line| {
         let text: String = line

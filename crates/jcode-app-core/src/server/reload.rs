@@ -1,7 +1,7 @@
 use crate::server::reload_recovery::ReloadRecoveryRole;
 use crate::server::{SwarmEvent, SwarmEventType, SwarmMember};
 use crate::tool::selfdev::ReloadContext;
-use jcode_agent_runtime::InterruptSignal;
+use sench_coder_agent_runtime::InterruptSignal;
 use std::collections::HashMap;
 use std::process::Stdio;
 use std::sync::Arc;
@@ -335,7 +335,7 @@ fn reload_recovery_candidates<'a>(
 mod recovery_candidate_tests {
     use super::reload_recovery_candidates;
     use crate::turn_cancel_registry::{active_session_ids, register_active_turn};
-    use jcode_agent_runtime::InterruptSignal;
+    use sench_coder_agent_runtime::InterruptSignal;
 
     #[test]
     fn includes_registered_ready_and_absent_members_preserving_headless_metadata() {

@@ -8,8 +8,8 @@
 //! a provider request. This starts from the raw JSON an MCP server puts on the
 //! wire and asserts on the bytes jcode sends to the provider.
 
-use jcode_base::mcp::McpToolDef;
-use jcode_message_types::ToolDefinition;
+use sench_coder_base::mcp::McpToolDef;
+use sench_coder_message_types::ToolDefinition;
 
 /// Verbatim `tools/list` payload from `@playwright/mcp`, the server that took
 /// Antigravity + Gemini down in #754. `browser_drop` declares `propertyNames`,
@@ -68,7 +68,7 @@ fn contains_key(value: &serde_json::Value, key: &str) -> bool {
 #[test]
 fn playwright_schema_reaches_gemini_without_the_keyword_that_caused_issue_754() {
     let defs = playwright_tool_definitions();
-    let built = jcode_provider_gemini::build_tools(&defs).expect("gemini tools");
+    let built = sench_coder_provider_gemini::build_tools(&defs).expect("gemini tools");
     let wire = serde_json::to_value(&built).expect("serialize gemini tools");
 
     assert!(
@@ -102,7 +102,7 @@ fn playwright_schema_reaches_every_antigravity_route_cleanly() {
     // The route that actually reported #754, plus the sibling upstreams that
     // the same request path can be dispatched to.
     for model in ["gemini-3-flash", "claude-sonnet-4-5", "gpt-oss-120b"] {
-        let normalized = jcode_provider_antigravity::antigravity_compatible_schema(schema, model);
+        let normalized = sench_coder_provider_antigravity::antigravity_compatible_schema(schema, model);
         assert!(
             !contains_key(&normalized, "propertyNames"),
             "model `{model}` still sends propertyNames: {normalized}"
@@ -118,7 +118,7 @@ fn playwright_schema_reaches_every_antigravity_route_cleanly() {
 #[test]
 fn playwright_schema_reaches_openai_without_an_unsupported_construct() {
     let defs = playwright_tool_definitions();
-    let built = jcode_provider_openai::request::build_tools(&defs);
+    let built = sench_coder_provider_openai::request::build_tools(&defs);
     let wire = serde_json::to_value(&built).expect("serialize openai tools");
 
     // OpenAI's strict subset rejects `propertyNames` too (it is on the
@@ -139,10 +139,10 @@ fn the_normalized_playwright_schema_conforms_to_every_dialect() {
     let defs = playwright_tool_definitions();
     let schema = &defs[0].input_schema;
 
-    for spec in jcode_schema_dialect::registry::ALL {
-        let normalized = jcode_schema_dialect::dialect::apply(schema, spec);
+    for spec in sench_coder_schema_dialect::registry::ALL {
+        let normalized = sench_coder_schema_dialect::dialect::apply(schema, spec);
         let errors =
-            jcode_schema_dialect::must_not_contain_unsupported_constructs(&normalized, spec);
+            sench_coder_schema_dialect::must_not_contain_unsupported_constructs(&normalized, spec);
         assert!(
             errors.is_empty(),
             "dialect `{}` would send an unacceptable schema:\n{}",
@@ -153,7 +153,7 @@ fn the_normalized_playwright_schema_conforms_to_every_dialect() {
                 .collect::<Vec<_>>()
                 .join("\n")
         );
-        let lost = jcode_schema_dialect::must_preserve_meaning(schema, &normalized);
+        let lost = sench_coder_schema_dialect::must_preserve_meaning(schema, &normalized);
         assert!(
             lost.is_empty(),
             "dialect `{}` lost tool meaning:\n{}",
@@ -185,7 +185,7 @@ fn recovery_triggers_on_the_error_string_the_runtime_really_builds() {
          https://cloudcode-pa.googleapis.com/v1internal:generateContent failed"
     );
 
-    let rejection = jcode_schema_dialect::classify(&with_context)
+    let rejection = sench_coder_schema_dialect::classify(&with_context)
         .expect("the runtime's own error string must be recognized as a schema rejection");
     assert_eq!(
         rejection.keyword(),
@@ -230,7 +230,7 @@ fn exotic_mcp_tool_definitions() -> Vec<ToolDefinition> {
             )
         })
         .collect();
-    let names = jcode_base::mcp::dispatch_names(&catalog);
+    let names = sench_coder_base::mcp::dispatch_names(&catalog);
     catalog
         .into_iter()
         .zip(names)
@@ -277,11 +277,11 @@ fn exotic_mcp_tool_names_are_accepted_by_every_provider() {
     let mut wires: Vec<(&str, serde_json::Value)> = vec![
         (
             "openai",
-            serde_json::to_value(jcode_provider_openai::request::build_tools(&defs)).unwrap(),
+            serde_json::to_value(sench_coder_provider_openai::request::build_tools(&defs)).unwrap(),
         ),
         (
             "gemini",
-            serde_json::to_value(jcode_provider_gemini::build_tools(&defs)).unwrap(),
+            serde_json::to_value(sench_coder_provider_gemini::build_tools(&defs)).unwrap(),
         ),
     ];
     for oauth in [false, true] {
@@ -291,7 +291,7 @@ fn exotic_mcp_tool_names_are_accepted_by_every_provider() {
             } else {
                 "anthropic-api"
             },
-            serde_json::to_value(jcode_provider_anthropic::format_tools(&defs, oauth, false))
+            serde_json::to_value(sench_coder_provider_anthropic::format_tools(&defs, oauth, false))
                 .unwrap(),
         ));
     }

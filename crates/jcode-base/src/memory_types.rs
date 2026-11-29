@@ -1,1 +1,1 @@
-pub use jcode_memory_types::*;
+pub use sench_coder_memory_types::*;

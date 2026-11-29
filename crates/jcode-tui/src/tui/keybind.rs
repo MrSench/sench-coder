@@ -1,11 +1,11 @@
 use crate::config::config;
 use crossterm::event::{KeyCode, KeyModifiers};
 
-pub use jcode_tui_core::keybind::{
+pub use sench_coder_tui_core::keybind::{
     CenteredToggleKeys, EffortSwitchKeys, KeyBinding, ModelSwitchKeys, OptionalBinding, ScrollKeys,
     SpeedSwitchKeys, WorkspaceNavigationDirection, WorkspaceNavigationKeys,
 };
-use jcode_tui_core::keybind::{
+use sench_coder_tui_core::keybind::{
     format_binding, is_disabled, macos_option_char_to_ascii_key, parse_bindings_or_default,
     parse_keybinding, parse_optional, parse_or_default,
 };
@@ -13,7 +13,7 @@ use jcode_tui_core::keybind::{
 // Re-export the per-platform keybinding registry + provenance + validation API
 // so the rest of the TUI can reach it via `crate::tui::keybind::*`.
 #[allow(unused_imports)]
-pub use jcode_config_types::keybindings::{
+pub use sench_coder_config_types::keybindings::{
     KEYBINDING_DEFAULTS, KeybindingDefault, KeybindingIssue, KeybindingIssueKind,
     KeybindingPlatform, KeybindingProvenance, PlatformDefault, default_binding,
     keybinding_defaults_report, validate_keybinding_defaults,
@@ -483,7 +483,7 @@ fn swarm_panel_focus_default() -> KeyBinding {
 }
 
 pub(crate) fn side_panel_toggle_key_label() -> String {
-    jcode_tui_core::keybind::alt_chord("M")
+    sench_coder_tui_core::keybind::alt_chord("M")
 }
 
 pub(crate) fn diagram_pane_visibility_key_label() -> String {
@@ -491,12 +491,12 @@ pub(crate) fn diagram_pane_visibility_key_label() -> String {
         .diagram_pane_visibility
         .binding()
         .map(format_binding)
-        .unwrap_or_else(|| jcode_tui_core::keybind::alt_chord("Shift+M"))
+        .unwrap_or_else(|| sench_coder_tui_core::keybind::alt_chord("Shift+M"))
 }
 
 /// Status-line hint shown when the full swarm page opens.
 pub(crate) fn swarm_page_hint() -> String {
-    use jcode_tui_core::keybind::alt_chord_lower;
+    use sench_coder_tui_core::keybind::alt_chord_lower;
     format!(
         "Swarm page: {} chat · {} select · {} open · esc",
         alt_chord_lower("n"),
@@ -716,7 +716,7 @@ mod tests {
         // hardcoded "Alt+Enter" that fails on macOS builds.
         assert_eq!(
             format_binding(&binding),
-            jcode_tui_core::keybind::alt_chord("Enter")
+            sench_coder_tui_core::keybind::alt_chord("Enter")
         );
     }
 

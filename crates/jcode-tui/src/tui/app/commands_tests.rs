@@ -196,7 +196,7 @@ mod colors {
                 let mut config = crate::config::Config::load();
                 config.display.colors.clear();
                 let _ = config.save();
-                jcode_tui_style::set_palette(jcode_tui_style::Palette::default());
+                sench_coder_tui_style::set_palette(sench_coder_tui_style::Palette::default());
             }
         }
         let _lock = lock_shared_state();
@@ -225,7 +225,7 @@ mod colors {
             "/colors should be claimed by the shared dispatch table"
         );
         let output = last_message(&app);
-        for role in jcode_tui_style::ALL_ROLES.iter().copied() {
+        for role in sench_coder_tui_style::ALL_ROLES.iter().copied() {
             assert!(
                 output.contains(role.key()),
                 "listing should mention {}: {output}",
@@ -285,7 +285,7 @@ mod colors {
 
             // And the live palette must reflect it without a restart.
             assert!(
-                jcode_tui_style::palette().is_overridden(jcode_tui_style::Role::Error),
+                sench_coder_tui_style::palette().is_overridden(sench_coder_tui_style::Role::Error),
                 "the running palette should pick the change up immediately"
             );
 
@@ -311,17 +311,17 @@ mod colors {
             let saved = crate::config::Config::load();
             assert_eq!(
                 saved.display.colors.len(),
-                jcode_tui_style::ALL_ROLES.len(),
+                sench_coder_tui_style::ALL_ROLES.len(),
                 "generate should write every role"
             );
-            for role in jcode_tui_style::ALL_ROLES.iter().copied() {
+            for role in sench_coder_tui_style::ALL_ROLES.iter().copied() {
                 let value = saved
                     .display
                     .colors
                     .get(role.key())
                     .unwrap_or_else(|| panic!("generate should write {}", role.key()));
                 assert!(
-                    jcode_tui_style::palette::parse_hex(value).is_some(),
+                    sench_coder_tui_style::palette::parse_hex(value).is_some(),
                     "{} should be a valid hex color, got {value}",
                     role.key()
                 );

@@ -1254,7 +1254,7 @@ fn test_openai_auth_mode_prefixed_model_switch_changes_credentials() {
         // covered by jcode-provider-openai-runtime's tests.
         assert_eq!(
             openai.credential_mode(),
-            jcode_provider_core::CredentialMode::Auto,
+            sench_coder_provider_core::CredentialMode::Auto,
             "default OpenAI credentials stay on the OAuth-first Auto pin"
         );
 
@@ -1263,7 +1263,7 @@ fn test_openai_auth_mode_prefixed_model_switch_changes_credentials() {
             .expect("API-key route should select the OpenAI API credentials");
         assert_eq!(
             openai.credential_mode(),
-            jcode_provider_core::CredentialMode::ApiKey
+            sench_coder_provider_core::CredentialMode::ApiKey
         );
 
         provider
@@ -1271,7 +1271,7 @@ fn test_openai_auth_mode_prefixed_model_switch_changes_credentials() {
             .expect("OAuth route should switch back to Codex OAuth credentials");
         assert_eq!(
             openai.credential_mode(),
-            jcode_provider_core::CredentialMode::OAuth
+            sench_coder_provider_core::CredentialMode::OAuth
         );
 
         if let Some(prev_runtime) = prev_runtime {
@@ -1325,7 +1325,7 @@ fn test_initial_openai_provider_can_switch_to_anthropic_auth_routes() {
         // credential-mode tests.
         assert_eq!(
             anthropic.credential_mode(),
-            jcode_provider_core::CredentialMode::Auto,
+            sench_coder_provider_core::CredentialMode::Auto,
             "default (Auto) leaves the credential pin unset"
         );
 
@@ -1334,7 +1334,7 @@ fn test_initial_openai_provider_can_switch_to_anthropic_auth_routes() {
             .expect("OAuth route should select Claude OAuth credentials");
         assert_eq!(
             anthropic.credential_mode(),
-            jcode_provider_core::CredentialMode::OAuth
+            sench_coder_provider_core::CredentialMode::OAuth
         );
 
         provider
@@ -1342,14 +1342,14 @@ fn test_initial_openai_provider_can_switch_to_anthropic_auth_routes() {
             .expect("API route should select Anthropic API-key credentials");
         assert_eq!(
             anthropic.credential_mode(),
-            jcode_provider_core::CredentialMode::ApiKey
+            sench_coder_provider_core::CredentialMode::ApiKey
         );
     });
 }
 
 #[test]
 fn test_config_default_provider_anthropic_api_pins_api_credential() {
-    use jcode_provider_core::{Provider, ResolvedCredential};
+    use sench_coder_provider_core::{Provider, ResolvedCredential};
     // A config `default_provider = "anthropic-api"` is a routing decision that
     // also pins the OAuth-vs-API credential. Applying the default at startup
     // must leave the provider on the API-key route so the header auth tag and
@@ -1417,9 +1417,9 @@ fn test_config_default_provider_anthropic_api_pins_api_credential() {
                 if expect_oauth {
                     // "claude"/"anthropic" leave Auto (OAuth-first) rather than
                     // pinning OAuth explicitly.
-                    jcode_provider_core::CredentialMode::Auto
+                    sench_coder_provider_core::CredentialMode::Auto
                 } else {
-                    jcode_provider_core::CredentialMode::ApiKey
+                    sench_coder_provider_core::CredentialMode::ApiKey
                 },
                 "default_provider '{default_provider}' should resolve {expected:?}",
             );
@@ -1429,7 +1429,7 @@ fn test_config_default_provider_anthropic_api_pins_api_credential() {
 
 #[test]
 fn test_config_default_model_with_credential_prefix_applies_model_and_pin() {
-    use jcode_provider_core::{Provider, ResolvedCredential};
+    use sench_coder_provider_core::{Provider, ResolvedCredential};
     // The model picker saves default_model as a full spec like
     // `claude-api:claude-opus-4-6`. Startup must parse the prefix (routing +
     // credential pin) instead of handing the raw spec to the Anthropic
@@ -1496,14 +1496,14 @@ fn test_config_default_model_with_credential_prefix_applies_model_and_pin() {
             if expect_oauth {
                 assert_ne!(
                     anthropic.credential_mode(),
-                    jcode_provider_core::CredentialMode::ApiKey,
+                    sench_coder_provider_core::CredentialMode::ApiKey,
                     "default_model '{spec}' must not pin the API key (expected {:?})",
                     ResolvedCredential::Oauth,
                 );
             } else {
                 assert_eq!(
                     anthropic.credential_mode(),
-                    jcode_provider_core::CredentialMode::ApiKey,
+                    sench_coder_provider_core::CredentialMode::ApiKey,
                     "default_model '{spec}' should resolve {:?}",
                     ResolvedCredential::ApiKey,
                 );

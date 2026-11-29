@@ -245,7 +245,7 @@ fn mobile_push_title_leads_with_origin_repo_and_run_time() {
 
 #[test]
 fn mobile_push_failover_prompt_reads_as_plain_words() {
-    let prompt = jcode_provider_core::failover::ProviderFailoverPrompt {
+    let prompt = sench_coder_provider_core::failover::ProviderFailoverPrompt {
         from_provider: "claude".into(),
         from_label: "Anthropic (claude-fox)".into(),
         to_provider: "claude".into(),
@@ -499,7 +499,7 @@ fn mobile_push_todo_indicators_are_bounded_and_keep_counts() {
 #[test]
 fn mobile_push_todos_exclude_cancelled_and_empty_plans() {
     use crate::agents_status::TodoProgress;
-    use jcode_task_types::TodoItem;
+    use sench_coder_task_types::TodoItem;
     let items: Vec<_> = ["completed", "in_progress", "pending", "cancelled"]
         .into_iter()
         .map(|status| TodoItem {

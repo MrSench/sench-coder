@@ -388,6 +388,6 @@ mod external_session_opt_out {
     /// The config default must keep today's behavior (externals shown).
     #[test]
     fn external_sessions_default_is_on() {
-        assert!(jcode_config_types::DisplayConfig::default().external_sessions);
+        assert!(sench_coder_config_types::DisplayConfig::default().external_sessions);
     }
 }

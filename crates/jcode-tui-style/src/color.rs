@@ -42,7 +42,7 @@ pub fn pin_truecolor_for_tests() {
 
 /// Terminals whose GPU glyph atlas corrupts under heavy per-cell *truecolor*
 /// churn (the macOS 26 "garbled glyphs" bug in the VS Code integrated terminal
-/// and Apple Terminal; see `jcode_app_core::perf` and issue #330). These
+/// and Apple Terminal; see `sench_coder_app_core::perf` and issue #330). These
 /// renderers key their rasterized-glyph cache on the full 24-bit color, so the
 /// continuous color animations jcode emits (shimmer, rainbow, pulsing tool
 /// colors) generate an effectively unbounded set of atlas entries, overflowing
@@ -69,7 +69,7 @@ fn fragile_glyph_cache_terminal() -> bool {
         return false;
     }
 
-    // Mirror of `jcode_app_core::perf::detect_terminal` for the two affected
+    // Mirror of `sench_coder_app_core::perf::detect_terminal` for the two affected
     // terminals (kept local to avoid a crate dependency from tui-style).
     match std::env::var("TERM_PROGRAM") {
         Ok(tp) => {

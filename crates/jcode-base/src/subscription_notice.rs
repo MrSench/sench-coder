@@ -109,8 +109,8 @@ pub const UPGRADE_CARD_ID: &str = "jcode-plan-limit";
 /// An inline chat card that shows the limit and, when a higher plan exists, a
 /// Subscribe/Upgrade button that opens jcode.sh pricing in the browser.
 /// Nothing is purchased in-app.
-pub fn upgrade_card(notice: &QuotaExceeded, session_id: &str) -> jcode_applet_types::Instance {
-    use jcode_applet_types::{Anchor, Lifetime, Placement, Scope};
+pub fn upgrade_card(notice: &QuotaExceeded, session_id: &str) -> sench_coder_applet_types::Instance {
+    use sench_coder_applet_types::{Anchor, Lifetime, Placement, Scope};
     let mut children = vec![
         serde_json::json!({"type": "text", "text": notice.headline(), "style": "heading"}),
         serde_json::json!({"type": "text", "tone": "dim", "text": match (&notice.upgrade_tier, &notice.upgrade_url) {
@@ -139,9 +139,9 @@ pub fn upgrade_card(notice: &QuotaExceeded, session_id: &str) -> jcode_applet_ty
         ]}
     }))
     .expect("static upgrade card document");
-    jcode_applet_types::Instance {
+    sench_coder_applet_types::Instance {
         id: UPGRADE_CARD_ID.to_string(),
-        applet: jcode_applet_types::agent::APPLET_ID.to_string(),
+        applet: sench_coder_applet_types::agent::APPLET_ID.to_string(),
         placement: Placement::Inline {
             session_id: session_id.to_string(),
             anchor: Anchor::End,
@@ -180,10 +180,10 @@ mod tests {
     #[test]
     fn upgrade_card_is_a_valid_applet_with_upgrade_button() {
         let card = upgrade_card(&notice(true), "sess1");
-        jcode_applet_types::validate_document(
+        sench_coder_applet_types::validate_document(
             &card.document,
-            &jcode_applet_types::agent::manifest(),
-            &jcode_applet_types::Limits::default(),
+            &sench_coder_applet_types::agent::manifest(),
+            &sench_coder_applet_types::Limits::default(),
         )
         .expect("card passes the same validation mount() applies");
         let json = serde_json::to_string(&card.document).unwrap();
@@ -194,8 +194,8 @@ mod tests {
         assert_eq!(card.id, UPGRADE_CARD_ID);
         assert!(matches!(
             card.placement,
-            jcode_applet_types::Placement::Inline {
-                anchor: jcode_applet_types::Anchor::End,
+            sench_coder_applet_types::Placement::Inline {
+                anchor: sench_coder_applet_types::Anchor::End,
                 ..
             }
         ));
@@ -204,10 +204,10 @@ mod tests {
     #[test]
     fn top_tier_card_has_no_upgrade_button() {
         let card = upgrade_card(&notice(false), "sess1");
-        jcode_applet_types::validate_document(
+        sench_coder_applet_types::validate_document(
             &card.document,
-            &jcode_applet_types::agent::manifest(),
-            &jcode_applet_types::Limits::default(),
+            &sench_coder_applet_types::agent::manifest(),
+            &sench_coder_applet_types::Limits::default(),
         )
         .unwrap();
         let json = serde_json::to_string(&card.document).unwrap();

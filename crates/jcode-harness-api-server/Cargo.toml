@@ -1,5 +1,5 @@
 [package]
-name = "jcode-harness-api-server"
+name = "sench-coder-harness-api-server"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -7,10 +7,10 @@ description = "Harness API endpoint: bridges versioned API clients onto the inte
 
 [dependencies]
 anyhow = "1"
-jcode-harness-api = { path = "../jcode-harness-api" }
-jcode-todo-policy = { path = "../jcode-todo-policy" }
-jcode-session-types = { path = "../jcode-session-types" }
-jcode-transport = { path = "../jcode-transport" }
+sench-coder-harness-api = { path = "../jcode-harness-api" }
+sench-coder-todo-policy = { path = "../jcode-todo-policy" }
+sench-coder-session-types = { path = "../jcode-session-types" }
+sench-coder-transport = { path = "../jcode-transport" }
 serde = "1"
 serde_json = "1"
 rusqlite = { version = "0.41", features = ["bundled", "fallible_uint"] }
@@ -25,9 +25,9 @@ libc = "0.2"
 # of its output: a change to the wire prose then fails here instead of silently
 # turning every client's progress bar off. Dev-only, so the bridge binary stays
 # free of the application foundation.
-jcode-base = { path = "../jcode-base", default-features = false }
-jcode-background-types = { path = "../jcode-background-types" }
+sench-coder-base = { path = "../jcode-base", default-features = false }
+sench-coder-background-types = { path = "../jcode-background-types" }
 
 [[bin]]
-name = "jcode-harness-api-bridge"
+name = "sench-coder-harness-api-bridge"
 path = "src/bin/bridge.rs"

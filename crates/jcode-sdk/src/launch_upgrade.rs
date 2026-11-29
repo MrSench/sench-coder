@@ -10,7 +10,7 @@ const NEGOTIATION_TIMEOUT: Duration = Duration::from_secs(3);
 const MAX_FRAME: usize = 64 * 1024;
 
 pub(super) fn is_local_shared(api: &Path, native: &Path, candidate: &Path) -> bool {
-    let runtime = jcode_harness_api::runtime_dir();
+    let runtime = sench_coder_harness_api::runtime_dir();
     candidate.is_absolute()
         && api == runtime.join("jcode-api.sock")
         && native == runtime.join("jcode.sock")

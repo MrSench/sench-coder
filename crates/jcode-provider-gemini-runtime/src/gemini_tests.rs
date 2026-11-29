@@ -1,5 +1,5 @@
 use super::*;
-use jcode_base::message::{ContentBlock, Message, Role};
+use sench_coder_base::message::{ContentBlock, Message, Role};
 
 pub(super) struct EnvVarGuard {
     key: &'static str,
@@ -9,19 +9,19 @@ pub(super) struct EnvVarGuard {
 impl EnvVarGuard {
     pub(super) fn set_path(key: &'static str, value: &std::path::Path) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::set_var(key, value);
+        sench_coder_base::env::set_var(key, value);
         Self { key, previous }
     }
 
     pub(super) fn set_value(key: &'static str, value: &str) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::set_var(key, value);
+        sench_coder_base::env::set_var(key, value);
         Self { key, previous }
     }
 
     pub(super) fn unset(key: &'static str) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::remove_var(key);
+        sench_coder_base::env::remove_var(key);
         Self { key, previous }
     }
 }
@@ -29,9 +29,9 @@ impl EnvVarGuard {
 impl Drop for EnvVarGuard {
     fn drop(&mut self) {
         if let Some(previous) = &self.previous {
-            jcode_base::env::set_var(self.key, previous);
+            sench_coder_base::env::set_var(self.key, previous);
         } else {
-            jcode_base::env::remove_var(self.key);
+            sench_coder_base::env::remove_var(self.key);
         }
     }
 }
@@ -489,13 +489,13 @@ fn parses_candidate_finish_message() {
 
 #[test]
 fn auth_mode_prefers_api_key_when_present() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().expect("tempdir");
     let _home = EnvVarGuard::set_path("JCODE_HOME", temp.path());
     let _google = EnvVarGuard::unset("GOOGLE_API_KEY");
     let _force = EnvVarGuard::unset("JCODE_GEMINI_FORCE_OAUTH");
     let _key = EnvVarGuard::set_value("GEMINI_API_KEY", "test-developer-key");
-    jcode_base::config::Config::invalidate_cache();
+    sench_coder_base::config::Config::invalidate_cache();
 
     match GeminiProvider::auth_mode() {
         GeminiAuthMode::ApiKey(key) => assert_eq!(key, "test-developer-key"),
@@ -505,33 +505,33 @@ fn auth_mode_prefers_api_key_when_present() {
 
 #[test]
 fn auth_mode_force_oauth_overrides_api_key() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().expect("tempdir");
     let _home = EnvVarGuard::set_path("JCODE_HOME", temp.path());
     let _google = EnvVarGuard::unset("GOOGLE_API_KEY");
     let _key = EnvVarGuard::set_value("GEMINI_API_KEY", "test-developer-key");
     let _force = EnvVarGuard::set_value("JCODE_GEMINI_FORCE_OAUTH", "1");
-    jcode_base::config::Config::invalidate_cache();
+    sench_coder_base::config::Config::invalidate_cache();
 
     assert!(matches!(GeminiProvider::auth_mode(), GeminiAuthMode::Oauth));
 }
 
 #[test]
 fn auth_mode_defaults_to_oauth_without_api_key() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().expect("tempdir");
     let _home = EnvVarGuard::set_path("JCODE_HOME", temp.path());
     let _key = EnvVarGuard::unset("GEMINI_API_KEY");
     let _google = EnvVarGuard::unset("GOOGLE_API_KEY");
     let _force = EnvVarGuard::unset("JCODE_GEMINI_FORCE_OAUTH");
-    jcode_base::config::Config::invalidate_cache();
+    sench_coder_base::config::Config::invalidate_cache();
 
     assert!(matches!(GeminiProvider::auth_mode(), GeminiAuthMode::Oauth));
 }
 
 #[test]
 fn developer_api_base_url_defaults_to_generativelanguage() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _endpoint = EnvVarGuard::unset("GEMINI_API_ENDPOINT");
     let _version = EnvVarGuard::unset("GEMINI_API_VERSION");
 
@@ -543,7 +543,7 @@ fn developer_api_base_url_defaults_to_generativelanguage() {
 
 #[test]
 fn developer_api_base_url_honors_env_overrides() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let _endpoint = EnvVarGuard::set_value("GEMINI_API_ENDPOINT", "https://example.test/");
     let _version = EnvVarGuard::set_value("GEMINI_API_VERSION", "/v9/");
 
@@ -631,7 +631,7 @@ fn system_instruction_tool_guard_with_empty_system_still_emits_guidance() {
 #[test]
 fn fully_unsigned_history_has_no_signature_to_replay() {
     let messages = unsigned_tool_history();
-    let contents = jcode_provider_gemini::build_contents(&messages);
+    let contents = sench_coder_provider_gemini::build_contents(&messages);
     let signed_calls = contents
         .iter()
         .flat_map(|content| content.parts.iter())
@@ -647,9 +647,9 @@ fn fully_unsigned_history_has_no_signature_to_replay() {
 #[test]
 fn downgrade_policy_removes_every_function_call_part() {
     let messages = unsigned_tool_history();
-    let contents = jcode_provider_gemini::build_contents_with_signature_policy(
+    let contents = sench_coder_provider_gemini::build_contents_with_signature_policy(
         &messages,
-        jcode_provider_gemini::SignaturePolicy::DowngradeToolCallsToText,
+        sench_coder_provider_gemini::SignaturePolicy::DowngradeToolCallsToText,
     );
     let parts: Vec<_> = contents
         .iter()
@@ -680,21 +680,21 @@ fn downgrade_policy_removes_every_function_call_part() {
 #[test]
 fn missing_thought_signature_errors_are_recognized_from_backend_bodies() {
     // Exact bodies reported in #482 and #518.
-    assert!(jcode_provider_gemini::is_missing_thought_signature_error(
+    assert!(sench_coder_provider_gemini::is_missing_thought_signature_error(
         "Antigravity generateContent failed (HTTP 400 Bad Request): {\"error\": {\"code\": 400, \
          \"message\": \"Function call is missing a thought_signature in functionCall parts. This \
          is required for tools to work correctly, and missing thought_signature may lead to \
          degraded model performance. Additional data, function call [default_api:bash], position \
          7.\", \"status\": \"INVALID_ARGUMENT\"}}"
     ));
-    assert!(jcode_provider_gemini::is_missing_thought_signature_error(
+    assert!(sench_coder_provider_gemini::is_missing_thought_signature_error(
         "missing a thoughtSignature"
     ));
     // Unrelated failures must not trigger the lossy downgrade retry.
-    assert!(!jcode_provider_gemini::is_missing_thought_signature_error(
+    assert!(!sench_coder_provider_gemini::is_missing_thought_signature_error(
         "Antigravity generateContent failed (HTTP 429): rate limit exceeded"
     ));
-    assert!(!jcode_provider_gemini::is_missing_thought_signature_error(
+    assert!(!sench_coder_provider_gemini::is_missing_thought_signature_error(
         "MALFORMED_FUNCTION_CALL"
     ));
 }
@@ -923,14 +923,14 @@ fn http_retry_policy_does_not_replay_onboarding_or_persistent_quota_errors() {
 
 #[test]
 fn runtime_state_key_changes_when_configured_project_or_auth_route_changes() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", temp.path());
     let _project = EnvVarGuard::unset("GOOGLE_CLOUD_PROJECT");
     let _alias = EnvVarGuard::unset("GOOGLE_CLOUD_PROJECT_ID");
     let _force = EnvVarGuard::unset("JCODE_GEMINI_FORCE_OAUTH");
     let _key = EnvVarGuard::set_value("GEMINI_API_KEY", "test-developer-key");
-    let mut cfg = jcode_base::config::Config::default();
+    let mut cfg = sench_coder_base::config::Config::default();
     cfg.provider.gemini_force_oauth = true;
     cfg.provider.gemini_project = Some("project-a".into());
     cfg.save().unwrap();
@@ -950,7 +950,7 @@ fn runtime_state_key_changes_when_configured_project_or_auth_route_changes() {
 #[test]
 fn post_json_retries_transient_http_responses_against_local_server() {
     use std::io::{BufRead, Read, Write};
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -1034,12 +1034,12 @@ fn post_json_retries_transient_http_responses_against_local_server() {
 
 #[test]
 fn ensure_state_replaces_oauth_cache_when_switching_to_api_key() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set_path("JCODE_HOME", home.path());
     let _key = EnvVarGuard::set_value("GEMINI_API_KEY", "test-developer-key");
     let _force = EnvVarGuard::set_value("JCODE_GEMINI_FORCE_OAUTH", "false");
-    jcode_base::config::Config::invalidate_cache();
+    sench_coder_base::config::Config::invalidate_cache();
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()

@@ -12,7 +12,7 @@ impl Provider for CopilotApiProvider {
         self.wait_for_init().await;
 
         self.get_bearer_token().await.map_err(|e| {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Copilot bearer token acquisition failed (will trigger fallback): {}",
                 e
             ));
@@ -35,7 +35,7 @@ impl Provider for CopilotApiProvider {
         );
         let (fingerprint_input, system_value, tools_value) =
             canonical_diagnostic_parts(&canonical_payload, uses_responses_api);
-        jcode_provider_core::fingerprint::log_provider_canonical_input(
+        sench_coder_provider_core::fingerprint::log_provider_canonical_input(
             "copilot",
             &model_for_fingerprint,
             if uses_responses_api {
@@ -94,7 +94,7 @@ impl Provider for CopilotApiProvider {
     fn set_model(&self, model: &str) -> Result<()> {
         // See `strip_own_model_prefix`: `--provider copilot` routes through this
         // runtime directly, so session restore hands it `copilot:<model>`.
-        let trimmed = jcode_provider_core::strip_own_model_prefix(model, "copilot:");
+        let trimmed = sench_coder_provider_core::strip_own_model_prefix(model, "copilot:");
         if trimmed.is_empty() {
             anyhow::bail!("Copilot model cannot be empty");
         }
@@ -136,7 +136,7 @@ impl Provider for CopilotApiProvider {
     async fn prefetch_models(&self) -> Result<()> {
         let grace_ms = Self::startup_prefetch_grace_ms();
         if self.created_at.elapsed().as_millis() < u128::from(grace_ms) {
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Skipping Copilot model prefetch during startup grace window ({}ms)",
                 grace_ms
             ));
@@ -149,14 +149,14 @@ impl Provider for CopilotApiProvider {
 
     async fn refresh_model_catalog(
         &self,
-    ) -> Result<jcode_provider_core::ModelCatalogRefreshSummary> {
+    ) -> Result<sench_coder_provider_core::ModelCatalogRefreshSummary> {
         let before_models = self.available_models_display();
         let before_routes = self.model_routes();
         // An explicit refresh must not be skipped by the startup grace window.
         let result = self.refresh_live_catalog().await;
         self.mark_init_done();
         result?;
-        Ok(jcode_provider_core::summarize_model_catalog_refresh(
+        Ok(sench_coder_provider_core::summarize_model_catalog_refresh(
             before_models,
             self.available_models_display(),
             before_routes,
@@ -181,7 +181,7 @@ impl Provider for CopilotApiProvider {
     }
 
     fn context_window(&self) -> usize {
-        jcode_provider_core::context_limit_for_model_with_provider(&self.model(), Some(self.name()))
+        sench_coder_provider_core::context_limit_for_model_with_provider(&self.model(), Some(self.name()))
             .unwrap_or(128_000)
     }
 

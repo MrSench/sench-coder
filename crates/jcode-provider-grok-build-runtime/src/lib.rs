@@ -4,7 +4,7 @@
 //! (`https://cli-chat-proxy.grok.com/v1`, OpenAI-compatible chat completions)
 //! using the Grok CLI OIDC session from `$GROK_HOME/auth.json` /
 //! `~/.grok/auth.json`, presenting the official Grok CLI client identity (see
-//! `jcode_base::auth::grok_build`). No `grok` subprocess is ever launched.
+//! `sench_coder_base::auth::grok_build`). No `grok` subprocess is ever launched.
 //!
 //! Streaming, request building, and SSE parsing reuse the OpenAI-compatible
 //! runtime. Jcode owns tool execution. This wrapper adds the Grok Build route
@@ -18,9 +18,9 @@
 use anyhow::{Result, bail};
 use async_trait::async_trait;
 use futures::{Stream, StreamExt};
-use jcode_message_types::{Message, StreamEvent, ToolDefinition};
-use jcode_provider_core::{EventStream, ModelCatalogRefreshSummary, ModelRoute, Provider};
-use jcode_provider_openrouter_runtime::{GROK_BUILD_MODELS, OpenRouterProvider};
+use sench_coder_message_types::{Message, StreamEvent, ToolDefinition};
+use sench_coder_provider_core::{EventStream, ModelCatalogRefreshSummary, ModelRoute, Provider};
+use sench_coder_provider_openrouter_runtime::{GROK_BUILD_MODELS, OpenRouterProvider};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -33,7 +33,7 @@ pub const DEFAULT_MODEL: &str = "grok-4.6";
 /// post-login selection, so adding a newer model to `GROK_BUILD_MODELS` moves
 /// the default without touching this crate.
 pub fn default_model() -> String {
-    jcode_base::auth::lifecycle::preferred_model_for_provider("grok-build", GROK_BUILD_MODELS)
+    sench_coder_base::auth::lifecycle::preferred_model_for_provider("grok-build", GROK_BUILD_MODELS)
         .unwrap_or_else(|| DEFAULT_MODEL.to_string())
 }
 const ROUTE_PREFIX: &str = "grok-build:";
@@ -178,7 +178,7 @@ impl Provider for GrokBuildProvider {
         let system = system.to_string();
         let retry = move || -> RetryFuture {
             Box::pin(async move {
-                jcode_base::auth::grok_build::bearer_token(true).await?;
+                sench_coder_base::auth::grok_build::bearer_token(true).await?;
                 provider.complete_once(&messages, &tools, &system).await
             })
         };
@@ -241,7 +241,7 @@ impl Provider for GrokBuildProvider {
     async fn prefetch_models(&self) -> Result<()> {
         match self.inner.prefetch_models().await {
             Err(error) if is_unauthorized_text(&format!("{error:#}")) => {
-                jcode_base::auth::grok_build::bearer_token(true).await?;
+                sench_coder_base::auth::grok_build::bearer_token(true).await?;
                 self.inner.prefetch_models().await
             }
             result => result,
@@ -251,7 +251,7 @@ impl Provider for GrokBuildProvider {
     async fn refresh_model_catalog(&self) -> Result<ModelCatalogRefreshSummary> {
         match self.inner.refresh_model_catalog().await {
             Err(error) if is_unauthorized_text(&format!("{error:#}")) => {
-                jcode_base::auth::grok_build::bearer_token(true).await?;
+                sench_coder_base::auth::grok_build::bearer_token(true).await?;
                 self.inner.refresh_model_catalog().await
             }
             result => result,
@@ -323,9 +323,9 @@ mod tests {
         });
         // Inject only the HTTP transport. Exercise the real wrapper's discovery,
         // switching, route publication and refresh methods without credentials.
-        let profile = jcode_base::config::NamedProviderConfig {
+        let profile = sench_coder_base::config::NamedProviderConfig {
             base_url: format!("http://{address}/v1"),
-            auth: jcode_base::config::NamedProviderAuth::None,
+            auth: sench_coder_base::config::NamedProviderAuth::None,
             model_catalog: true,
             default_model: Some("grok-4.6".into()),
             ..Default::default()
@@ -405,8 +405,8 @@ mod tests {
                 .all(|route| route.api_method == ROUTE_API_METHOD)
         );
         assert_eq!(
-            jcode_provider_core::ModelRouteApiMethod::parse(ROUTE_API_METHOD),
-            jcode_provider_core::ModelRouteApiMethod::GrokBuild
+            sench_coder_provider_core::ModelRouteApiMethod::parse(ROUTE_API_METHOD),
+            sench_coder_provider_core::ModelRouteApiMethod::GrokBuild
         );
         assert!(!provider.handles_tools_internally());
         assert!(provider.supports_compaction());

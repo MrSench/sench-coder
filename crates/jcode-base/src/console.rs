@@ -1,1 +1,1 @@
-pub use jcode_core::console::stderr_supports_ansi;
+pub use sench_coder_core::console::stderr_supports_ansi;

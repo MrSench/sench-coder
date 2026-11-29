@@ -9,4 +9,4 @@
 //! and does not pull the root crate into rebuilds. This module is a thin facade
 //! that preserves the existing `crate::logging::*` API for all call sites.
 
-pub use jcode_logging::*;
+pub use sench_coder_logging::*;

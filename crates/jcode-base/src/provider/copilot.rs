@@ -7,8 +7,8 @@
 //! pure model-catalog data (from `jcode-provider-copilot`) that its routing
 //! logic needs, plus a credentials probe that delegates to auth.
 
-pub use jcode_provider_copilot::{DEFAULT_MODEL, FALLBACK_MODELS, is_known_display_model};
-pub use jcode_provider_core::PremiumMode;
+pub use sench_coder_provider_copilot::{DEFAULT_MODEL, FALLBACK_MODELS, is_known_display_model};
+pub use sench_coder_provider_core::PremiumMode;
 
 /// Whether GitHub Copilot credentials are present (GitHub OAuth token).
 ///

@@ -14,7 +14,7 @@ use crossterm::{
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use image::{Rgba, RgbaImage};
-use jcode_tui_mermaid as images;
+use sench_coder_tui_mermaid as images;
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,

@@ -21,7 +21,7 @@ fn request_estimate_charges_images_by_context_not_base64_bytes() {
             &[]
         )
         .1,
-        jcode_compaction_core::IMAGE_TOKEN_COST
+        sench_coder_compaction_core::IMAGE_TOKEN_COST
     );
 }
 
@@ -34,7 +34,7 @@ fn request_estimate_bounds_native_compaction_payload() {
     .into();
     assert_eq!(
         estimate(&[message], &[]).1,
-        jcode_compaction_core::OPENAI_COMPACTION_TOKEN_COST
+        sench_coder_compaction_core::OPENAI_COMPACTION_TOKEN_COST
     );
 }
 
@@ -54,7 +54,7 @@ fn request_estimate_only_charges_loaded_deferred_definitions_once() {
         2
     ]
     .into();
-    let message_chars = jcode_compaction_core::message_char_count(&message);
+    let message_chars = sench_coder_compaction_core::message_char_count(&message);
     assert_eq!(
         estimate(&[message], &tools).0,
         message_chars + eager.prompt_chars() + loaded.prompt_chars()

@@ -18,7 +18,7 @@ pub mod service_tier;
 pub mod transport;
 pub mod ws_deflate;
 
-pub use jcode_usage_types::{ModelUsage, compare_model_usage};
+pub use sench_coder_usage_types::{ModelUsage, compare_model_usage};
 pub use transport::is_transient_transport_error;
 
 pub use anthropic::{
@@ -66,7 +66,7 @@ pub use selection::{
 use anyhow::Result;
 use async_trait::async_trait;
 use futures::Stream;
-use jcode_message_types::{
+use sench_coder_message_types::{
     ContentBlock, Message, Role, StreamEvent, ToolDefinition, messages_with_dynamic_system_context,
 };
 use serde::{Deserialize, Serialize};
@@ -598,7 +598,7 @@ pub async fn collect_simple_completion<P: Provider + ?Sized>(
         match event {
             Ok(StreamEvent::TextDelta(text)) => result.push_str(&text),
             Ok(StreamEvent::TextSuffixReplace { old_text, new_text }) => {
-                jcode_message_types::replace_text_suffix(&mut result, &old_text, &new_text);
+                sench_coder_message_types::replace_text_suffix(&mut result, &old_text, &new_text);
             }
             Ok(StreamEvent::TokenUsage {
                 input_tokens,
@@ -899,7 +899,7 @@ pub struct ModelRoute {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cheapness: Option<RouteCheapnessEstimate>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub usage: Option<jcode_usage_types::ModelUsage>,
+    pub usage: Option<sench_coder_usage_types::ModelUsage>,
 }
 
 /// Exact runtime identity for a selected model route.
@@ -1094,7 +1094,7 @@ pub fn grok_build_model_spec(model: &str) -> String {
 
 /// OpenRouter catalog id for a bare model: claude models gain an `anthropic/`
 /// prefix, OpenAI models an `openai/` prefix, already-qualified ids pass
-/// through. Mirrors `jcode_base::provider::openrouter_catalog_model_id` but
+/// through. Mirrors `sench_coder_base::provider::openrouter_catalog_model_id` but
 /// lives here so [`RouteSelection::routed_model_spec`] has no upward dep.
 fn openrouter_catalog_model_id(model: &str) -> String {
     let trimmed = model.trim();

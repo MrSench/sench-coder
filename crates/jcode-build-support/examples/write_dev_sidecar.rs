@@ -10,8 +10,8 @@
 //! ```
 fn main() -> anyhow::Result<()> {
     let repo = std::env::current_dir()?;
-    let state = jcode_build_support::current_source_state(&repo)?;
-    let path = jcode_build_support::write_current_dev_binary_source_metadata(&repo, &state)?;
+    let state = sench_coder_build_support::current_source_state(&repo)?;
+    let path = sench_coder_build_support::write_current_dev_binary_source_metadata(&repo, &state)?;
     println!("wrote {} for {}", path.display(), state.version_label);
     Ok(())
 }

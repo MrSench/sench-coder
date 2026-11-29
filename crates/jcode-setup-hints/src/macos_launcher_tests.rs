@@ -99,7 +99,7 @@ fn macos_notification_bundle_is_faceless_and_uses_multicall_binary() {
     assert!(plist.contains("<key>LSUIElement</key>\n    <true/>"));
     assert!(plist.contains("<string>com.jcode.notifications</string>"));
     assert!(plist.contains("<string>jcode-notification-broker</string>"));
-    assert!(plist.contains(jcode_build_meta::version()));
+    assert!(plist.contains(sench_coder_build_meta::version()));
 }
 
 #[test]
@@ -138,7 +138,7 @@ fn macos_notification_bundle_validity_is_version_gated() {
     .expect("write icon");
     std::fs::write(
         macos_notification_broker_marker_path(&app),
-        jcode_build_meta::version(),
+        sench_coder_build_meta::version(),
     )
     .expect("write version marker");
     assert!(macos_notification_broker_is_valid(&app));

@@ -7,7 +7,7 @@
 //! the arguments. These tests pin the drifts that reached users.
 
 use super::*;
-use jcode_message_types::ToolDefinition;
+use sench_coder_message_types::ToolDefinition;
 use serde_json::json;
 
 fn bash_registry_definition() -> ToolDefinition {

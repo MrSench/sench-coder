@@ -105,7 +105,7 @@ fn remote_oauth_account_label<'a>(
 ) -> Option<&'a str> {
     server_label
         .filter(|label| !label.is_empty() && !label.chars().any(char::is_control))
-        .or_else(|| route_api_method.and_then(jcode_provider_core::oauth_account_label))
+        .or_else(|| route_api_method.and_then(sench_coder_provider_core::oauth_account_label))
 }
 
 fn remote_oauth_widget_usage_for_route(
@@ -241,7 +241,7 @@ impl App {
                 .map(|route| route.model.as_str())
                 .collect();
             if !catalog_models.is_empty() {
-                return jcode_provider_core::antigravity_efforts_from_catalog(
+                return sench_coder_provider_core::antigravity_efforts_from_catalog(
                     model,
                     catalog_models,
                 );
@@ -263,7 +263,7 @@ impl App {
                     .is_some_and(|p| p.to_ascii_lowercase().contains("antigravity"))
                 {
                     model.as_deref().and_then(|m| {
-                        jcode_provider_core::split_antigravity_model_effort(m)
+                        sench_coder_provider_core::split_antigravity_model_effort(m)
                             .map(|(_, effort)| effort.to_string())
                     })
                 } else {
@@ -277,7 +277,7 @@ impl App {
             let model = model.unwrap_or_default().to_ascii_lowercase();
             let cfg = &crate::config::config().provider;
             if provider.contains("antigravity") {
-                jcode_provider_core::split_antigravity_model_effort(&model)
+                sench_coder_provider_core::split_antigravity_model_effort(&model)
                     .map(|(_, effort)| effort.to_string())
             } else if provider.contains("anthropic")
                 || provider.contains("claude")
@@ -367,9 +367,9 @@ impl App {
                 self.session
                     .route_api_method
                     .as_deref()
-                    .and_then(jcode_provider_core::AuthRoute::parse)
+                    .and_then(sench_coder_provider_core::AuthRoute::parse)
                     .filter(|route| {
-                        route.active_provider() == jcode_provider_core::ActiveProvider::OpenAI
+                        route.active_provider() == sench_coder_provider_core::ActiveProvider::OpenAI
                     })
                     .map(|route| route.resolved_credential())
             })
@@ -379,8 +379,8 @@ impl App {
             self.provider.active_explicit_credential()
         };
         match credential {
-            Some(jcode_provider_core::ResolvedCredential::ApiKey) => "openai-api".to_string(),
-            Some(jcode_provider_core::ResolvedCredential::Oauth) => "openai-oauth".to_string(),
+            Some(sench_coder_provider_core::ResolvedCredential::ApiKey) => "openai-api".to_string(),
+            Some(sench_coder_provider_core::ResolvedCredential::Oauth) => "openai-oauth".to_string(),
             None => "openai".to_string(),
         }
     }
@@ -438,7 +438,7 @@ impl App {
     fn dual_credential_active(
         &self,
         route: WidgetRouteInfo,
-        provider: jcode_provider_core::ActiveProvider,
+        provider: sench_coder_provider_core::ActiveProvider,
     ) -> Option<crate::auth::ActiveCredential> {
         if route.is_remote {
             if let Some(resolved) = self.remote_resolved_credential {
@@ -454,7 +454,7 @@ impl App {
                 .session
                 .route_api_method
                 .as_deref()
-                .and_then(jcode_provider_core::AuthRoute::parse)
+                .and_then(sench_coder_provider_core::AuthRoute::parse)
                 .filter(|auth_route| auth_route.active_provider() == provider)
                 .map(|auth_route| auth_route.resolved_credential().into());
         }
@@ -494,7 +494,7 @@ impl App {
         match route.provider {
             WidgetProviderKind::Anthropic => {
                 match self
-                    .dual_credential_active(route, jcode_provider_core::ActiveProvider::Claude)
+                    .dual_credential_active(route, sench_coder_provider_core::ActiveProvider::Claude)
                 {
                     Some(ActiveCredential::OAuth) => AuthMethod::AnthropicOAuth,
                     Some(ActiveCredential::ApiKey) => AuthMethod::AnthropicApiKey,
@@ -503,7 +503,7 @@ impl App {
             }
             WidgetProviderKind::OpenAI => {
                 match self
-                    .dual_credential_active(route, jcode_provider_core::ActiveProvider::OpenAI)
+                    .dual_credential_active(route, sench_coder_provider_core::ActiveProvider::OpenAI)
                 {
                     Some(ActiveCredential::OAuth) => AuthMethod::OpenAIOAuth,
                     Some(ActiveCredential::ApiKey) => AuthMethod::OpenAIApiKey,
@@ -775,7 +775,7 @@ impl crate::tui::TuiState for App {
         self.terminal_clear_collapsed()
     }
 
-    fn pending_resize_anchor(&self) -> Option<jcode_tui_messages::ContentPos> {
+    fn pending_resize_anchor(&self) -> Option<sench_coder_tui_messages::ContentPos> {
         self.pending_resize_anchor.map(|pending| pending.target)
     }
 
@@ -1628,7 +1628,7 @@ impl crate::tui::TuiState for App {
                     },
                     focused: self.swarm_panel_focused,
                     spinner_frame: (self.animation_elapsed()
-                        * jcode_tui_render::swarm_gallery::STRIP_SPINNER_FPS)
+                        * sench_coder_tui_render::swarm_gallery::STRIP_SPINNER_FPS)
                         as usize,
                     managed_members,
                 })
@@ -1905,7 +1905,7 @@ impl crate::tui::TuiState for App {
 
     fn active_dual_credential(
         &self,
-        provider: jcode_provider_core::ActiveProvider,
+        provider: sench_coder_provider_core::ActiveProvider,
     ) -> Option<crate::auth::ActiveCredential> {
         if self.is_replay {
             return None;
@@ -1972,7 +1972,7 @@ impl crate::tui::TuiState for App {
         if let Some(received_at) = self.remote_swarm_members_received_at {
             let since = received_at.elapsed().as_secs();
             for member in &mut members {
-                if jcode_tui_render::swarm_gallery::is_active_status(&member.status)
+                if sench_coder_tui_render::swarm_gallery::is_active_status(&member.status)
                     && let Some(elapsed) = member.runtime.elapsed_secs.as_mut()
                 {
                     *elapsed = elapsed.saturating_add(since);
@@ -2448,7 +2448,7 @@ impl App {
             &std::path::Path,
             &str,
             &std::path::Path,
-            &jcode_app_core::session_launch::SessionSpawnContext,
+            &sench_coder_app_core::session_launch::SessionSpawnContext,
         ) -> anyhow::Result<bool>,
     ) {
         let members = self.inline_swarm_members();
@@ -2499,7 +2499,7 @@ fn open_swarm_agent_window_with_launcher(
         &std::path::Path,
         &str,
         &std::path::Path,
-        &jcode_app_core::session_launch::SessionSpawnContext,
+        &sench_coder_app_core::session_launch::SessionSpawnContext,
     ) -> anyhow::Result<bool>,
 ) -> anyhow::Result<bool> {
     let exe = super::launch_client_executable();
@@ -2517,7 +2517,7 @@ fn spawn_swarm_agent_window(
     exe: &std::path::Path,
     session_id: &str,
     cwd: &std::path::Path,
-    context: &jcode_app_core::session_launch::SessionSpawnContext,
+    context: &sench_coder_app_core::session_launch::SessionSpawnContext,
     is_ssh_remote: bool,
 ) -> anyhow::Result<bool> {
     spawn_swarm_agent_window_with_launchers(
@@ -2526,7 +2526,7 @@ fn spawn_swarm_agent_window(
         cwd,
         context,
         is_ssh_remote,
-        jcode_app_core::terminal_launch::spawn_command_in_new_terminal,
+        sench_coder_app_core::terminal_launch::spawn_command_in_new_terminal,
         |exe, session_id, cwd| {
             let socket = std::env::var("JCODE_SOCKET").ok();
             super::spawn_in_new_terminal(exe, session_id, cwd, socket.as_deref())
@@ -2537,9 +2537,9 @@ fn spawn_swarm_agent_window(
 fn swarm_agent_terminal_command(
     exe: &std::path::Path,
     session_id: &str,
-    context: &jcode_app_core::session_launch::SessionSpawnContext,
-) -> jcode_app_core::terminal_launch::TerminalCommand {
-    let title = jcode_app_core::session_launch::resumed_window_title(session_id);
+    context: &sench_coder_app_core::session_launch::SessionSpawnContext,
+) -> sench_coder_app_core::terminal_launch::TerminalCommand {
+    let title = sench_coder_app_core::session_launch::resumed_window_title(session_id);
     let mut args = vec!["--fresh-spawn".into(), "--resume".into(), session_id.into()];
     if let Some(socket) = context
         .runtime_env
@@ -2549,7 +2549,7 @@ fn swarm_agent_terminal_command(
     {
         args.extend(["--socket".into(), socket.clone()]);
     }
-    let mut command = jcode_app_core::terminal_launch::TerminalCommand::new(exe, args)
+    let mut command = sench_coder_app_core::terminal_launch::TerminalCommand::new(exe, args)
         .title(title)
         .fresh_spawn()
         .kind("resume")
@@ -2570,10 +2570,10 @@ fn spawn_swarm_agent_window_with_launchers(
     exe: &std::path::Path,
     session_id: &str,
     cwd: &std::path::Path,
-    context: &jcode_app_core::session_launch::SessionSpawnContext,
+    context: &sench_coder_app_core::session_launch::SessionSpawnContext,
     is_ssh_remote: bool,
     mut local_launcher: impl FnMut(
-        &jcode_app_core::terminal_launch::TerminalCommand,
+        &sench_coder_app_core::terminal_launch::TerminalCommand,
         &std::path::Path,
     ) -> anyhow::Result<bool>,
     mut ssh_launcher: impl FnMut(&std::path::Path, &str, &std::path::Path) -> anyhow::Result<bool>,
@@ -2608,14 +2608,14 @@ pub(crate) fn swarm_agent_shortcut_index(
 fn swarm_popout_launch_context(
     is_ssh_remote: bool,
     socket: &std::path::Path,
-) -> jcode_app_core::session_launch::SessionSpawnContext {
+) -> sench_coder_app_core::session_launch::SessionSpawnContext {
     if is_ssh_remote {
-        jcode_app_core::session_launch::SessionSpawnContext::default()
+        sench_coder_app_core::session_launch::SessionSpawnContext::default()
     } else {
-        jcode_app_core::session_launch::SessionSpawnContext::default()
+        sench_coder_app_core::session_launch::SessionSpawnContext::default()
             .with_local_runtime(socket)
             .with_client_terminal_env(
-                jcode_app_core::terminal_launch::snapshot_client_terminal_env(),
+                sench_coder_app_core::terminal_launch::snapshot_client_terminal_env(),
             )
     }
 }

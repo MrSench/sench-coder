@@ -892,7 +892,7 @@ pub(super) fn openai_snapshot_from_usage(
             .spark
             .iter()
             .chain(usage.additional_windows.iter())
-            .map(|window| jcode_protocol::AccountUsageWindow {
+            .map(|window| sench_coder_protocol::AccountUsageWindow {
                 label: window.name.trim_end_matches(" window").to_string(),
                 usage_ratio: window.usage_ratio,
                 resets_at: window.resets_at.clone(),
@@ -955,7 +955,7 @@ pub(super) fn anthropic_snapshot_from_usage(
             .model_scoped
             .iter()
             .filter_map(|window| {
-                Some(jcode_protocol::AccountUsageWindow {
+                Some(sench_coder_protocol::AccountUsageWindow {
                     label: format!("{} 7d", window.model_name),
                     usage_ratio: ratio(window.utilization, window.resets_at.as_deref())?,
                     resets_at: window.resets_at.clone(),
@@ -971,7 +971,7 @@ pub(super) fn anthropic_snapshot_from_usage(
                             .any(|window| window.model_name.eq_ignore_ascii_case("opus"))
                     })
                     .and_then(|value| {
-                        Some(jcode_protocol::AccountUsageWindow {
+                        Some(sench_coder_protocol::AccountUsageWindow {
                             label: "Opus 7d".into(),
                             usage_ratio: ratio(value, usage.seven_day_resets_at.as_deref())?,
                             resets_at: usage.seven_day_resets_at.clone(),

@@ -133,7 +133,7 @@ pub fn http_client() -> Result<reqwest::Client> {
         // redirects, omitting the header made the login impossible. A plain
         // application user-agent is accepted; browser-like ones are rejected
         // with HTTP 400. Verified against the live endpoint.
-        .user_agent(jcode_provider_core::JCODE_USER_AGENT)
+        .user_agent(sench_coder_provider_core::JCODE_USER_AGENT)
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(REQUEST_TIMEOUT)

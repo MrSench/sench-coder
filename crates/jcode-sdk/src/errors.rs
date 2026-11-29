@@ -20,7 +20,7 @@ pub enum ErrorKind {
     /// The reply was a different event kind than the request implies.
     UnexpectedReply,
     /// The harness answered with an error frame. Carries the wire code.
-    Harness(jcode_harness_api::ErrorCode),
+    Harness(sench_coder_harness_api::ErrorCode),
     /// I/O trouble on the transport.
     Transport,
     /// The peer sent a malformed frame. Reconnecting may replay the same corrupt data.
@@ -76,11 +76,11 @@ impl ErrorKind {
             Self::CloudNotEntitled => "cloud_not_entitled",
             Self::HostKeyMismatch => "host_key_mismatch",
             Self::Harness(code) => match code {
-                jcode_harness_api::ErrorCode::UnsupportedVersion => "unsupported_version",
-                jcode_harness_api::ErrorCode::UnknownRequest => "unknown_request",
-                jcode_harness_api::ErrorCode::UnknownSession => "unknown_session",
-                jcode_harness_api::ErrorCode::InvalidRequest => "invalid_request",
-                jcode_harness_api::ErrorCode::Internal => "internal",
+                sench_coder_harness_api::ErrorCode::UnsupportedVersion => "unsupported_version",
+                sench_coder_harness_api::ErrorCode::UnknownRequest => "unknown_request",
+                sench_coder_harness_api::ErrorCode::UnknownSession => "unknown_session",
+                sench_coder_harness_api::ErrorCode::InvalidRequest => "invalid_request",
+                sench_coder_harness_api::ErrorCode::Internal => "internal",
             },
         }
     }
@@ -115,12 +115,12 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-impl From<jcode_harness_api::FrameError> for Error {
-    fn from(error: jcode_harness_api::FrameError) -> Self {
+impl From<sench_coder_harness_api::FrameError> for Error {
+    fn from(error: sench_coder_harness_api::FrameError) -> Self {
         let kind = match error {
-            jcode_harness_api::FrameError::Eof => ErrorKind::Disconnected,
-            jcode_harness_api::FrameError::Json(_) => ErrorKind::Protocol,
-            jcode_harness_api::FrameError::Io(ref error)
+            sench_coder_harness_api::FrameError::Eof => ErrorKind::Disconnected,
+            sench_coder_harness_api::FrameError::Json(_) => ErrorKind::Protocol,
+            sench_coder_harness_api::FrameError::Io(ref error)
                 if error.kind() == std::io::ErrorKind::InvalidData =>
             {
                 ErrorKind::Protocol

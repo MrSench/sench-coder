@@ -16,7 +16,7 @@ async fn persistent_delta_wire_oauth_does_not_add_cache_options() {
 }
 
 async fn assert_delta_wire_excludes_saved_response_output(empty_completion: bool, oauth: bool) {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let user = serde_json::json!({"type":"message", "role":"user", "content":[{"type":"input_text", "text":"original"}]});
@@ -169,7 +169,7 @@ async fn persistent_terminal_public_case(
     next_on_error: bool,
     missing_output: bool,
 ) {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -333,7 +333,7 @@ async fn persistent_terminal_public_missing_previous_full_replay() {
 // so a caller-side clear after the helper returns cannot hide a stale handoff.
 #[tokio::test]
 async fn persistent_terminal_failure_invalidates_before_mutex_handoff() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let (request_seen_tx, request_seen_rx) = tokio::sync::oneshot::channel();
@@ -433,7 +433,7 @@ async fn persistent_failed_missing_tool_output_recovers_with_full_replay() {
 // than waiting for a response.completed that never arrives.
 #[tokio::test]
 async fn fresh_ws_terminal_error_ends_stream_with_socket_open() {
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();

@@ -5,7 +5,7 @@ use super::*;
 pub(super) fn mark_remote_reload_started(request_id: &str) {
     crate::server::write_reload_state(
         request_id,
-        jcode_build_meta::version(),
+        sench_coder_build_meta::version(),
         crate::server::ReloadPhase::Starting,
         None,
     );

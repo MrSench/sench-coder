@@ -45,7 +45,7 @@ fn local_korean_jamo_ctrl_chord_runs_the_latin_shortcut() {
     app.set_input_for_test("hello world again");
     app.handle_key(KeyCode::Left, KeyModifiers::CONTROL)
         .unwrap();
-    app.handle_key_press_event(jcode_tui_core::korean_input::normalize_key_event(
+    app.handle_key_press_event(sench_coder_tui_core::korean_input::normalize_key_event(
         KeyEvent::new(KeyCode::Char('ㅏ'), KeyModifiers::CONTROL),
     ))
     .unwrap();
@@ -56,7 +56,7 @@ fn local_korean_jamo_ctrl_chord_runs_the_latin_shortcut() {
 fn local_korean_jamo_cmd_chord_does_not_type_the_jamo() {
     let mut app = create_test_app();
     app.set_input_for_test("hi");
-    app.handle_key_press_event(jcode_tui_core::korean_input::normalize_key_event(
+    app.handle_key_press_event(sench_coder_tui_core::korean_input::normalize_key_event(
         KeyEvent::new(KeyCode::Char('ㅍ'), KeyModifiers::SUPER),
     ))
     .unwrap();
@@ -66,7 +66,7 @@ fn local_korean_jamo_cmd_chord_does_not_type_the_jamo() {
 #[test]
 fn local_plain_korean_jamo_still_types() {
     let mut app = create_test_app();
-    app.handle_key_press_event(jcode_tui_core::korean_input::normalize_key_event(
+    app.handle_key_press_event(sench_coder_tui_core::korean_input::normalize_key_event(
         KeyEvent::new(KeyCode::Char('ㅍ'), KeyModifiers::NONE),
     ))
     .unwrap();

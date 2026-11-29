@@ -159,7 +159,7 @@ impl App {
         };
         let before = private_memory_bytes();
         let mode = crate::config::config().session.hibernation_mode;
-        if mode == jcode_config_types::HibernationMode::Exit
+        if mode == sench_coder_config_types::HibernationMode::Exit
             && self.is_remote
             && !crate::tui::is_ssh_remote()
             && let Some(session_id) = self.remote_session_id.clone()
@@ -172,7 +172,7 @@ impl App {
             self.should_quit = true;
             return;
         }
-        if mode == jcode_config_types::HibernationMode::Transcript
+        if mode == sench_coder_config_types::HibernationMode::Transcript
             && self.is_remote
             && self.remote_session_id.is_some()
             && !self.display_messages.is_empty()
@@ -269,9 +269,9 @@ impl App {
             "state": if self.idle_hibernation.frame.is_some() { "hibernated" }
                 else if self.idle_hibernation.pending { "pending" } else { "awake" },
             "scope": match crate::config::config().session.hibernation_mode {
-                jcode_config_types::HibernationMode::Caches => "tui_derived_caches",
-                jcode_config_types::HibernationMode::Transcript => "tui_transcript",
-                jcode_config_types::HibernationMode::Exit => "tui_process",
+                sench_coder_config_types::HibernationMode::Caches => "tui_derived_caches",
+                sench_coder_config_types::HibernationMode::Transcript => "tui_transcript",
+                sench_coder_config_types::HibernationMode::Exit => "tui_process",
             },
             "source_transcripts_retained": !self.idle_hibernation.transcript_dropped,
             "memory_metric": "pss_anon",

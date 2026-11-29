@@ -9,7 +9,7 @@ mod turn_identity_tests;
 
 use crate::background_progress::parse_background_notification;
 use control_replies::SimpleKind;
-use jcode_harness_api::{
+use sench_coder_harness_api::{
     ApiEvent, ErrorCode, HistoryMessage, ModelRouteInfo, ServerFrame, SessionInfo, TextMatch,
 };
 use rusqlite::{Connection, params};
@@ -219,7 +219,7 @@ pub struct BridgeState {
     current_effort: Option<String>,
     available_routes: Vec<ModelRouteInfo>,
     /// Deltas can precede the first catalog or a delayed snapshot reply.
-    model_usage_updates: BTreeMap<(String, String, String), jcode_harness_api::ModelUsage>,
+    model_usage_updates: BTreeMap<(String, String, String), sench_coder_harness_api::ModelUsage>,
 }
 
 impl BridgeState {
@@ -432,8 +432,8 @@ impl BridgeState {
                     "The connected daemon does not support structured commands. Updating Desktop alone does not replace a running daemon. When active work has finished, update Jcode on the runtime host, then run `jcode server reload` for a state-preserving upgrade and reconnect Desktop. Do not stop or kill the daemon while sessions are active.",
                 );
             }
-            let parsed = serde_json::from_value::<jcode_harness_api::ApiRequest>(request.clone());
-            let Ok(jcode_harness_api::ApiRequest::RuntimeCommand {
+            let parsed = serde_json::from_value::<sench_coder_harness_api::ApiRequest>(request.clone());
+            let Ok(sench_coder_harness_api::ApiRequest::RuntimeCommand {
                 command,
                 args,
                 session_id,
@@ -463,7 +463,7 @@ impl BridgeState {
             // Validate the typed surface even though this bridge accepts raw JSON.
             // Never coerce a malformed result/configuration into a valid mutation.
             if let Err(error) =
-                serde_json::from_value::<jcode_harness_api::ApiRequest>(request.clone())
+                serde_json::from_value::<sench_coder_harness_api::ApiRequest>(request.clone())
             {
                 return Self::error_reply(api_id, ErrorCode::InvalidRequest, &error.to_string());
             }
@@ -900,8 +900,8 @@ impl BridgeState {
                         session_id,
                     })
                     .collect();
-                jcode_harness_api::enrich_sessions_from_local_swarm_state(&mut sessions);
-                jcode_harness_api::enrich_sessions_from_local_edit_stats(&mut sessions);
+                sench_coder_harness_api::enrich_sessions_from_local_swarm_state(&mut sessions);
+                sench_coder_harness_api::enrich_sessions_from_local_edit_stats(&mut sessions);
                 let completed = list_started.elapsed();
                 eprintln!(
                     "harness API bridge: list_sessions ids={:.1}ms metadata={:.1}ms total={:.1}ms count={}",
@@ -1114,7 +1114,7 @@ impl BridgeState {
                         api_id,
                         ApiEvent::TodoState {
                             session_id: session_id.to_string(),
-                            state: jcode_todo_policy::store::load_snapshot(&home, session_id),
+                            state: sench_coder_todo_policy::store::load_snapshot(&home, session_id),
                         },
                     ))],
                     Err((code, message)) => Self::error_reply(api_id, code, &message),
@@ -1122,7 +1122,7 @@ impl BridgeState {
             }
             "ack_todo_follow_up" => {
                 let session_id = request["session_id"].as_str().unwrap_or("");
-                let effects: jcode_todo_policy::TodoEffects =
+                let effects: sench_coder_todo_policy::TodoEffects =
                     match serde_json::from_value(request["effects"].clone()) {
                         Ok(effects) => effects,
                         Err(error) => {
@@ -1134,7 +1134,7 @@ impl BridgeState {
                         }
                     };
                 let result = Self::todo_home(session_id).and_then(|home| {
-                    jcode_todo_policy::store::apply_effects(&home, session_id, effects)
+                    sench_coder_todo_policy::store::apply_effects(&home, session_id, effects)
                         .map_err(|error| (ErrorCode::Internal, error.to_string()))
                 });
                 match result {
@@ -2066,10 +2066,10 @@ impl BridgeState {
                 self.turn_stop_reported = true;
                 self.observed_turn_active = true;
                 let reason = if kind == "provider_guardrail" {
-                    jcode_harness_api::TurnStopReason::ProviderGuardrail
+                    sench_coder_harness_api::TurnStopReason::ProviderGuardrail
                 } else {
                     serde_json::from_value(event["reason"].clone())
-                        .unwrap_or(jcode_harness_api::TurnStopReason::Unknown)
+                        .unwrap_or(sench_coder_harness_api::TurnStopReason::Unknown)
                 };
                 vec![ServerFrame::event(ApiEvent::TurnStopped {
                     session_id: session(self),
@@ -2096,7 +2096,7 @@ impl BridgeState {
                     self.turn_stop_reported = true;
                     frames.push(ServerFrame::event(ApiEvent::TurnStopped {
                         session_id: session(self),
-                        reason: jcode_harness_api::TurnStopReason::Interrupted,
+                        reason: sench_coder_harness_api::TurnStopReason::Interrupted,
                         message: "The turn was interrupted by a cancellation request.".into(),
                         provider_stop_reason: None,
                     }));
@@ -2467,7 +2467,7 @@ impl BridgeState {
                     route["model"].as_str(),
                     route["provider"].as_str(),
                     route["api_method"].as_str(),
-                    serde_json::from_value::<jcode_harness_api::ModelUsage>(route["usage"].clone()),
+                    serde_json::from_value::<sench_coder_harness_api::ModelUsage>(route["usage"].clone()),
                 ) else {
                     return vec![];
                 };
@@ -2714,10 +2714,10 @@ impl BridgeState {
             if let ApiEvent::Attached { session } | ApiEvent::SessionForked { session } =
                 &mut frame.event
             {
-                jcode_harness_api::enrich_sessions_from_local_edit_stats(std::slice::from_mut(
+                sench_coder_harness_api::enrich_sessions_from_local_edit_stats(std::slice::from_mut(
                     session,
                 ));
-                jcode_harness_api::enrich_sessions_from_local_swarm_state(std::slice::from_mut(
+                sench_coder_harness_api::enrich_sessions_from_local_swarm_state(std::slice::from_mut(
                     session,
                 ));
             }
@@ -2986,7 +2986,7 @@ impl BridgeState {
 
     /// Jcode home for a todo-state request, rejecting ids unsafe for a path.
     fn todo_home(session_id: &str) -> Result<std::path::PathBuf, (ErrorCode, String)> {
-        if !jcode_todo_policy::store::is_safe_session_id(session_id) {
+        if !sench_coder_todo_policy::store::is_safe_session_id(session_id) {
             return Err((ErrorCode::InvalidRequest, "invalid session_id".to_string()));
         }
         Self::jcode_home().ok_or_else(|| (ErrorCode::Internal, "no jcode home".to_string()))
@@ -3084,7 +3084,7 @@ impl BridgeState {
                 }
                 std::iter::once(first)
                     .chain(texts)
-                    .find_map(jcode_session_types::prompt_title)
+                    .find_map(sench_coder_session_types::prompt_title)
             }
         }
         #[derive(Default)]

@@ -11,7 +11,7 @@
 //! The default `desktop-config` feature adds desktop settings, subscription APIs,
 //! hotkeys, and recorder processes. `voice-capture` also enables `desktop-config`.
 #[cfg(feature = "desktop-config")]
-use jcode_base::{subscription_api, subscription_catalog};
+use sench_coder_base::{subscription_api, subscription_catalog};
 #[cfg(feature = "desktop-config")]
 use serde::Deserialize;
 use std::{fmt, time::Duration};
@@ -751,14 +751,14 @@ mod tests {
     #[cfg(feature = "desktop-test-support")]
     #[tokio::test]
     async fn configured_public_api_requires_key_and_uses_configured_base() {
-        let _sandbox = jcode_base::auth::test_sandbox::AuthTestSandbox::new().unwrap();
+        let _sandbox = sench_coder_base::auth::test_sandbox::AuthTestSandbox::new().unwrap();
         struct Restore(Vec<(&'static str, Option<String>)>);
         impl Drop for Restore {
             fn drop(&mut self) {
                 for (key, value) in &self.0 {
                     match value {
-                        Some(value) => jcode_base::env::set_var(key, value),
-                        None => jcode_base::env::remove_var(key),
+                        Some(value) => sench_coder_base::env::set_var(key, value),
+                        None => sench_coder_base::env::remove_var(key),
                     }
                 }
             }
@@ -769,21 +769,21 @@ mod tests {
                 .map(|key| (key, std::env::var(key).ok()))
                 .collect(),
         );
-        jcode_base::env::remove_var("JCODE_API_KEY");
-        jcode_base::env::set_var("JCODE_API_BASE", "http://127.0.0.1:1");
+        sench_coder_base::env::remove_var("JCODE_API_KEY");
+        sench_coder_base::env::set_var("JCODE_API_BASE", "http://127.0.0.1:1");
         assert!(!subscription_voice_available().await);
         assert_eq!(
             transcribe_wav(wav(), None).await,
             Err(VoiceError::NotConfigured)
         );
-        jcode_base::env::set_var("JCODE_API_KEY", "public-api-test-key");
+        sench_coder_base::env::set_var("JCODE_API_KEY", "public-api-test-key");
         let (base, worker) = mock(
             200,
             "",
             br#"{"capabilities":{"voice_transcription":true}}"#.to_vec(),
             Duration::ZERO,
         );
-        jcode_base::env::set_var("JCODE_API_BASE", &base);
+        sench_coder_base::env::set_var("JCODE_API_BASE", &base);
         assert!(subscription_voice_available().await);
         assert!(
             String::from_utf8(worker.join().unwrap())
@@ -796,7 +796,7 @@ mod tests {
             br#"{"text":"configured upload"}"#.to_vec(),
             Duration::ZERO,
         );
-        jcode_base::env::set_var("JCODE_API_BASE", &base);
+        sench_coder_base::env::set_var("JCODE_API_BASE", &base);
         assert_eq!(
             transcribe_wav(wav(), None).await.unwrap(),
             "configured upload"

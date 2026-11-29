@@ -2,21 +2,21 @@
 //! key), moved out of `jcode-base` so provider edits compile only this crate
 //! plus a binary relink instead of rebuilding the base -> app-core -> tui
 //! spine. The binary's composition root registers [`GeminiProvider`] with
-//! `jcode_base::provider::external` at startup.
+//! `sench_coder_base::provider::external` at startup.
 
 mod catalog;
 
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use chrono::Utc;
-use jcode_base::auth::gemini as gemini_auth;
-use jcode_message_types::{ConnectionPhase, Message, StreamEvent, ToolDefinition};
-use jcode_provider_core::{EventStream, Provider};
-use jcode_provider_gemini::stream::{
+use sench_coder_base::auth::gemini as gemini_auth;
+use sench_coder_message_types::{ConnectionPhase, Message, StreamEvent, ToolDefinition};
+use sench_coder_provider_core::{EventStream, Provider};
+use sench_coder_provider_gemini::stream::{
     GeminiSseEnvelope, GeminiSseParser, GeminiStreamAccumulator, GeminiStreamFinish,
     decode_sse_chunk,
 };
-pub use jcode_provider_gemini::{
+pub use sench_coder_provider_gemini::{
     AVAILABLE_MODELS, CODE_ASSIST_API_VERSION, CODE_ASSIST_ENDPOINT, ClientMetadata,
     CodeAssistGenerateRequest, CodeAssistGenerateResponse, DEFAULT_MODEL, GEMINI_API_ENDPOINT,
     GEMINI_API_VERSION, GeminiCandidate, GeminiContent, GeminiFunctionCall,
@@ -318,8 +318,8 @@ impl GeminiProvider {
 
             if !resp.status().is_success() {
                 let status = resp.status();
-                let retry_after = jcode_provider_core::retry_after::retry_after(resp.headers());
-                let body = jcode_base::util::http_error_body(resp, "HTTP error").await;
+                let retry_after = sench_coder_provider_core::retry_after::retry_after(resp.headers());
+                let body = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
                 if let Some(delay) = gemini_http_retry_delay(
                     method,
                     status,
@@ -327,7 +327,7 @@ impl GeminiProvider {
                     attempt,
                     retry_after.map(|hint| hint.remaining()),
                 ) {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Gemini {} hit transient HTTP {} (attempt {}/{}); retrying in {:?}",
                         method,
                         status.as_u16(),
@@ -339,7 +339,7 @@ impl GeminiProvider {
                     tokio::time::sleep(delay).await;
                     continue;
                 }
-                return Err(jcode_provider_core::retry_after::error_with_retry_after(
+                return Err(sench_coder_provider_core::retry_after::error_with_retry_after(
                     format!(
                         "Gemini request {} failed (HTTP {}): {}",
                         method,
@@ -382,8 +382,8 @@ impl GeminiProvider {
 
             if !resp.status().is_success() {
                 let status = resp.status();
-                let retry_after = jcode_provider_core::retry_after::retry_after(resp.headers());
-                let body = jcode_base::util::http_error_body(resp, "HTTP error").await;
+                let retry_after = sench_coder_provider_core::retry_after::retry_after(resp.headers());
+                let body = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
                 if let Some(delay) = gemini_http_retry_delay(
                     method,
                     status,
@@ -391,7 +391,7 @@ impl GeminiProvider {
                     attempt,
                     retry_after.map(|hint| hint.remaining()),
                 ) {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "Gemini {} hit transient HTTP {} (attempt {}/{}); retrying in {:?}",
                         method,
                         status.as_u16(),
@@ -403,7 +403,7 @@ impl GeminiProvider {
                     tokio::time::sleep(delay).await;
                     continue;
                 }
-                return Err(jcode_provider_core::retry_after::error_with_retry_after(
+                return Err(sench_coder_provider_core::retry_after::error_with_retry_after(
                     format!(
                         "Gemini request {} failed (HTTP {}): {}",
                         method,
@@ -444,7 +444,7 @@ impl GeminiProvider {
 
         if !resp.status().is_success() {
             let status = resp.status();
-            let body = jcode_base::util::http_error_body(resp, "HTTP error").await;
+            let body = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
             anyhow::bail!(
                 "Gemini request {} failed (HTTP {}): {}",
                 label,
@@ -481,7 +481,7 @@ impl GeminiProvider {
 
         if !resp.status().is_success() {
             let status = resp.status();
-            let body = jcode_base::util::http_error_body(resp, "HTTP error").await;
+            let body = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
             anyhow::bail!(
                 "Gemini request {} failed (HTTP {}): {}",
                 label,
@@ -517,7 +517,7 @@ impl GeminiProvider {
 
         if !resp.status().is_success() {
             let status = resp.status();
-            let body = jcode_base::util::http_error_body(resp, "HTTP error").await;
+            let body = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
             anyhow::bail!("Gemini {} failed (HTTP {}): {}", label, status, body.trim());
         }
 
@@ -543,7 +543,7 @@ impl GeminiProvider {
 
         if !resp.status().is_success() {
             let status = resp.status();
-            let body = jcode_base::util::http_error_body(resp, "HTTP error").await;
+            let body = sench_coder_base::util::http_error_body(resp, "HTTP error").await;
             anyhow::bail!(
                 "Gemini operation lookup failed (HTTP {}): {}",
                 status,
@@ -584,15 +584,15 @@ impl GeminiProvider {
         resume_session_id: Option<&str>,
         thinking_mode: GeminiThinkingRequestMode,
     ) -> Option<Result<(reqwest::Response, GeminiSseEnvelope)>> {
-        let dialect = &jcode_schema_dialect::registry::GEMINI;
-        match jcode_schema_dialect::recover_from_error(error, dialect) {
-            jcode_schema_dialect::RecoveryAction::NotSchemaRelated => None,
-            jcode_schema_dialect::RecoveryAction::Unrecoverable { hint } => {
-                jcode_base::logging::warn(&format!("Gemini tool-schema rejection: {hint}"));
+        let dialect = &sench_coder_schema_dialect::registry::GEMINI;
+        match sench_coder_schema_dialect::recover_from_error(error, dialect) {
+            sench_coder_schema_dialect::RecoveryAction::NotSchemaRelated => None,
+            sench_coder_schema_dialect::RecoveryAction::Unrecoverable { hint } => {
+                sench_coder_base::logging::warn(&format!("Gemini tool-schema rejection: {hint}"));
                 None
             }
-            jcode_schema_dialect::RecoveryAction::RetryWithoutConstruct { description } => {
-                jcode_base::logging::warn(&format!("Gemini {description}"));
+            sench_coder_schema_dialect::RecoveryAction::RetryWithoutConstruct { description } => {
+                sench_coder_base::logging::warn(&format!("Gemini {description}"));
                 Some(
                     self.stream_generate_content(
                         state,
@@ -690,11 +690,11 @@ impl GeminiProvider {
     /// endpoint) and a model that supports `defer_loading`.
     fn native_deferred_route(model: &str) -> bool {
         matches!(Self::auth_mode(), GeminiAuthMode::ApiKey(_))
-            && jcode_provider_gemini::interactions::model_supports_tool_retrieval(model)
+            && sench_coder_provider_gemini::interactions::model_supports_tool_retrieval(model)
     }
 
     /// Stateless `POST /interactions` call used when deferred tools are
-    /// present. See `jcode_provider_gemini::interactions`.
+    /// present. See `sench_coder_provider_gemini::interactions`.
     async fn create_interaction(
         &self,
         api_key: &str,
@@ -702,11 +702,11 @@ impl GeminiProvider {
         messages: &[Message],
         tools: &[ToolDefinition],
         system: &str,
-    ) -> Result<jcode_provider_gemini::interactions::InteractionResponse> {
+    ) -> Result<sench_coder_provider_gemini::interactions::InteractionResponse> {
         let system_instruction =
             build_system_instruction_with_tool_guard(system, !tools.is_empty())
                 .and_then(|content| content.parts.into_iter().find_map(|part| part.text));
-        let body = jcode_provider_gemini::interactions::build_interaction_request(
+        let body = sench_coder_provider_gemini::interactions::build_interaction_request(
             model,
             messages,
             tools,
@@ -771,7 +771,7 @@ fn log_canonical_input(model: &str, request: &CodeAssistGenerateRequest) {
         .as_array()
         .map(Vec::as_slice)
         .unwrap_or(&[]);
-    jcode_provider_core::fingerprint::log_provider_canonical_input(
+    sench_coder_provider_core::fingerprint::log_provider_canonical_input(
         "gemini",
         model,
         "gemini_generate_content",
@@ -795,7 +795,7 @@ fn log_canonical_input(model: &str, request: &CodeAssistGenerateRequest) {
 #[cfg(test)]
 mod canonical_input_tests {
     use super::*;
-    use jcode_provider_gemini::{GeminiContent, GeminiFunctionDeclaration, GeminiPart, GeminiTool};
+    use sench_coder_provider_gemini::{GeminiContent, GeminiFunctionDeclaration, GeminiPart, GeminiTool};
 
     #[test]
     fn canonical_payload_preserves_exact_schema_hashes_nulls_and_counts() {
@@ -867,7 +867,7 @@ mod canonical_input_tests {
                     _ => Some(1),
                 }
             );
-            let hash = jcode_provider_core::fingerprint::stable_hash_json;
+            let hash = sench_coder_provider_core::fingerprint::stable_hash_json;
             assert_eq!(hash(&payload), hash(&legacy));
             assert_eq!(hash(&payload["contents"]), hash(&contents));
             assert_eq!(
@@ -951,7 +951,7 @@ fn gemini_http_retry_delay(
     } else if !matches!(status.as_u16(), 500 | 502 | 503 | 504) {
         return None;
     }
-    Some(jcode_provider_core::retry_after::retry_delay(
+    Some(sench_coder_provider_core::retry_after::retry_delay(
         attempt,
         1500,
         retry_after,
@@ -978,7 +978,7 @@ fn gemini_http_client() -> reqwest::Client {
         .pool_max_idle_per_host(0)
         .tcp_keepalive(Some(Duration::from_secs(30)))
         .build()
-        .unwrap_or_else(|_| jcode_provider_core::shared_http_client())
+        .unwrap_or_else(|_| sench_coder_provider_core::shared_http_client())
 }
 
 /// User-Agent matching the official Gemini CLI. Override with
@@ -1005,7 +1005,7 @@ fn is_transient_gemini_transport_error(err: &reqwest::Error) -> bool {
     // connect/timeout flags which don't always surface in the message text.
     err.is_connect()
         || err.is_timeout()
-        || jcode_provider_core::is_transient_transport_error(&err.to_string())
+        || sench_coder_provider_core::is_transient_transport_error(&err.to_string())
 }
 
 fn is_gemini_model_not_found_error(err: &anyhow::Error) -> bool {

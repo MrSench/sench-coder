@@ -206,8 +206,8 @@ fn preview_release_is_update(release: &GitHubRelease, explicit_preview: bool) ->
         release,
         explicit_preview,
         current_update_semver(),
-        jcode_build_meta::git_hash(),
-        jcode_build_meta::git_date(),
+        sench_coder_build_meta::git_hash(),
+        sench_coder_build_meta::git_date(),
         is_release_build(),
         update_dev_guard::should_install_release,
     )
@@ -219,7 +219,7 @@ pub(super) fn prepare_preview_update_blocking(explicit_preview: bool) -> Result<
             prepare_release_update(release)
         }
         _ => Ok(PreparedUpdate::None {
-            current: jcode_build_meta::version().to_string(),
+            current: sench_coder_build_meta::version().to_string(),
         }),
     }
 }
@@ -279,7 +279,7 @@ pub(super) fn prepare_stable_update_blocking(explicit_stable: bool) -> Result<Pr
     match release {
         Some(release) => prepare_release_update(release),
         None => Ok(PreparedUpdate::None {
-            current: jcode_build_meta::version().to_string(),
+            current: sench_coder_build_meta::version().to_string(),
         }),
     }
 }

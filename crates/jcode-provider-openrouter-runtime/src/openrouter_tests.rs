@@ -1,7 +1,7 @@
 use super::*;
 use bytes::Bytes;
 use futures::StreamExt;
-use jcode_provider_openrouter::stream::OpenRouterStream;
+use sench_coder_provider_openrouter::stream::OpenRouterStream;
 
 use std::ffi::OsString;
 use std::io::{Read, Write};
@@ -24,7 +24,7 @@ impl SharedEnvLock {
     /// flood of unrelated `PoisonError` failures across every other test
     /// that takes this lock.
     pub(crate) fn lock(&self) -> std::sync::MutexGuard<'static, ()> {
-        jcode_base::storage::lock_test_env()
+        sench_coder_base::storage::lock_test_env()
     }
 }
 
@@ -36,13 +36,13 @@ pub(crate) struct EnvVarGuard {
 impl EnvVarGuard {
     pub(crate) fn set(key: &'static str, value: impl AsRef<std::ffi::OsStr>) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::set_var(key, value);
+        sench_coder_base::env::set_var(key, value);
         Self { key, previous }
     }
 
     pub(crate) fn remove(key: &'static str) -> Self {
         let previous = std::env::var_os(key);
-        jcode_base::env::remove_var(key);
+        sench_coder_base::env::remove_var(key);
         Self { key, previous }
     }
 }
@@ -50,9 +50,9 @@ impl EnvVarGuard {
 impl Drop for EnvVarGuard {
     fn drop(&mut self) {
         if let Some(previous) = &self.previous {
-            jcode_base::env::set_var(self.key, previous);
+            sench_coder_base::env::set_var(self.key, previous);
         } else {
-            jcode_base::env::remove_var(self.key);
+            sench_coder_base::env::remove_var(self.key);
         }
     }
 }
@@ -107,7 +107,7 @@ fn isolate_openrouter_autodetect_env() -> Vec<EnvVarGuard> {
         EnvVarGuard::remove("JCODE_OPENAI_COMPAT_LOCAL_ENABLED"),
     ];
     guards.extend(
-        jcode_base::provider_catalog::openai_compatible_profiles()
+        sench_coder_base::provider_catalog::openai_compatible_profiles()
             .iter()
             .map(|profile| EnvVarGuard::remove(profile.api_key_env)),
     );
@@ -122,9 +122,9 @@ fn direct_openai_compatible_provider_advertises_image_input_support() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://localhost:1234/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         default_model: Some("local-vision-model".to_string()),
         ..Default::default()
     };
@@ -140,17 +140,17 @@ fn named_openai_compatible_provider_uses_per_model_image_input_support() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://localhost:1234/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         default_model: Some("vision-model".to_string()),
         models: vec![
-            jcode_base::config::NamedProviderModelConfig {
+            sench_coder_base::config::NamedProviderModelConfig {
                 id: "vision-model".to_string(),
                 input: vec!["text".to_string(), "image".to_string()],
                 ..Default::default()
             },
-            jcode_base::config::NamedProviderModelConfig {
+            sench_coder_base::config::NamedProviderModelConfig {
                 id: "text-model".to_string(),
                 input: vec!["text".to_string()],
                 ..Default::default()
@@ -176,11 +176,11 @@ fn named_openai_compatible_model_with_omitted_input_preserves_image_support() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://localhost:1234/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         default_model: Some("text-model".to_string()),
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "text-model".to_string(),
             context_window: Some(200_000),
             ..Default::default()
@@ -199,11 +199,11 @@ fn named_openai_compatible_model_with_empty_input_preserves_image_support() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://localhost:1234/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         default_model: Some("text-model".to_string()),
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "text-model".to_string(),
             reasoning: None,
             reasoning_effort: None,
@@ -270,17 +270,17 @@ fn deepseek_image_input_explicit_model_inputs_take_precedence() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     for profile_id in ["deepseek", "zai"] {
-        let profile = jcode_base::config::NamedProviderConfig {
+        let profile = sench_coder_base::config::NamedProviderConfig {
             base_url: "http://localhost:1234/v1".to_string(),
-            auth: jcode_base::config::NamedProviderAuth::None,
+            auth: sench_coder_base::config::NamedProviderAuth::None,
             default_model: Some("deepseek-flash".to_string()),
             models: vec![
-                jcode_base::config::NamedProviderModelConfig {
+                sench_coder_base::config::NamedProviderModelConfig {
                     id: "deepseek-flash".to_string(),
                     input: vec!["text".to_string()],
                     ..Default::default()
                 },
-                jcode_base::config::NamedProviderModelConfig {
+                sench_coder_base::config::NamedProviderModelConfig {
                     id: "deepseek-v4-pro".to_string(),
                     input: vec!["text".to_string(), "image".to_string()],
                     ..Default::default()
@@ -857,8 +857,8 @@ fn direct_compatible_deepseek_tool_call_replays_reasoning_content() {
 
 #[test]
 fn minimax_profile_exposes_static_models_before_catalog_refresh() {
-    let models = jcode_base::provider_catalog::openai_compatible_profile_static_models(
-        jcode_provider_metadata::MINIMAX_PROFILE,
+    let models = sench_coder_base::provider_catalog::openai_compatible_profile_static_models(
+        sench_coder_provider_metadata::MINIMAX_PROFILE,
     );
     assert!(models.iter().any(|model| model == "MiniMax-M2.7"));
     assert!(models.iter().any(|model| model == "MiniMax-M2.7-highspeed"));
@@ -868,12 +868,12 @@ fn minimax_profile_exposes_static_models_before_catalog_refresh() {
 #[test]
 fn cerebras_profile_exposes_live_chat_models_before_catalog_refresh() {
     assert_eq!(
-        jcode_provider_metadata::CEREBRAS_PROFILE.default_model,
+        sench_coder_provider_metadata::CEREBRAS_PROFILE.default_model,
         Some("gpt-oss-120b")
     );
 
-    let models = jcode_base::provider_catalog::openai_compatible_profile_static_models(
-        jcode_provider_metadata::CEREBRAS_PROFILE,
+    let models = sench_coder_base::provider_catalog::openai_compatible_profile_static_models(
+        sench_coder_provider_metadata::CEREBRAS_PROFILE,
     );
 
     assert!(
@@ -893,53 +893,53 @@ fn cerebras_profile_exposes_live_chat_models_before_catalog_refresh() {
 #[test]
 fn openai_compatible_profiles_with_unverified_live_catalogs_have_static_fallbacks() {
     let cases = [
-        (jcode_provider_metadata::OPENCODE_PROFILE, "minimax-m2.7"),
-        (jcode_provider_metadata::OPENCODE_GO_PROFILE, "kimi-k2.5"),
-        (jcode_provider_metadata::ZAI_PROFILE, "glm-4.7"),
+        (sench_coder_provider_metadata::OPENCODE_PROFILE, "minimax-m2.7"),
+        (sench_coder_provider_metadata::OPENCODE_GO_PROFILE, "kimi-k2.5"),
+        (sench_coder_provider_metadata::ZAI_PROFILE, "glm-4.7"),
         (
-            jcode_provider_metadata::AI302_PROFILE,
+            sench_coder_provider_metadata::AI302_PROFILE,
             "qwen3-235b-a22b-instruct-2507",
         ),
-        (jcode_provider_metadata::BASETEN_PROFILE, "zai-org/GLM-4.7"),
-        (jcode_provider_metadata::CORTECS_PROFILE, "kimi-k2.5"),
-        (jcode_provider_metadata::KIMI_PROFILE, "kimi-for-coding"),
-        (jcode_provider_metadata::FIRMWARE_PROFILE, "kimi-k2.5"),
+        (sench_coder_provider_metadata::BASETEN_PROFILE, "zai-org/GLM-4.7"),
+        (sench_coder_provider_metadata::CORTECS_PROFILE, "kimi-k2.5"),
+        (sench_coder_provider_metadata::KIMI_PROFILE, "kimi-for-coding"),
+        (sench_coder_provider_metadata::FIRMWARE_PROFILE, "kimi-k2.5"),
         (
-            jcode_provider_metadata::HUGGING_FACE_PROFILE,
+            sench_coder_provider_metadata::HUGGING_FACE_PROFILE,
             "Qwen/Qwen3-Coder-480B-A35B-Instruct",
         ),
-        (jcode_provider_metadata::MOONSHOT_PROFILE, "kimi-k2.5"),
+        (sench_coder_provider_metadata::MOONSHOT_PROFILE, "kimi-k2.5"),
         (
-            jcode_provider_metadata::NEBIUS_PROFILE,
+            sench_coder_provider_metadata::NEBIUS_PROFILE,
             "openai/gpt-oss-120b",
         ),
         (
-            jcode_provider_metadata::SCALEWAY_PROFILE,
+            sench_coder_provider_metadata::SCALEWAY_PROFILE,
             "qwen3-coder-30b-a3b-instruct",
         ),
         (
-            jcode_provider_metadata::STACKIT_PROFILE,
+            sench_coder_provider_metadata::STACKIT_PROFILE,
             "openai/gpt-oss-120b",
         ),
-        (jcode_provider_metadata::PERPLEXITY_PROFILE, "sonar"),
+        (sench_coder_provider_metadata::PERPLEXITY_PROFILE, "sonar"),
         (
-            jcode_provider_metadata::DEEPINFRA_PROFILE,
+            sench_coder_provider_metadata::DEEPINFRA_PROFILE,
             "moonshotai/Kimi-K2-Instruct",
         ),
         (
-            jcode_provider_metadata::FIREWORKS_PROFILE,
+            sench_coder_provider_metadata::FIREWORKS_PROFILE,
             "accounts/fireworks/routers/kimi-k2p5-turbo",
         ),
-        (jcode_provider_metadata::XIAOMI_MIMO_PROFILE, "mimo-v2.5"),
-        (jcode_provider_metadata::META_MUSE_PROFILE, "muse-spark-1.2"),
+        (sench_coder_provider_metadata::XIAOMI_MIMO_PROFILE, "mimo-v2.5"),
+        (sench_coder_provider_metadata::META_MUSE_PROFILE, "muse-spark-1.2"),
         (
-            jcode_provider_metadata::ALIBABA_CODING_PLAN_PROFILE,
+            sench_coder_provider_metadata::ALIBABA_CODING_PLAN_PROFILE,
             "qwen3-coder-plus",
         ),
     ];
 
     for (profile, expected_model) in cases {
-        let models = jcode_base::provider_catalog::openai_compatible_profile_static_models(profile);
+        let models = sench_coder_base::provider_catalog::openai_compatible_profile_static_models(profile);
         assert!(
             models.iter().any(|model| model == expected_model),
             "{} should expose static fallback model {expected_model}; got {models:?}",
@@ -982,15 +982,15 @@ fn max_tokens_env_overrides_profile_default() {
 fn test_configured_api_base_accepts_https() {
     let _lock = ENV_LOCK.lock();
     let prev = std::env::var("JCODE_OPENROUTER_API_BASE").ok();
-    jcode_base::env::set_var(
+    sench_coder_base::env::set_var(
         "JCODE_OPENROUTER_API_BASE",
         "https://api.groq.com/openai/v1/",
     );
     assert_eq!(configured_api_base(), "https://api.groq.com/openai/v1");
     if let Some(value) = prev {
-        jcode_base::env::set_var("JCODE_OPENROUTER_API_BASE", value);
+        sench_coder_base::env::set_var("JCODE_OPENROUTER_API_BASE", value);
     } else {
-        jcode_base::env::remove_var("JCODE_OPENROUTER_API_BASE");
+        sench_coder_base::env::remove_var("JCODE_OPENROUTER_API_BASE");
     }
 }
 
@@ -998,12 +998,12 @@ fn test_configured_api_base_accepts_https() {
 fn test_configured_api_base_rejects_insecure_http_remote() {
     let _lock = ENV_LOCK.lock();
     let prev = std::env::var("JCODE_OPENROUTER_API_BASE").ok();
-    jcode_base::env::set_var("JCODE_OPENROUTER_API_BASE", "http://example.com/v1");
+    sench_coder_base::env::set_var("JCODE_OPENROUTER_API_BASE", "http://example.com/v1");
     assert_eq!(configured_api_base(), DEFAULT_API_BASE);
     if let Some(value) = prev {
-        jcode_base::env::set_var("JCODE_OPENROUTER_API_BASE", value);
+        sench_coder_base::env::set_var("JCODE_OPENROUTER_API_BASE", value);
     } else {
-        jcode_base::env::remove_var("JCODE_OPENROUTER_API_BASE");
+        sench_coder_base::env::remove_var("JCODE_OPENROUTER_API_BASE");
     }
 }
 
@@ -1016,8 +1016,8 @@ fn autodetects_single_saved_openai_compatible_profile() {
     let _appdata = EnvVarGuard::set("APPDATA", temp.path().join("AppData").join("Roaming"));
     let _env = isolate_openrouter_autodetect_env();
 
-    let opencode = jcode_base::provider_catalog::resolve_openai_compatible_profile(
-        jcode_base::provider_catalog::OPENCODE_PROFILE,
+    let opencode = sench_coder_base::provider_catalog::resolve_openai_compatible_profile(
+        sench_coder_base::provider_catalog::OPENCODE_PROFILE,
     );
     write_test_api_key(
         &temp,
@@ -1041,8 +1041,8 @@ fn autodetects_single_saved_local_openai_compatible_profile() {
     let _appdata = EnvVarGuard::set("APPDATA", temp.path().join("AppData").join("Roaming"));
     let _env = isolate_openrouter_autodetect_env();
 
-    let lmstudio = jcode_base::provider_catalog::resolve_openai_compatible_profile(
-        jcode_base::provider_catalog::LMSTUDIO_PROFILE,
+    let lmstudio = sench_coder_base::provider_catalog::resolve_openai_compatible_profile(
+        sench_coder_base::provider_catalog::LMSTUDIO_PROFILE,
     );
     let config_dir = test_config_dir(&temp).join("jcode");
     std::fs::create_dir_all(&config_dir).expect("create test config dir");
@@ -1050,7 +1050,7 @@ fn autodetects_single_saved_local_openai_compatible_profile() {
         config_dir.join(&lmstudio.env_file),
         format!(
             "{}=1\n",
-            jcode_base::provider_catalog::OPENAI_COMPAT_LOCAL_ENABLED_ENV
+            sench_coder_base::provider_catalog::OPENAI_COMPAT_LOCAL_ENABLED_ENV
         ),
     )
     .expect("write local config");
@@ -1081,35 +1081,35 @@ fn openrouter_transport_state_distinguishes_runtime_identities() {
     assert!(OpenRouterTransportState::from_current_env(None).accrues_user_api_key_cost());
     assert!(OpenRouterTransportState::from_current_env(None).is_real_openrouter());
 
-    jcode_base::env::set_var("JCODE_OPENROUTER_TRANSPORT_STATE", "direct-api-key");
+    sench_coder_base::env::set_var("JCODE_OPENROUTER_TRANSPORT_STATE", "direct-api-key");
     assert_eq!(
         OpenRouterTransportState::from_current_env(None),
         OpenRouterTransportState::DirectApiKey
     );
-    jcode_base::env::remove_var("JCODE_OPENROUTER_TRANSPORT_STATE");
+    sench_coder_base::env::remove_var("JCODE_OPENROUTER_TRANSPORT_STATE");
 
-    jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", "openrouter");
+    sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", "openrouter");
     assert_eq!(
         OpenRouterTransportState::from_current_env(Some("openrouter")),
         OpenRouterTransportState::OpenRouterApiKey
     );
     assert!(OpenRouterTransportState::from_current_env(Some("openrouter")).is_real_openrouter());
-    jcode_base::env::remove_var("JCODE_RUNTIME_PROVIDER");
+    sench_coder_base::env::remove_var("JCODE_RUNTIME_PROVIDER");
 
-    jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", "jcode");
+    sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", "jcode");
     assert_eq!(
         OpenRouterTransportState::from_current_env(Some("jcode")),
         OpenRouterTransportState::JcodeSubscription
     );
     assert!(!OpenRouterTransportState::from_current_env(Some("jcode")).accrues_user_api_key_cost());
 
-    jcode_base::env::set_var("JCODE_RUNTIME_PROVIDER", "openai-compatible");
+    sench_coder_base::env::set_var("JCODE_RUNTIME_PROVIDER", "openai-compatible");
     assert_eq!(
         OpenRouterTransportState::from_current_env(Some("openai-compatible")),
         OpenRouterTransportState::DirectApiKey
     );
 
-    jcode_base::env::set_var("JCODE_OPENROUTER_ALLOW_NO_AUTH", "1");
+    sench_coder_base::env::set_var("JCODE_OPENROUTER_ALLOW_NO_AUTH", "1");
     assert_eq!(
         OpenRouterTransportState::from_current_env(Some("openai-compatible")),
         OpenRouterTransportState::DirectNoAuth
@@ -1119,9 +1119,9 @@ fn openrouter_transport_state_distinguishes_runtime_identities() {
             .accrues_user_api_key_cost()
     );
 
-    jcode_base::env::remove_var("JCODE_OPENROUTER_ALLOW_NO_AUTH");
-    jcode_base::env::remove_var("JCODE_RUNTIME_PROVIDER");
-    jcode_base::env::set_var("JCODE_NAMED_PROVIDER_PROFILE", "my-gateway");
+    sench_coder_base::env::remove_var("JCODE_OPENROUTER_ALLOW_NO_AUTH");
+    sench_coder_base::env::remove_var("JCODE_RUNTIME_PROVIDER");
+    sench_coder_base::env::set_var("JCODE_NAMED_PROVIDER_PROFILE", "my-gateway");
     assert_eq!(
         OpenRouterTransportState::from_current_env(None),
         OpenRouterTransportState::DirectApiKey
@@ -1137,11 +1137,11 @@ fn does_not_guess_when_multiple_saved_openai_compatible_profiles_exist() {
     let _appdata = EnvVarGuard::set("APPDATA", temp.path().join("AppData").join("Roaming"));
     let _env = isolate_openrouter_autodetect_env();
 
-    let opencode = jcode_base::provider_catalog::resolve_openai_compatible_profile(
-        jcode_base::provider_catalog::OPENCODE_PROFILE,
+    let opencode = sench_coder_base::provider_catalog::resolve_openai_compatible_profile(
+        sench_coder_base::provider_catalog::OPENCODE_PROFILE,
     );
-    let chutes = jcode_base::provider_catalog::resolve_openai_compatible_profile(
-        jcode_base::provider_catalog::CHUTES_PROFILE,
+    let chutes = sench_coder_base::provider_catalog::resolve_openai_compatible_profile(
+        sench_coder_base::provider_catalog::CHUTES_PROFILE,
     );
     write_test_api_key(
         &temp,
@@ -1171,8 +1171,8 @@ fn autodetected_profile_seeds_default_model_and_cache_namespace() {
     let _appdata = EnvVarGuard::set("APPDATA", temp.path().join("AppData").join("Roaming"));
     let _env = isolate_openrouter_autodetect_env();
 
-    let zai = jcode_base::provider_catalog::resolve_openai_compatible_profile(
-        jcode_base::provider_catalog::ZAI_PROFILE,
+    let zai = sench_coder_base::provider_catalog::resolve_openai_compatible_profile(
+        sench_coder_base::provider_catalog::ZAI_PROFILE,
     );
     write_test_api_key(&temp, &zai.env_file, &zai.api_key_env, "test-zai-key");
 
@@ -1253,7 +1253,7 @@ fn make_endpoint(name: &str, throughput: f64, uptime: f64, cache: bool, cost: f6
 
 fn make_provider() -> OpenRouterProvider {
     OpenRouterProvider {
-        client: jcode_provider_core::shared_http_client(),
+        client: sench_coder_provider_core::shared_http_client(),
         model: Arc::new(RwLock::new(DEFAULT_MODEL.to_string())),
         reasoning_effort: Arc::new(RwLock::new(None)),
         api_base: DEFAULT_API_BASE.to_string(),
@@ -1288,7 +1288,7 @@ fn make_provider() -> OpenRouterProvider {
 
 fn make_custom_compatible_provider() -> OpenRouterProvider {
     OpenRouterProvider {
-        client: jcode_provider_core::shared_http_client(),
+        client: sench_coder_provider_core::shared_http_client(),
         model: Arc::new(RwLock::new(DEFAULT_MODEL.to_string())),
         reasoning_effort: Arc::new(RwLock::new(None)),
         api_base: "https://compat.example.test/v1".to_string(),
@@ -1406,7 +1406,7 @@ fn direct_zai_profile_exposes_openai_reasoning_effort_ladder() {
 
     assert_eq!(
         provider.available_efforts(),
-        jcode_provider_core::OPENAI_SELECTABLE_EFFORTS
+        sench_coder_provider_core::OPENAI_SELECTABLE_EFFORTS
     );
     provider
         .set_reasoning_effort("xhigh")
@@ -1416,7 +1416,7 @@ fn direct_zai_profile_exposes_openai_reasoning_effort_ladder() {
 
 #[test]
 fn direct_zai_profile_applies_configured_effort_on_construction_and_model_switch() {
-    let configured = jcode_base::config::config()
+    let configured = sench_coder_base::config::config()
         .provider
         .openai_reasoning_effort
         .as_deref()
@@ -2082,7 +2082,7 @@ fn conifer_context_fallback_yields_to_live_and_disk_catalog_without_remapping_al
     );
     let make_provider = || {
         let mut provider = OpenRouterProvider::new_openai_compatible_profile_runtime(
-            jcode_base::provider_catalog::CONIFER_PROFILE,
+            sench_coder_base::provider_catalog::CONIFER_PROFILE,
         )
         .expect("Conifer provider");
         // Use the real constructor/metadata without sending any vendor requests.
@@ -2114,7 +2114,7 @@ fn conifer_context_fallback_yields_to_live_and_disk_catalog_without_remapping_al
     );
     assert_eq!(
         provider.context_window(),
-        jcode_provider_core::DEFAULT_CONTEXT_LIMIT
+        sench_coder_provider_core::DEFAULT_CONTEXT_LIMIT
     );
 
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -2167,7 +2167,7 @@ fn explicit_cached_context_window_precedes_zai_family_fallback() {
     // GLM-5.1 keeps a 200K static guess (GLM-5.2/5.3 moved to 1M in 083df8805),
     // so the cached 1M window conflicts with it as the regression requires.
     let model = "glm-5.1-issue-1087";
-    jcode_base::provider::populate_context_limits(HashMap::from([(model.to_string(), 1_000_000)]));
+    sench_coder_base::provider::populate_context_limits(HashMap::from([(model.to_string(), 1_000_000)]));
     let provider = OpenRouterProvider {
         model: Arc::new(RwLock::new(model.to_string())),
         profile_id: Some("zai".to_string()),
@@ -2177,7 +2177,7 @@ fn explicit_cached_context_window_precedes_zai_family_fallback() {
     };
 
     assert_eq!(
-        jcode_base::provider_catalog::openai_compatible_profile_context_limit("zai", model),
+        sench_coder_base::provider_catalog::openai_compatible_profile_context_limit("zai", model),
         Some(200_000),
         "the regression requires a conflicting static family guess"
     );
@@ -2188,11 +2188,11 @@ fn explicit_cached_context_window_precedes_zai_family_fallback() {
 fn named_openai_compatible_model_context_window_overrides_default() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
-    let mut config = jcode_base::config::NamedProviderConfig {
+    let mut config = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://compat.example.test/v1".to_string(),
         api_key: Some("test".to_string()),
         default_model: Some("custom-long-context".to_string()),
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "custom-long-context".to_string(),
             context_window: Some(512_000),
             reasoning: None,
@@ -2217,11 +2217,11 @@ fn named_profile_context_window_survives_provider_qualified_model() {
     // through to the (large) provider default and over-budgeting the request.
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
-    let mut config = jcode_base::config::NamedProviderConfig {
+    let mut config = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://10.15.15.53:8080/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         default_model: Some("qwen3.6-35b-a2000-128k".to_string()),
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "qwen3.6-35b-a2000-128k".to_string(),
             context_window: Some(131_072),
             reasoning: None,
@@ -2256,7 +2256,7 @@ fn named_openai_compatible_loads_api_key_from_env_file() {
     let _api_key = EnvVarGuard::remove("CUSTOM_API_KEY");
     write_test_api_key(&temp, "custom.env", "CUSTOM_API_KEY", "from-env-file");
 
-    let config = jcode_base::config::NamedProviderConfig {
+    let config = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://compat.example.test/v1".to_string(),
         api_key_env: Some("CUSTOM_API_KEY".to_string()),
         env_file: Some("custom.env".to_string()),
@@ -2728,7 +2728,7 @@ fn runtime_display_name_for_profile_runtime_instance() {
     let _key = EnvVarGuard::set("NVIDIA_API_KEY", "nim-test-key");
 
     let nim = OpenRouterProvider::new_openai_compatible_profile_runtime(
-        jcode_base::provider_catalog::NVIDIA_NIM_PROFILE,
+        sench_coder_base::provider_catalog::NVIDIA_NIM_PROFILE,
     )
     .expect("build nvidia-nim runtime");
     assert_eq!(nim.runtime_display_name(), "NVIDIA NIM");
@@ -2746,20 +2746,20 @@ fn jcode_subscription_runtime_has_explicit_display_and_route_identity() {
     let _env = isolate_openrouter_autodetect_env();
     let _base = EnvVarGuard::set(
         "JCODE_OPENROUTER_API_BASE",
-        jcode_base::subscription_catalog::DEFAULT_JCODE_API_BASE,
+        sench_coder_base::subscription_catalog::DEFAULT_JCODE_API_BASE,
     );
     let _key_name = EnvVarGuard::set(
         "JCODE_OPENROUTER_API_KEY_NAME",
-        jcode_base::subscription_catalog::JCODE_API_KEY_ENV,
+        sench_coder_base::subscription_catalog::JCODE_API_KEY_ENV,
     );
     let _env_file = EnvVarGuard::set(
         "JCODE_OPENROUTER_ENV_FILE",
-        jcode_base::subscription_catalog::JCODE_ENV_FILE,
+        sench_coder_base::subscription_catalog::JCODE_ENV_FILE,
     );
     let _provider_features = EnvVarGuard::set("JCODE_OPENROUTER_PROVIDER_FEATURES", "0");
     let _transport = EnvVarGuard::set("JCODE_OPENROUTER_TRANSPORT_STATE", "jcode-subscription");
     let _key = EnvVarGuard::set(
-        jcode_base::subscription_catalog::JCODE_API_KEY_ENV,
+        sench_coder_base::subscription_catalog::JCODE_API_KEY_ENV,
         "jcode_test_subscription_key",
     );
 
@@ -2772,7 +2772,7 @@ fn jcode_subscription_runtime_has_explicit_display_and_route_identity() {
         Some((
             "Jcode Subscription".to_string(),
             "jcode-subscription".to_string(),
-            jcode_base::subscription_catalog::DEFAULT_JCODE_API_BASE.to_string(),
+            sench_coder_base::subscription_catalog::DEFAULT_JCODE_API_BASE.to_string(),
         ))
     );
 }
@@ -2825,11 +2825,11 @@ fn custom_endpoint_using_jcode_key_name_is_not_a_subscription_runtime() {
     let _base = EnvVarGuard::set("JCODE_OPENROUTER_API_BASE", "https://example.com/v1");
     let _key_name = EnvVarGuard::set(
         "JCODE_OPENROUTER_API_KEY_NAME",
-        jcode_base::subscription_catalog::JCODE_API_KEY_ENV,
+        sench_coder_base::subscription_catalog::JCODE_API_KEY_ENV,
     );
     let _provider_features = EnvVarGuard::set("JCODE_OPENROUTER_PROVIDER_FEATURES", "0");
     let _key = EnvVarGuard::set(
-        jcode_base::subscription_catalog::JCODE_API_KEY_ENV,
+        sench_coder_base::subscription_catalog::JCODE_API_KEY_ENV,
         "custom-endpoint-test-key",
     );
 
@@ -2930,9 +2930,9 @@ fn named_profile_extra_body_threads_into_provider() {
     let _env = isolate_openrouter_autodetect_env();
     let _extra_guard = EnvVarGuard::remove("JCODE_OPENAI_EXTRA_BODY");
 
-    let mut profile = jcode_base::config::NamedProviderConfig {
+    let mut profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://integrate.api.nvidia.com/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         requires_api_key: Some(false),
         ..Default::default()
     };
@@ -2966,7 +2966,7 @@ default_model = "deepseek-ai/deepseek-v4-flash"
 thinking = true
 reasoning_effort = "high"
 "#;
-    let profile: jcode_base::config::NamedProviderConfig =
+    let profile: sench_coder_base::config::NamedProviderConfig =
         toml::from_str(toml_str).expect("parse named provider toml");
     let extra = profile.extra_body.as_ref().expect("extra_body present");
     let kwargs = extra
@@ -3267,7 +3267,7 @@ fn named_profile_construction_reads_openai_reasoning_effort_config() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
 
-    let config = jcode_base::config::NamedProviderConfig {
+    let config = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://compat.example.test/v1".to_string(),
         api_key: Some("test".to_string()),
         default_model: Some("deepseek-v4".to_string()),
@@ -3281,7 +3281,7 @@ fn named_profile_construction_reads_openai_reasoning_effort_config() {
     // with no config value the provider starts with no effort but still
     // supports setting one.
     let initial = provider.reasoning_effort();
-    let configured = jcode_base::config::config()
+    let configured = sench_coder_base::config::config()
         .provider
         .openai_reasoning_effort
         .clone();
@@ -3298,7 +3298,7 @@ fn named_profile_construction_reads_openai_reasoning_effort_config() {
 fn named_profile_can_disable_reasoning_model_name_heuristics() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
-    let config = jcode_base::config::NamedProviderConfig {
+    let config = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://compat.example.test/v1".to_string(),
         api_key: Some("test".to_string()),
         default_model: Some("gpt-5.5-enterprise".to_string()),
@@ -3315,24 +3315,24 @@ fn named_profile_can_disable_reasoning_model_name_heuristics() {
 fn named_profile_model_reasoning_overrides_capability_and_default_effort() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
-    let config = jcode_base::config::NamedProviderConfig {
+    let config = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://compat.example.test/v1".to_string(),
         api_key: Some("test".to_string()),
         default_model: Some("reasoning-custom".to_string()),
         disable_reasoning_heuristics: true,
         models: vec![
-            jcode_base::config::NamedProviderModelConfig {
+            sench_coder_base::config::NamedProviderModelConfig {
                 id: "reasoning-custom".to_string(),
                 reasoning: Some(true),
                 reasoning_effort: Some("high".to_string()),
                 ..Default::default()
             },
-            jcode_base::config::NamedProviderModelConfig {
+            sench_coder_base::config::NamedProviderModelConfig {
                 id: "gpt-5-disabled".to_string(),
                 reasoning: Some(false),
                 ..Default::default()
             },
-            jcode_base::config::NamedProviderModelConfig {
+            sench_coder_base::config::NamedProviderModelConfig {
                 id: "reasoning-mini".to_string(),
                 reasoning: Some(true),
                 reasoning_effort: Some("low".to_string()),
@@ -3389,7 +3389,7 @@ model_catalog = false
 "#,
     )
     .expect("write test config");
-    jcode_base::config::invalidate_config_cache();
+    sench_coder_base::config::invalidate_config_cache();
 
     // Simulate the shared-server provider slot: a generic OpenAI-compatible
     // provider with NO profile_id bound (deferred-auth bootstrap path).
@@ -3444,7 +3444,7 @@ model_catalog = false
         "user-defined named profile prefix must be stripped from the outbound model id; got: {request}"
     );
 
-    jcode_base::config::invalidate_config_cache();
+    sench_coder_base::config::invalidate_config_cache();
 }
 include!("openrouter_stream_options_tests.rs");
 
@@ -3461,9 +3461,9 @@ fn named_openai_compatible_provider_keeps_stable_name_and_profile_display_name()
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://llm.example.com/v1".to_string(),
-        auth: jcode_base::config::NamedProviderAuth::None,
+        auth: sench_coder_base::config::NamedProviderAuth::None,
         default_model: Some("example-model".to_string()),
         ..Default::default()
     };

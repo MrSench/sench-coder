@@ -31,7 +31,7 @@ fn benchmark_route_memo_snapshot_hit_path() {
         let baseline = || {
             let models_entry = (*provider.fresh_routes_memo_entry()).clone();
             let routes_entry = (*provider.fresh_routes_memo_entry()).clone();
-            jcode_provider_core::ModelCatalogSnapshot::new(
+            sench_coder_provider_core::ModelCatalogSnapshot::new(
                 Some(provider.display_name()),
                 Some(provider.model()),
                 models_entry.listable_models,

@@ -87,10 +87,10 @@ impl LidOverride {
     /// (Linux handles the lid via `systemd-inhibit`) or not supported.
     pub fn for_current_platform() -> Option<Self> {
         let backend = platform_backend()?;
-        let journal_path = match jcode_base::storage::jcode_dir() {
+        let journal_path = match sench_coder_base::storage::jcode_dir() {
             Ok(dir) => dir.join(JOURNAL_FILE),
             Err(error) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "lid_override: cannot resolve recovery journal: {error}"
                 ));
                 return None;
@@ -98,14 +98,14 @@ impl LidOverride {
         };
         // A sandboxed JCODE_HOME (tests, isolated profiles) must never touch
         // machine-wide power settings.
-        if jcode_base::storage::running_with_sandboxed_home() {
+        if sench_coder_base::storage::running_with_sandboxed_home() {
             return None;
         }
         Some(Self::new(
             backend,
             journal_path,
             std::process::id(),
-            jcode_base::platform::is_process_running,
+            sench_coder_base::platform::is_process_running,
         ))
     }
 
@@ -140,11 +140,11 @@ impl LidOverride {
                 self.disabled = true;
                 if !self.warned {
                     self.warned = true;
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "lid_override: could not block sleep on lid close: {error}"
                     ));
                     if cfg!(target_os = "macos") {
-                        jcode_base::logging::warn(MACOS_SUDOERS_HINT);
+                        sench_coder_base::logging::warn(MACOS_SUDOERS_HINT);
                     }
                 }
             }
@@ -199,14 +199,14 @@ impl LidOverride {
             if let Err(cleanup_error) = std::fs::remove_file(&self.journal_path)
                 && cleanup_error.kind() != io::ErrorKind::NotFound
             {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "lid_override: rollback succeeded but journal cleanup failed: {cleanup_error}"
                 ));
             }
             return Err(error);
         }
         self.engaged = true;
-        jcode_base::logging::info("lid_override: lid close will not sleep while jcode is working");
+        sench_coder_base::logging::info("lid_override: lid close will not sleep while jcode is working");
         Ok(())
     }
 
@@ -218,11 +218,11 @@ impl LidOverride {
         match self.read_journal() {
             Some(journal) if journal.owner_pid == self.pid => {
                 if let Err(error) = self.restore_journal(&journal) {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "lid_override: failed to restore lid settings: {error}"
                     ));
                 } else {
-                    jcode_base::logging::info("lid_override: restored original lid settings");
+                    sench_coder_base::logging::info("lid_override: restored original lid settings");
                 }
             }
             _ => {}
@@ -242,11 +242,11 @@ impl LidOverride {
             return;
         }
         match self.restore_journal(&journal) {
-            Ok(()) => jcode_base::logging::info(&format!(
+            Ok(()) => sench_coder_base::logging::info(&format!(
                 "lid_override: restored lid settings left by exited process {}",
                 journal.owner_pid
             )),
-            Err(error) => jcode_base::logging::warn(&format!(
+            Err(error) => sench_coder_base::logging::warn(&format!(
                 "lid_override: failed to restore stale lid settings: {error}"
             )),
         }
@@ -266,7 +266,7 @@ impl LidOverride {
             Ok(bytes) => bytes,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return None,
             Err(error) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "lid_override: cannot read recovery journal: {error}"
                 ));
                 return None;
@@ -275,7 +275,7 @@ impl LidOverride {
         match serde_json::from_slice(&bytes) {
             Ok(journal) => Some(journal),
             Err(error) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "lid_override: ignoring unreadable journal {}: {error}",
                     self.journal_path.display()
                 ));

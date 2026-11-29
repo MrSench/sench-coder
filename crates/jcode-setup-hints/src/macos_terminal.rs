@@ -1,5 +1,5 @@
 use anyhow::Result;
-use jcode_storage as storage;
+use sench_coder_storage as storage;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::path::PathBuf;
@@ -110,7 +110,7 @@ fn config_preferred_macos_terminal() -> Option<MacTerminalKind> {
     #[derive(Deserialize, Default)]
     struct Wrapper {
         #[serde(default)]
-        terminal: jcode_config_types::TerminalConfig,
+        terminal: sench_coder_config_types::TerminalConfig,
     }
     let dir = storage::jcode_dir().ok()?;
     let text = std::fs::read_to_string(dir.join("config.toml")).ok()?;

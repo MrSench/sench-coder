@@ -396,7 +396,7 @@ impl Agent {
             // Provider-executed tool items (e.g. native web search), stored
             // verbatim at their position in the response for exact replay.
             let mut provider_native_items =
-                jcode_message_types::provider_native::ProviderNativeItems::default();
+                sench_coder_message_types::provider_native::ProviderNativeItems::default();
             // Track tool results from provider (already executed by Claude Code CLI)
             let mut sdk_tool_results: std::collections::HashMap<String, (String, bool)> =
                 std::collections::HashMap::new();
@@ -799,7 +799,7 @@ impl Agent {
                     StreamEvent::ProviderNative { provider, item } => {
                         if print_output
                             && let Some(display) =
-                                jcode_message_types::provider_native::provider_native_display(
+                                sench_coder_message_types::provider_native::provider_native_display(
                                     &provider, &item,
                                 )
                         {

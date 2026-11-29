@@ -27,7 +27,7 @@ async fn login_copilot_device_flow(no_browser: bool) -> Result<()> {
     eprintln!("  Open this URL in your browser:");
     eprintln!("    {}", device_resp.verification_uri);
     eprintln!();
-    if let Some(qr) = jcode_terminal_prompt::qr::indented_section(
+    if let Some(qr) = sench_coder_terminal_prompt::qr::indented_section(
         &device_resp.verification_uri,
         "  Or scan this QR on another device to open the verification page:",
         "    ",

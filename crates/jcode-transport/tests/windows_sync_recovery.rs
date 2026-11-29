@@ -1,7 +1,7 @@
 //! Native coverage for cancellation and recovery of blocking named-pipe clients.
 #![cfg(windows)]
 
-use jcode_transport::{Listener, Stream, SyncStream};
+use sench_coder_transport::{Listener, Stream, SyncStream};
 use std::future::Future;
 use std::io::{self, Read, Write};
 use std::net::Shutdown;

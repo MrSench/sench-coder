@@ -1,1 +1,1 @@
-pub(crate) use jcode_tui_core::stream_buffer::*;
+pub(crate) use sench_coder_tui_core::stream_buffer::*;

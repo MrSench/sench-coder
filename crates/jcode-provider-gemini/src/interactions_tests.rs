@@ -1,5 +1,5 @@
 use super::*;
-use jcode_message_types::{ContentBlock, Message, Role, ToolDefinition};
+use sench_coder_message_types::{ContentBlock, Message, Role, ToolDefinition};
 use serde_json::json;
 
 fn def(name: &str, deferred: bool) -> ToolDefinition {

@@ -145,7 +145,7 @@ fn object_fingerprints<'a>(
             encoded.push(b',');
         }
         if let Err(error) = serde_json::to_writer(&mut encoded, key) {
-            jcode_logging::debug(&format!("Cannot fingerprint request key: {error}"));
+            sench_coder_logging::debug(&format!("Cannot fingerprint request key: {error}"));
             return None;
         }
         encoded.push(b':');
@@ -163,7 +163,7 @@ fn object_fingerprints<'a>(
                 }
                 let item_start = encoded.len();
                 if let Err(error) = serde_json::to_writer(&mut encoded, item) {
-                    jcode_logging::debug(&format!("Cannot fingerprint request item: {error}"));
+                    sench_coder_logging::debug(&format!("Cannot fingerprint request item: {error}"));
                     return None;
                 }
                 hashes.push(stable_hash_bytes(&encoded[item_start..]));
@@ -171,7 +171,7 @@ fn object_fingerprints<'a>(
             encoded.push(b']');
             item_result = Some((hashes, stable_hash_bytes(&encoded[start..])));
         } else if let Err(error) = serde_json::to_writer(&mut encoded, value) {
-            jcode_logging::debug(&format!("Cannot fingerprint request field: {error}"));
+            sench_coder_logging::debug(&format!("Cannot fingerprint request field: {error}"));
             return None;
         }
         let matches_system = system_result.is_none()
@@ -299,7 +299,7 @@ fn log_canonical_fingerprints(
     let first_item_hash = item_hashes.first().copied();
     let last_item_hash = item_hashes.last().copied();
 
-    let log_context = jcode_logging::current_context_snapshot();
+    let log_context = sench_coder_logging::current_context_snapshot();
     let session_key = log_context.session.as_deref().unwrap_or("no-session");
     let key = format!(
         "{}\u{1f}{}\u{1f}{}\u{1f}{}",
@@ -360,7 +360,7 @@ fn log_canonical_fingerprints(
         }
     }
 
-    jcode_logging::info(&format!(
+    sench_coder_logging::info(&format!(
         "PROVIDER_CANONICAL_INPUT: provider={} model={} format={} request_hash={} request_json_chars={} \
          input_hash={} item_count={} previous_item_count={:?} item_hashes_hash={} first_item_hash={:?} last_item_hash={:?} \
          previous_age_secs={:?} prefix_matches={:?} common_prefix_items={:?} first_changed_item_index={:?} \

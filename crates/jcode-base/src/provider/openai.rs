@@ -11,7 +11,7 @@
 //! - the extended prompt-cache-retention model predicate used by
 //!   cache-TTL routing.
 
-pub use jcode_provider_core::CredentialMode as OpenAICredentialMode;
+pub use sench_coder_provider_core::CredentialMode as OpenAICredentialMode;
 
 const OPENAI_API_BASE: &str = "https://api.openai.com/v1";
 

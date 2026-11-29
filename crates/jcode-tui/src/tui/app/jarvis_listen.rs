@@ -5,7 +5,7 @@ use super::jarvis_status::CaptureStatus;
 use super::*;
 use crate::tui::JarvisCaption;
 use crate::tui::backend::RemoteConnection;
-use jcode_voice::continuous::{ContinuousConfig, ContinuousEvent, ContinuousRecording, VoiceState};
+use sench_coder_voice::continuous::{ContinuousConfig, ContinuousEvent, ContinuousRecording, VoiceState};
 use serde_json::json;
 use std::collections::VecDeque;
 
@@ -27,7 +27,7 @@ fn play_trigger_sound() -> Option<std::process::Child> {
             .stderr(std::process::Stdio::null())
             .spawn()
         {
-            jcode_voice::timing::mark("trigger sound started");
+            sench_coder_voice::timing::mark("trigger sound started");
             return Some(child);
         }
     }
@@ -77,7 +77,7 @@ fn recent_chat(messages: &[DisplayMessage]) -> Vec<(String, String)> {
             if text.trim().is_empty() {
                 return None;
             }
-            let (text, _) = jcode_session_types::strip_transcription(text);
+            let (text, _) = sench_coder_session_types::strip_transcription(text);
             let trigger = m.is_jarvis_user().then(|| m.user_row_text(false));
             Some((
                 m.role.clone(),
@@ -220,7 +220,7 @@ mod tests {
             ),
             DisplayMessage::assistant(format!(
                 "{}\nreply",
-                jcode_tui_markdown::reasoning_line_markup("secret")
+                sench_coder_tui_markdown::reasoning_line_markup("secret")
             )),
         ];
         assert_eq!(
@@ -241,7 +241,7 @@ mod tests {
         listener.update_caption(7, "private caption");
         listener.playback.trigger(7, "private caption");
         let notice = listener
-            .capture_failure(Some(&jcode_voice::VoiceError::NariCreditsExhausted))
+            .capture_failure(Some(&sench_coder_voice::VoiceError::NariCreditsExhausted))
             .unwrap();
         assert!(notice.contains("Add credits") && notice.contains("/voice"));
         assert!(!notice.contains("private"));
@@ -371,8 +371,8 @@ impl AlwaysListening {
         );
         "Local audio history command queued"
     }
-    fn playback_trace(&self) -> jcode_voice::speech::PlaybackTrace {
-        jcode_voice::speech::PlaybackTrace {
+    fn playback_trace(&self) -> sench_coder_voice::speech::PlaybackTrace {
+        sench_coder_voice::speech::PlaybackTrace {
             session: self.session.clone().unwrap_or_else(|| "none".into()),
             utterance: self.playback.latest.unwrap_or(0),
         }
@@ -380,7 +380,7 @@ impl AlwaysListening {
     pub(super) fn defer_speech(&mut self, text: String) {
         self.playback_trace().mark("deferred", 0);
         self.playback.speech = Some((text, Instant::now()));
-        jcode_voice::timing::mark("speech callback deferred");
+        sench_coder_voice::timing::mark("speech callback deferred");
     }
 
     pub(super) fn clear_playback(&mut self) {
@@ -463,7 +463,7 @@ impl AlwaysListening {
         self.dispatch
             .clear(|id| dispatch::trace(session, id, reason));
     }
-    fn capture_failure(&mut self, error: Option<&jcode_voice::VoiceError>) -> Option<String> {
+    fn capture_failure(&mut self, error: Option<&sench_coder_voice::VoiceError>) -> Option<String> {
         if self.failed {
             return None;
         }
@@ -519,7 +519,7 @@ impl AlwaysListening {
                 && (0.5..=1.0).contains(&cfg.action_probability),
             "Invalid Jarvis listening limits: agent turns 0 (unlimited) or 1..120/hour, probability 0.5..1"
         );
-        let key = jcode_voice::nari_api_key().ok_or(jcode_voice::VoiceError::NariNotConfigured)?;
+        let key = sench_coder_voice::nari_api_key().ok_or(sench_coder_voice::VoiceError::NariNotConfigured)?;
         // Resolve before opening the microphone. A missing gate must not turn
         // continuous speech into unchecked agent requests.
         crate::jev::JevClient::for_voice()?;
@@ -615,7 +615,7 @@ impl App {
                     "Always-on Jarvis: local speech detection, Nari transcription, and Jev request gating. Recent speech and visible chat are sent to Jev. Only accepted requests and their preceding speech are sent to the agent. Use /voice or click the Waybar microphone to pause. Speech audio is sent to Nari; request candidates are sent to Jev.")),
                 Err(error) => {
                     listener.failed = true;
-                    if let Some(status) = &mut listener.status { status.set_failure(error.downcast_ref::<jcode_voice::VoiceError>()); }
+                    if let Some(status) = &mut listener.status { status.set_failure(error.downcast_ref::<sench_coder_voice::VoiceError>()); }
                     self.push_display_message(DisplayMessage::error(format!("Always-on Jarvis did not start: {error}. After resolving the issue, use /voice to retry.")));
                 }
             }
@@ -918,7 +918,7 @@ impl App {
                     listener.session.as_deref().unwrap_or("none"),
                     req.id,
                     stage,
-                    jcode_voice::timing::monotonic_ms(),
+                    sench_coder_voice::timing::monotonic_ms(),
                     req.at.elapsed().as_millis(),
                     req.provisional,
                     req.continuation

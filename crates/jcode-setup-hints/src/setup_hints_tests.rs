@@ -50,7 +50,7 @@ fn first_three_launches_can_include_hotkey_notice_too() {
 fn default_resolved_hotkeys_match_legacy_three() {
     // With no config, the resolver reproduces the historical three hotkeys.
     let resolved = launch_hotkeys::resolve_launch_hotkeys(
-        &jcode_config_types::LaunchHotkeysConfig::default(),
+        &sench_coder_config_types::LaunchHotkeysConfig::default(),
         "/usr/local/bin/jcode",
         "/home/u/.jcode/hotkey/last_dir",
         "/home/u/.jcode/hotkey/last_repo",
@@ -99,10 +99,10 @@ fn linux_hotkeys_install_automatically_and_respect_opt_out() {
 #[test]
 fn baked_repo_hotkey_cds_into_fixed_dir() {
     // A config-baked per-repo hotkey opens a fixed directory.
-    let config = jcode_config_types::LaunchHotkeysConfig {
+    let config = sench_coder_config_types::LaunchHotkeysConfig {
         enabled: Some(true),
         imported: true,
-        entries: vec![jcode_config_types::LaunchHotkeyEntry {
+        entries: vec![sench_coder_config_types::LaunchHotkeyEntry {
             chord: "cmd+[".to_string(),
             dir: "/Users/jeremy/jcode-github".to_string(),
             label: "jcode-github".to_string(),
@@ -145,7 +145,7 @@ fn install_writes_executable_scripts_and_plan() {
 
     let dir = tempfile::tempdir().expect("tempdir");
     let resolved = launch_hotkeys::resolve_launch_hotkeys(
-        &jcode_config_types::LaunchHotkeysConfig::default(),
+        &sench_coder_config_types::LaunchHotkeysConfig::default(),
         "/usr/local/bin/jcode",
         "/home/u/.jcode/hotkey/last_dir",
         "/home/u/.jcode/hotkey/last_repo",
@@ -396,7 +396,7 @@ fn conflict_hint_decision_warns_only_when_conflicts_change() {
 fn keymap_conflict_hint_full_path_debounces_and_persists_signature() {
     use crate::keymap::source::{DiscoveredBinding, KeySource};
     use crate::keymap::{KeyChord, KeymapSnapshot};
-    use jcode_config_types::KeybindingsConfig;
+    use sench_coder_config_types::KeybindingsConfig;
 
     fn snapshot(bindings: Vec<DiscoveredBinding>) -> KeymapSnapshot {
         KeymapSnapshot {

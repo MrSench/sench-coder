@@ -333,7 +333,7 @@ fn test_reasoning_item_done_does_not_replay_summary_after_live_deltas() {
 
 #[test]
 fn test_parse_openai_response_image_generation_saves_metadata_and_emits_event() {
-    let _lock = jcode_base::storage::lock_test_env();
+    let _lock = sench_coder_base::storage::lock_test_env();
     let original_dir = std::env::current_dir().expect("current dir");
     let temp = tempfile::Builder::new()
         .prefix("jcode-openai-image-test-")

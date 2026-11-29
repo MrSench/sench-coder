@@ -1,10 +1,10 @@
 //! Keep the hot word-scoring loop in the already optimized fuzzy leaf crate.
-pub(super) use jcode_fuzzy::CachedWordScores as WordScores;
+pub(super) use sench_coder_fuzzy::CachedWordScores as WordScores;
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_fuzzy::PreparedTokenQuery;
+    use sench_coder_fuzzy::PreparedTokenQuery;
 
     #[test]
     fn memoized_metadata_rank_matches_uncached_reference_across_candidates() {

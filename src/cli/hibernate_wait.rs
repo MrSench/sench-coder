@@ -18,7 +18,7 @@ pub fn is_invocation() -> bool {
 pub fn waiter_command(session_id: &str) -> std::io::Result<std::process::Command> {
     let exe = std::env::current_exe()?;
     let mut cmd = std::process::Command::new(exe);
-    if jcode_selfdev_types::client_selfdev_requested() {
+    if sench_coder_selfdev_types::client_selfdev_requested() {
         cmd.arg("self-dev");
     }
     cmd.arg("--resume")

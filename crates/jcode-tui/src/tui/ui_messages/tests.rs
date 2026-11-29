@@ -111,7 +111,7 @@ fn oauth_login_progress_renderer_keeps_short_link_and_hides_full_details() {
     let summary = format!(
         "✓ Sign-in link ready\n◌ Waiting for browser approval\n[Open OpenAI sign-in]({url})\nPaste callback URL here · /cancel"
     );
-    let mut msg = DisplayMessage::system(jcode_tui_messages::encode_collapsible_swarm_content(
+    let mut msg = DisplayMessage::system(sench_coder_tui_messages::encode_collapsible_swarm_content(
         "Sign-in details",
         &format!(
             "{summary}\n\n<!-- oauth-details -->\n\nFull sign-in URL:\n{url}\n\nManual fallback details"
@@ -133,7 +133,7 @@ fn oauth_login_progress_renderer_keeps_short_link_and_hides_full_details() {
         assert!(!text.contains("Manual fallback details"));
         assert!(lines.iter().all(|line| line.width() <= width as usize));
     }
-    msg.content = jcode_tui_messages::toggle_collapsible_swarm_content(&msg.content).unwrap();
+    msg.content = sench_coder_tui_messages::toggle_collapsible_swarm_content(&msg.content).unwrap();
     let lines = render_system_message(&msg, 120, crate::config::DiffDisplayMode::Off);
     let text = lines
         .iter()
@@ -491,7 +491,7 @@ fn ordinary_multiline_and_markdown_notices_are_one_terminal_row() {
 #[test]
 fn file_activity_is_neutral_and_one_row_including_legacy_titles() {
     let saved = markdown::center_code_blocks();
-    let content = jcode_tui_messages::encode_collapsible_swarm_content(
+    let content = sench_coder_tui_messages::encode_collapsible_swarm_content(
         "…/src/工作账户/e\u{301}.rs · Edited lines 323-348 (1 occurrence)",
         "Intent: fix the parser\n\n```text\n323- old line\n323+ new line\n```",
     );
@@ -525,11 +525,11 @@ fn file_activity_is_neutral_and_one_row_including_legacy_titles() {
 
 #[test]
 fn file_activity_explicit_expansion_preserves_diff_details() {
-    let content = jcode_tui_messages::encode_collapsible_swarm_content(
+    let content = sench_coder_tui_messages::encode_collapsible_swarm_content(
         "src/parser.rs · Edited lines 323-348",
         "Intent: fix the parser\n\n```text\n323- old line\n323+ new line\n```",
     );
-    let expanded = jcode_tui_messages::toggle_collapsible_swarm_content(&content).unwrap();
+    let expanded = sench_coder_tui_messages::toggle_collapsible_swarm_content(&content).unwrap();
     let msg = DisplayMessage::swarm("File activity · moss", expanded);
     let lines = render_swarm_message(&msg, 120, crate::config::DiffDisplayMode::Off);
     let text = lines
@@ -3029,7 +3029,7 @@ fn render_swarm_message_centered_mode_caps_wrap_width_for_long_notifications() {
 fn render_swarm_message_collapsed_shows_tldr_and_expand_badge_only() {
     let saved = crate::tui::markdown::center_code_blocks();
     crate::tui::markdown::set_center_code_blocks(false);
-    let content = jcode_tui_messages::encode_collapsible_swarm_content(
+    let content = sench_coder_tui_messages::encode_collapsible_swarm_content(
         "fixed the flaky test",
         "The flaky test was caused by a race in the setup helper.\n\nI rewrote it to use a barrier.",
     );
@@ -3061,12 +3061,12 @@ fn render_swarm_message_collapsed_shows_tldr_and_expand_badge_only() {
 fn render_swarm_message_expanded_shows_body_and_collapse_badge() {
     let saved = crate::tui::markdown::center_code_blocks();
     crate::tui::markdown::set_center_code_blocks(false);
-    let collapsed = jcode_tui_messages::encode_collapsible_swarm_content(
+    let collapsed = sench_coder_tui_messages::encode_collapsible_swarm_content(
         "fixed the flaky test",
         "The flaky test was caused by a race in the setup helper.",
     );
     let expanded =
-        jcode_tui_messages::toggle_collapsible_swarm_content(&collapsed).expect("toggle");
+        sench_coder_tui_messages::toggle_collapsible_swarm_content(&collapsed).expect("toggle");
     let msg = DisplayMessage::swarm("DM from sheep", expanded);
 
     let lines = render_swarm_message(&msg, 100, crate::config::DiffDisplayMode::Off);

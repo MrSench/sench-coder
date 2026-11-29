@@ -112,7 +112,7 @@ fn run_main() -> Result<()> {
     // check for updates, or emit first-run telemetry disclosure text into the
     // parent CLI's hook output.
     if let Some(source) = cli_launch_hint_source_invocation() {
-        return jcode::setup_hints::run_setup_hotkey(false, false, false, Some(&source));
+        return sench_coder::setup_hints::run_setup_hotkey(false, false, false, Some(&source));
     }
 
     // The macOS global-hotkey listener must run on the real main thread with a
@@ -121,31 +121,31 @@ fn run_main() -> Result<()> {
     // otherwise move execution onto a worker thread with no run loop and leave
     // the Cmd+; hotkey silently dead.
     if is_macos_hotkey_listener_invocation() {
-        return jcode::setup_hints::run_macos_hotkey_listener_main_thread();
+        return sench_coder::setup_hints::run_macos_hotkey_listener_main_thread();
     }
 
     // The generated LSUIElement helper hard-links this universal binary under
     // a dedicated executable name. Intercept that multicall entry point before
     // Tokio/CLI startup so AppKit and Notification Center stay on the real main
     // thread and the helper never initializes an agent session.
-    if jcode::cli::macos_notification_broker::is_invocation() {
-        return jcode::cli::macos_notification_broker::run();
+    if sench_coder::cli::macos_notification_broker::is_invocation() {
+        return sench_coder::cli::macos_notification_broker::run();
     }
 
     // Exit-mode hibernation waiter: stay tiny until a key press, then resume.
-    if jcode::cli::hibernate_wait::is_invocation() {
-        return jcode::cli::hibernate_wait::run();
+    if sench_coder::cli::hibernate_wait::is_invocation() {
+        return sench_coder::cli::hibernate_wait::run();
     }
 
     // Clients exec-reload too: reap git probes and other children a previous
     // image left running, before this image spawns anything of its own.
-    jcode::inherited_children::start();
+    sench_coder::inherited_children::start();
 
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()?;
 
-    runtime.block_on(async { jcode::run().await })
+    runtime.block_on(async { sench_coder::run().await })
 }
 
 /// True when invoked as `jcode setup-hotkey --listen-macos-hotkey`.

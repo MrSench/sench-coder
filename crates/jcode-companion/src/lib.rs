@@ -3,7 +3,7 @@
 //! The harness server and agent runtime stay free of screens, keyboards,
 //! microphones and lids. This process runs as the user, inside their graphical
 //! session, and handles those on request over a local socket
-//! ([`jcode_base::companion_client`]):
+//! ([`sench_coder_base::companion_client`]):
 //!
 //! * `open` / `reveal`: URLs and files with the desktop's own tools.
 //! * `spawn_terminal`: new terminal windows in the user's session.

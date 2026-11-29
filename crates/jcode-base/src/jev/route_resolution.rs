@@ -49,7 +49,7 @@ pub(super) fn resolve_providers(
     for &provider in providers {
         let (env, file) = provider.credentials();
         if let Some(key) = load(env, file) {
-            let key = jcode_provider_env::sanitize_secret_value(&key);
+            let key = sench_coder_provider_env::sanitize_secret_value(&key);
             if !key.is_empty() {
                 // Reject malformed headers now rather than leaking a provider's
                 // request-builder error through a later error chain.

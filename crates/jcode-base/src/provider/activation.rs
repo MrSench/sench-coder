@@ -1,5 +1,5 @@
 use anyhow::Result;
-use jcode_provider_core::{ActiveProvider, provider_key};
+use sench_coder_provider_core::{ActiveProvider, provider_key};
 
 /// Stable product/runtime identity selected by login or provider initialization.
 ///

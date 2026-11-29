@@ -1,5 +1,5 @@
 [package]
-name = "jcode-companion"
+name = "sench-coder-companion"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -8,15 +8,15 @@ description = "jcode companion: per-login helper for desktop-only effects (open,
 # Runs in the user's graphical session. The harness server reaches it only
 # through jcode_base::companion_client and never links this crate.
 [lib]
-name = "jcode_companion"
+name = "sench_coder_companion"
 path = "src/lib.rs"
 
 [dependencies]
-jcode-base = { path = "../jcode-base", default-features = false }
-jcode-build-support = { path = "../jcode-build-support" }
-jcode-desktop-open = { path = "../jcode-desktop-open" }
-jcode-transport = { path = "../jcode-transport" }
-jcode-voice = { path = "../jcode-voice" }
+sench-coder-base = { path = "../jcode-base", default-features = false }
+sench-coder-build-support = { path = "../jcode-build-support" }
+sench-coder-desktop-open = { path = "../jcode-desktop-open" }
+sench-coder-transport = { path = "../jcode-transport" }
+sench-coder-voice = { path = "../jcode-voice" }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -29,5 +29,5 @@ async-io = "2.6"
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Power", "Win32_System_SystemServices"] }
 
 [dev-dependencies]
-jcode-base = { path = "../jcode-base", default-features = false, features = ["test-support"] }
+sench-coder-base = { path = "../jcode-base", default-features = false, features = ["test-support"] }
 tempfile = "3"

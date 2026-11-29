@@ -110,8 +110,8 @@ impl CaptureStatus {
         self.failure.is_some() && fs::remove_file(self.retry_path()).is_ok()
     }
 
-    pub(super) fn set_failure(&mut self, error: Option<&jcode_voice::VoiceError>) {
-        use jcode_voice::VoiceError::*;
+    pub(super) fn set_failure(&mut self, error: Option<&sench_coder_voice::VoiceError>) {
+        use sench_coder_voice::VoiceError::*;
         let hint = match error {
             Some(NariNotConfigured) => "Check the configured Nari API key.",
             Some(NariCreditsExhausted) => "Add Nari credits before retrying.",
@@ -366,7 +366,7 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         let directory = temp.path().join("jcode-jarvis");
         let mut status = CaptureStatus::in_directory(&directory).unwrap();
-        status.set_failure(Some(&jcode_voice::VoiceError::NariCreditsExhausted));
+        status.set_failure(Some(&sench_coder_voice::VoiceError::NariCreditsExhausted));
         status.publish(false, "error", 0., json!({})).unwrap();
         let snapshot: Value = serde_json::from_slice(&fs::read(&status.path).unwrap()).unwrap();
         assert_eq!(snapshot["state"], "error");

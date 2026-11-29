@@ -344,7 +344,7 @@ impl crate::provider::Provider for NoModel {
     async fn complete(
         &self,
         _: &[crate::message::Message],
-        _: &[jcode_message_types::ToolDefinition],
+        _: &[sench_coder_message_types::ToolDefinition],
         _: &str,
         _: Option<&str>,
     ) -> Result<crate::provider::EventStream> {

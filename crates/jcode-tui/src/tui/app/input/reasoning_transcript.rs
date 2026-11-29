@@ -1,9 +1,9 @@
 /// Remove reasoning-marked lines from committed transcript text. Reasoning lines
 /// are wrapped in emphasis containing the invisible [`REASONING_SENTINEL`]
-/// (see `jcode_tui_markdown::reasoning_line_markup`). Trailing blank lines left
+/// (see `sench_coder_tui_markdown::reasoning_line_markup`). Trailing blank lines left
 /// behind are trimmed so the remaining answer renders cleanly.
 pub(in crate::tui::app) fn strip_reasoning_lines(content: &str) -> String {
-    let sentinel = jcode_tui_markdown::REASONING_SENTINEL;
+    let sentinel = sench_coder_tui_markdown::REASONING_SENTINEL;
     let mut out_lines: Vec<&str> = Vec::new();
     for line in content.split('\n') {
         if line.contains(sentinel) {

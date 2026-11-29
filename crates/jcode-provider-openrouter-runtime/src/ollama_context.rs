@@ -18,7 +18,7 @@
 //!   model's trained maximum.
 
 use anyhow::{Context, Result};
-use jcode_provider_openrouter::ModelInfo;
+use sench_coder_provider_openrouter::ModelInfo;
 use reqwest::Client;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -157,7 +157,7 @@ fn probe_or_log<T>(what: &str, result: Result<Option<T>>) -> Option<T> {
     match result {
         Ok(value) => value,
         Err(error) => {
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Ollama context probe ({what}) failed, falling back to the default serving window: {error:#}"
             ));
             None
@@ -212,7 +212,7 @@ async fn enrich_ollama_context_lengths(client: &Client, api_base: &str, models: 
         if let Some(trained) = trained
             && trained > effective
         {
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Ollama model {} serves {} tokens of context but is trained for {}. \
                  Ollama caps this server-side and ignores per-request overrides on \
                  /v1/chat/completions; restart with OLLAMA_CONTEXT_LENGTH={} (or set \

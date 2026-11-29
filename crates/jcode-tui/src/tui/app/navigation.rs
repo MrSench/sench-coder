@@ -280,23 +280,23 @@ impl App {
         if message.role != "swarm" && !oauth {
             return false;
         }
-        let mut normalized = jcode_tui_messages::collapse_long_swarm_content(&message.content);
+        let mut normalized = sench_coder_tui_messages::collapse_long_swarm_content(&message.content);
         if message
             .title
             .as_deref()
             .is_some_and(|title| title.starts_with("DM from "))
-            && jcode_tui_messages::parse_collapsible_swarm_content(&normalized).is_none()
+            && sench_coder_tui_messages::parse_collapsible_swarm_content(&normalized).is_none()
         {
-            normalized = jcode_tui_messages::encode_collapsible_swarm_content(
+            normalized = sench_coder_tui_messages::encode_collapsible_swarm_content(
                 "Direct message",
                 &message.content,
             );
         }
-        let Some(toggled) = jcode_tui_messages::toggle_collapsible_swarm_content(&normalized)
+        let Some(toggled) = sench_coder_tui_messages::toggle_collapsible_swarm_content(&normalized)
         else {
             return false;
         };
-        let expanded = jcode_tui_messages::parse_collapsible_swarm_content(&toggled)
+        let expanded = sench_coder_tui_messages::parse_collapsible_swarm_content(&toggled)
             .map(|parsed| parsed.expanded)
             .unwrap_or(false);
         if !self.replace_display_message_content(msg_idx, toggled) {
@@ -319,7 +319,7 @@ impl App {
             && let Some(message) = self.display_messages.get(index)
             && crate::tui::ui::is_oauth_login_progress_card(message)
             && let Some(parsed) =
-                jcode_tui_messages::parse_collapsible_swarm_content(&message.content)
+                sench_coder_tui_messages::parse_collapsible_swarm_content(&message.content)
             && let Some(url) = parsed
                 .body
                 .lines()
@@ -1071,7 +1071,7 @@ impl App {
         self.set_status_notice(if self.inline_images_visible {
             "Inline images: ON".to_string()
         } else {
-            let alt = jcode_tui_core::keybind::alt_chord("Shift+I");
+            let alt = sench_coder_tui_core::keybind::alt_chord("Shift+I");
             format!("Inline images: hidden ({alt} to show)")
         });
     }

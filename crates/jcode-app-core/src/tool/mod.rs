@@ -63,7 +63,7 @@ use crate::compaction::CompactionManager;
 use crate::provider::Provider;
 use crate::skill::SkillRegistry;
 use anyhow::Result;
-use jcode_message_types::ToolDefinition;
+use sench_coder_message_types::ToolDefinition;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -107,9 +107,9 @@ fn is_mcp_tool_name(name: &str) -> bool {
 use std::sync::{LazyLock, RwLock as StdRwLock};
 use tokio::sync::RwLock;
 
-pub(crate) use jcode_tool_core::intent_schema_property;
-pub use jcode_tool_core::{StdinInputRequest, Tool, ToolContext, ToolExecutionMode};
-pub use jcode_tool_types::{ToolImage, ToolOutput};
+pub(crate) use sench_coder_tool_core::intent_schema_property;
+pub use sench_coder_tool_core::{StdinInputRequest, Tool, ToolContext, ToolExecutionMode};
+pub use sench_coder_tool_types::{ToolImage, ToolOutput};
 pub(crate) use session_search::spawn_recent_index_warmup;
 
 #[derive(Clone, Debug, Default)]
@@ -278,7 +278,7 @@ pub(crate) fn session_mcp_alias_is_allowed(
 fn accepts_large_output(input: &Value) -> bool {
     // The key is not in any schema (that would cost tokens on every request);
     // the refusal message names it.
-    match input.get(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY) {
+    match input.get(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY) {
         Some(Value::Bool(accepted)) => *accepted,
         Some(Value::String(raw)) => raw.trim().eq_ignore_ascii_case("true"),
         _ => false,
@@ -733,7 +733,7 @@ impl Registry {
     /// lower-level crates (e.g. config) can normalize tool names without
     /// depending on the tool subsystem; this method delegates to it.
     pub(crate) fn resolve_tool_name(name: &str) -> &str {
-        jcode_tool_types::resolve_tool_name(name)
+        sench_coder_tool_types::resolve_tool_name(name)
     }
 
     /// Estimate token count for a string (chars / 4, matching compaction heuristic)
@@ -835,7 +835,7 @@ impl Registry {
             let desktop = ctx
                 .working_dir
                 .as_deref()
-                .and_then(jcode_selfdev_types::desktop_repo_root)
+                .and_then(sench_coder_selfdev_types::desktop_repo_root)
                 .is_some();
             if desktop && resolved_name == "jcode_docs" {
                 anyhow::bail!(

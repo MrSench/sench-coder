@@ -35,7 +35,7 @@ struct Cache {
 const CACHE_VERSION: u32 = 1;
 
 fn cache_path() -> Result<PathBuf> {
-    let dir = jcode_storage::jcode_dir()?
+    let dir = sench_coder_storage::jcode_dir()?
         .join("cache")
         .join("productivity");
     std::fs::create_dir_all(&dir).ok();
@@ -43,7 +43,7 @@ fn cache_path() -> Result<PathBuf> {
 }
 
 fn sessions_dir() -> Result<PathBuf> {
-    Ok(jcode_storage::jcode_dir()?.join("sessions"))
+    Ok(sench_coder_storage::jcode_dir()?.join("sessions"))
 }
 
 /// Result of a full scan: every session summary plus scan diagnostics.

@@ -151,7 +151,7 @@ pub(crate) fn render_idle_animation_into(buf: &mut Buffer, area: Rect, elapsed: 
     for y in area.top()..area.bottom() {
         for x in area.left()..area.right() {
             let cell = &mut buf[(x, y)];
-            cell.fg = jcode_tui_style::adapt_foreground_for_display(cell.fg, cell.bg);
+            cell.fg = sench_coder_tui_style::adapt_foreground_for_display(cell.fg, cell.bg);
         }
     }
 }
@@ -161,7 +161,7 @@ pub(crate) fn render_idle_animation_into(buf: &mut Buffer, area: Rect, elapsed: 
 // all profiles so these trig-heavy loops stay optimized even in debug/selfdev
 // builds. They are imported under their original names so the call sites and
 // tests below are unchanged.
-use jcode_tui_anim::{
+use sench_coder_tui_anim::{
     hsv_to_rgb, sample_black_hole, sample_donut, sample_gyroscope, sample_orbit_rings,
     shape_char_3x3,
 };

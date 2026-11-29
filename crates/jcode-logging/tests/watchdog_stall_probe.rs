@@ -16,16 +16,16 @@ fn stalled_process_emits_watchdog_stall_event() {
         std::env::set_var("JCODE_WATCHDOG_HEARTBEAT_SECS", "5");
     }
 
-    jcode_logging::init();
-    let _work = jcode_logging::watchdog::begin_work("probe.phase");
-    jcode_logging::watchdog::set_detail("probe detail");
+    sench_coder_logging::init();
+    let _work = sench_coder_logging::watchdog::begin_work("probe.phase");
+    sench_coder_logging::watchdog::set_detail("probe detail");
 
     // Simulate the hang: work is in flight (guard alive) but no beats follow.
     let deadline = Instant::now() + Duration::from_secs(20);
     let mut found = false;
     while Instant::now() < deadline {
         std::thread::sleep(Duration::from_secs(1));
-        let Some(path) = jcode_logging::log_path() else {
+        let Some(path) = sench_coder_logging::log_path() else {
             continue;
         };
         let Ok(contents) = std::fs::read_to_string(&path) else {

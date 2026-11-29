@@ -1,5 +1,5 @@
 use crate::DisplayMessage;
-use jcode_config_types::{DiagramDisplayMode, DiffDisplayMode, LatexRenderingMode};
+use sench_coder_config_types::{DiagramDisplayMode, DiffDisplayMode, LatexRenderingMode};
 use ratatui::layout::Alignment;
 use ratatui::text::{Line, Span};
 use std::collections::{HashMap, VecDeque};

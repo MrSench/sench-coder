@@ -116,7 +116,7 @@ fn real_continuous_synthetic_audio_produces_one_gated_request() {
 #[test]
 #[ignore = "Uses configured Jev account for three bounded synthetic classifications, no microphone"]
 fn live_semantic_gate_accepts_direct_request_and_rejects_ambient() {
-    let client = jcode_base::jev::JevClient::for_voice().unwrap();
+    let client = sench_coder_base::jev::JevClient::for_voice().unwrap();
     tokio::runtime::Runtime::new().unwrap().block_on(async {
         for (text, expected) in [
             ("Jarvis, please tell me which window is focused.", true),
@@ -136,7 +136,7 @@ fn live_semantic_gate_contextual_cases() {
     type Case = (Vec<String>, String, bool, Option<bool>);
     let cases: std::collections::BTreeMap<String, Case> =
         serde_json::from_str(include_str!("continuous_gate_cases.json")).unwrap();
-    let client = jcode_base::jev::JevClient::for_voice().unwrap();
+    let client = sench_coder_base::jev::JevClient::for_voice().unwrap();
     let threshold = ContinuousConfig::default().action_probability;
     tokio::runtime::Runtime::new().unwrap().block_on(async {
         for (name, (earlier, candidate, require_name, expected)) in cases {
@@ -637,7 +637,7 @@ fn live_latency_profile() {
         .map(|b| i16::from_le_bytes([b[0], b[1]]))
         .collect();
     let key = crate::nari_api_key().unwrap();
-    let gate = jcode_base::jev::JevClient::for_voice().unwrap();
+    let gate = sench_coder_base::jev::JevClient::for_voice().unwrap();
     let rt = tokio::runtime::Runtime::new().unwrap();
     rt.block_on(async {
         for round in 0..3 {

@@ -101,7 +101,7 @@ async fn owner_is_notified_once_of_idle_headless_workers_stopped_by_restart() {
     let sessions = Arc::new(crate::server::session_manager::SessionManager::from_agents(
         HashMap::new(),
     ));
-    let queue: jcode_agent_runtime::SoftInterruptQueue = Default::default();
+    let queue: sench_coder_agent_runtime::SoftInterruptQueue = Default::default();
     let queues = Arc::new(RwLock::new(HashMap::from([(
         "coord".to_string(),
         queue.clone(),
@@ -123,7 +123,7 @@ async fn owner_is_notified_once_of_idle_headless_workers_stopped_by_restart() {
         assert!(!pending[0].content.contains("stranger"));
         assert_eq!(
             pending[0].source,
-            jcode_agent_runtime::SoftInterruptSource::System
+            sench_coder_agent_runtime::SoftInterruptSource::System
         );
     }
     let notices: Vec<String> = std::iter::from_fn(|| coord_rx.try_recv().ok())
@@ -175,7 +175,7 @@ async fn unrestored_notice_retries_model_delivery_despite_available_ui() {
 
     // Reconnect registers the model queue. The earlier failed delivery
     // must not have consumed the durable recovery marker.
-    let queue: jcode_agent_runtime::SoftInterruptQueue = Default::default();
+    let queue: sench_coder_agent_runtime::SoftInterruptQueue = Default::default();
     queues
         .write()
         .await
@@ -228,7 +228,7 @@ async fn unrestored_notice_concurrent_reconnects_queue_once_without_ui() {
     let (state, ui_rx) = unrestored_notice_state(owner_id);
     drop(ui_rx);
     let sessions = Default::default();
-    let queue: jcode_agent_runtime::SoftInterruptQueue = Default::default();
+    let queue: sench_coder_agent_runtime::SoftInterruptQueue = Default::default();
     let queues = Arc::new(RwLock::new(HashMap::from([(
         owner_id.to_string(),
         queue.clone(),
@@ -261,7 +261,7 @@ async fn unrestored_notice_ignores_worker_with_pending_recovery_intent() {
         members.insert(worker_id.to_string(), worker);
     }
     let sessions = Default::default();
-    let queue: jcode_agent_runtime::SoftInterruptQueue = Default::default();
+    let queue: sench_coder_agent_runtime::SoftInterruptQueue = Default::default();
     let queues = Arc::new(RwLock::new(HashMap::from([(
         owner_id.to_string(),
         queue.clone(),
@@ -324,7 +324,7 @@ async fn unrestored_notice_persists_for_owner_without_live_agent() {
     assert!(pending[0].content.contains("recovery-worker"));
     assert_eq!(
         pending[0].source,
-        jcode_agent_runtime::SoftInterruptSource::System
+        sench_coder_agent_runtime::SoftInterruptSource::System
     );
     // Rebuild the worker from the persisted swarm snapshot as a second
     // restart would. A reconnect must not append another deferred notice.

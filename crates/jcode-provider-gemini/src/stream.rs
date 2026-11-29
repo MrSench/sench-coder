@@ -7,7 +7,7 @@ use crate::{
     VertexGenerateContentResponse,
 };
 use anyhow::Result;
-use jcode_message_types::StreamEvent;
+use sench_coder_message_types::StreamEvent;
 use std::time::Instant;
 
 /// Wire framing used by the SSE endpoint.
@@ -393,7 +393,7 @@ impl GeminiStreamAccumulator {
                         .id
                         .filter(|id| !id.is_empty())
                         .unwrap_or_else(&mut *next_call_id);
-                    let call_id = jcode_message_types::sanitize_tool_id(&raw_call_id);
+                    let call_id = sench_coder_message_types::sanitize_tool_id(&raw_call_id);
                     events.push(StreamEvent::ToolUseStart {
                         id: call_id,
                         name: function_call.name,

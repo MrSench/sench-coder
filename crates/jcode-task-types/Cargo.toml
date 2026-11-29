@@ -1,5 +1,5 @@
 [package]
-name = "jcode-task-types"
+name = "sench-coder-task-types"
 version = "0.1.0"
 edition = "2024"
 publish = false

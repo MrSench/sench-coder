@@ -1,7 +1,7 @@
 use anyhow::Result;
 use bytes::Bytes;
 use futures::Stream;
-use jcode_message_types::StreamEvent;
+use sench_coder_message_types::StreamEvent;
 use serde_json::Value;
 use std::collections::VecDeque;
 use std::pin::Pin;
@@ -12,7 +12,7 @@ use std::time::Instant;
 use crate::{PinSource, ProviderPin};
 
 fn truncated_stream_payload_context(data: &str) -> String {
-    jcode_core::util::truncate_str(&data.trim().replace('\n', "\\n"), 240).to_string()
+    sench_coder_core::util::truncate_str(&data.trim().replace('\n', "\\n"), 240).to_string()
 }
 
 /// Pop the next complete SSE event off the front of `buffer`.
@@ -49,7 +49,7 @@ pub struct OpenRouterStream {
     buffer: String,
     /// Carries incomplete multi-byte UTF-8 sequences across chunk boundaries
     /// so split CJK characters are not dropped (#609).
-    utf8: jcode_core::util::Utf8StreamDecoder,
+    utf8: sench_coder_core::util::Utf8StreamDecoder,
     /// A JSON object the upstream proxy split across two SSE events, held back
     /// so it can be joined with the next event's payload (#609).
     partial_json: Option<String>,
@@ -86,7 +86,7 @@ impl OpenRouterStream {
         Self {
             inner: Box::pin(stream),
             buffer: String::new(),
-            utf8: jcode_core::util::Utf8StreamDecoder::new(),
+            utf8: sench_coder_core::util::Utf8StreamDecoder::new(),
             partial_json: None,
             pending: VecDeque::new(),
             tool_call_accumulators: std::collections::BTreeMap::new(),
@@ -153,7 +153,7 @@ impl OpenRouterStream {
 
     fn push_completed_tool_call(&mut self, index: u64, mut tc: ToolCallAccumulator) {
         if tc.id.trim().is_empty() {
-            jcode_logging::warn(&format!(
+            sench_coder_logging::warn(&format!(
                 "OpenRouter SSE dropped incomplete tool call for model {}: missing id (name={} args_len={})",
                 self.model,
                 tc.name,
@@ -163,7 +163,7 @@ impl OpenRouterStream {
         }
 
         if tc.name.trim().is_empty() {
-            jcode_logging::warn(&format!(
+            sench_coder_logging::warn(&format!(
                 "OpenRouter SSE dropped incomplete tool call for model {}: missing name (id={} args_len={})",
                 self.model,
                 tc.id,
@@ -193,7 +193,7 @@ impl OpenRouterStream {
             // Positional fallback IDs restart every response. Keep the raw ID
             // in the accumulator for repeated-provider-ID comparisons.
             let id = if tc.id == format!("{}:{index}", tc.name) {
-                jcode_core::id::new_id("toolu")
+                sench_coder_core::id::new_id("toolu")
             } else {
                 tc.id.clone()
             };
@@ -285,7 +285,7 @@ impl OpenRouterStream {
             let mut data_lines = Vec::new();
             let mut saw_done = false;
             for line in event_str.lines() {
-                if let Some(d) = jcode_core::util::sse_data_line(line.trim_end_matches('\r')) {
+                if let Some(d) = sench_coder_core::util::sse_data_line(line.trim_end_matches('\r')) {
                     if d.trim() == "[DONE]" {
                         saw_done = true;
                     } else {
@@ -335,7 +335,7 @@ impl OpenRouterStream {
                     // object across two events, so a whole chunk of deltas was
                     // being discarded here (#609). Try to recover the individual
                     // objects before giving up.
-                    if let Some(split) = jcode_core::util::split_concatenated_json(data) {
+                    if let Some(split) = sench_coder_core::util::split_concatenated_json(data) {
                         let mut requeued = String::new();
                         for object in &split.objects {
                             requeued.push_str("data: ");
@@ -355,7 +355,7 @@ impl OpenRouterStream {
                             continue;
                         }
                     }
-                    jcode_logging::warn(&format!(
+                    sench_coder_logging::warn(&format!(
                         "OpenRouter SSE JSON parse failed for model {}: {} payload={} ",
                         self.model,
                         error,

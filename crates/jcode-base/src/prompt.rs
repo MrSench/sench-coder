@@ -603,7 +603,7 @@ fn build_system_prompt_split_with_capabilities_and_agents_md(
 /// Detect Desktop independently of the CLI self-development flag.
 fn is_desktop_working_dir(working_dir: Option<&Path>) -> bool {
     working_dir
-        .and_then(jcode_selfdev_types::desktop_repo_root)
+        .and_then(sench_coder_selfdev_types::desktop_repo_root)
         .is_some()
 }
 
@@ -666,8 +666,8 @@ pub fn build_session_context(working_dir: Option<&Path>) -> String {
     lines.push(format!("Architecture: {}", std::env::consts::ARCH));
     lines.push(format!(
         "Jcode version: {} ({})",
-        jcode_build_meta::version(),
-        jcode_build_meta::git_hash()
+        sench_coder_build_meta::version(),
+        sench_coder_build_meta::git_hash()
     ));
 
     if let Some(hardware) = hardware_context() {

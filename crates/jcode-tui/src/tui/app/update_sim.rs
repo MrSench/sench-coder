@@ -65,7 +65,7 @@ impl App {
         let version = "v99.0.0-simulated".to_string();
         match next_stage {
             1 => self.handle_update_status(UpdateStatus::Available {
-                current: jcode_build_meta::version().to_string(),
+                current: sench_coder_build_meta::version().to_string(),
                 latest: version,
             }),
             2 => self.handle_update_status(UpdateStatus::Downloading {

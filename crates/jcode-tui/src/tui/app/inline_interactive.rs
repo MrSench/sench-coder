@@ -51,7 +51,7 @@ struct RemoteModelCatalogCache {
     #[serde(default)]
     origin: String,
     #[serde(flatten)]
-    snapshot: jcode_provider_core::ModelCatalogSnapshot,
+    snapshot: sench_coder_provider_core::ModelCatalogSnapshot,
     observed_at_unix_secs: u64,
 }
 
@@ -150,7 +150,7 @@ fn filter_routes_by_provider_allowlist(
         let account_base_method = route
             .api_method
             .split_once('@')
-            .filter(|_| jcode_provider_core::oauth_account_label(&route.api_method).is_some())
+            .filter(|_| sench_coder_provider_core::oauth_account_label(&route.api_method).is_some())
             .map(|(method, _)| normalize(method));
         allowed.iter().any(|entry| {
             *entry == provider
@@ -169,8 +169,8 @@ fn filter_routes_by_provider_allowlist(
             && current_api_method.is_none_or(|api_method| {
                 crate::provider::ModelRouteApiMethod::parse(&route.api_method)
                     == crate::provider::ModelRouteApiMethod::parse(api_method)
-                    && jcode_provider_core::oauth_account_label(&route.api_method)
-                        == jcode_provider_core::oauth_account_label(api_method)
+                    && sench_coder_provider_core::oauth_account_label(&route.api_method)
+                        == sench_coder_provider_core::oauth_account_label(api_method)
             })
     };
     let filtered: Vec<crate::provider::ModelRoute> = routes
@@ -399,7 +399,7 @@ fn remote_catalog_api_method_is_safe(api_method: &str) -> bool {
 }
 
 fn remote_model_catalog_snapshot_is_safe(
-    snapshot: &jcode_provider_core::ModelCatalogSnapshot,
+    snapshot: &sench_coder_provider_core::ModelCatalogSnapshot,
 ) -> bool {
     if snapshot.available_models.len() > REMOTE_MODEL_CATALOG_MAX_ROUTES
         || snapshot.model_routes.len() > REMOTE_MODEL_CATALOG_MAX_ROUTES
@@ -473,15 +473,15 @@ fn model_picker_route_is_current(
             .map(|method| route.api_method.eq_ignore_ascii_case(method))
             .unwrap_or(true);
     }
-    jcode_provider_core::model_route_provider_labels_match(&route.provider, current_provider)
+    sench_coder_provider_core::model_route_provider_labels_match(&route.provider, current_provider)
         && current_api_method
             .map(|method| route.api_method.eq_ignore_ascii_case(method))
             .unwrap_or(true)
 }
 
 const RECOMMENDED_MODELS: &[&str] = &[
-    jcode_provider_core::DEFAULT_OPENAI_MODEL,
-    jcode_provider_core::DEFAULT_CLAUDE_MODEL,
+    sench_coder_provider_core::DEFAULT_OPENAI_MODEL,
+    sench_coder_provider_core::DEFAULT_CLAUDE_MODEL,
 ];
 
 fn model_picker_recommendation_rank(name: &str) -> usize {
@@ -493,7 +493,7 @@ fn model_picker_recommendation_rank(name: &str) -> usize {
 
 fn model_picker_route_is_recommended(model_name: &str, route: &PickerOption) -> bool {
     RECOMMENDED_MODELS.contains(&model_name)
-        && jcode_provider_core::model_route_metadata_is_recommended(
+        && sench_coder_provider_core::model_route_metadata_is_recommended(
             model_name,
             &route.provider,
             &route.api_method,
@@ -534,7 +534,7 @@ fn model_picker_route_provider_matches_key(
     route_provider_label: &str,
     desired_provider: &str,
 ) -> bool {
-    jcode_provider_core::model_route_provider_matches_key(
+    sench_coder_provider_core::model_route_provider_matches_key(
         route_provider_key,
         route_provider_label,
         desired_provider,
@@ -586,7 +586,7 @@ fn model_picker_route_is_default(
     );
     if default_model
         .split_once(':')
-        .is_some_and(|(method, _)| jcode_provider_core::oauth_account_label(method).is_some())
+        .is_some_and(|(method, _)| sench_coder_provider_core::oauth_account_label(method).is_some())
     {
         return default_model == selection.model_spec;
     }
@@ -623,7 +623,7 @@ fn model_picker_route_is_default(
 
     if let Some((bare_model, provider_label)) = default_model.rsplit_once('@') {
         return bare_model == model_name
-            && jcode_provider_core::model_route_provider_labels_match(
+            && sench_coder_provider_core::model_route_provider_labels_match(
                 &route.provider,
                 provider_label,
             );
@@ -687,8 +687,8 @@ impl App {
 
     pub(super) fn remote_model_catalog_snapshot(
         &self,
-    ) -> jcode_provider_core::ModelCatalogSnapshot {
-        jcode_provider_core::ModelCatalogSnapshot::new(
+    ) -> sench_coder_provider_core::ModelCatalogSnapshot {
+        sench_coder_provider_core::ModelCatalogSnapshot::new(
             self.remote_provider_name.clone(),
             self.remote_provider_model.clone(),
             self.remote_available_entries.clone(),
@@ -698,7 +698,7 @@ impl App {
 
     pub(super) fn replace_remote_model_catalog_snapshot(
         &mut self,
-        snapshot: jcode_provider_core::ModelCatalogSnapshot,
+        snapshot: sench_coder_provider_core::ModelCatalogSnapshot,
     ) -> CatalogReplaceOutcome {
         let mut provider_meta_changed = false;
         let mut provider_name_changed = false;
@@ -957,7 +957,7 @@ impl App {
 
     fn hydrate_remote_model_catalog_snapshot(
         &mut self,
-        snapshot: jcode_provider_core::ModelCatalogSnapshot,
+        snapshot: sench_coder_provider_core::ModelCatalogSnapshot,
     ) -> bool {
         if !snapshot.has_routes() {
             return false;
@@ -1563,7 +1563,7 @@ impl App {
         }
 
         fn route_matches_recent_auth(route_provider: &str, login_provider: &str) -> bool {
-            jcode_provider_core::model_route_provider_labels_related(route_provider, login_provider)
+            sench_coder_provider_core::model_route_provider_labels_related(route_provider, login_provider)
         }
 
         let timestamp_started = std::time::Instant::now();
@@ -1802,7 +1802,7 @@ impl App {
             let (a, b) = (&entries[ai], &entries[bi]);
             ka.prefix
                 .cmp(&kb.prefix)
-                .then_with(|| jcode_provider_core::compare_model_usage(ka.usage, kb.usage))
+                .then_with(|| sench_coder_provider_core::compare_model_usage(ka.usage, kb.usage))
                 .then_with(|| ka.rest.cmp(&kb.rest))
                 .then_with(|| a.name.cmp(&b.name))
                 .then_with(|| {
@@ -2686,11 +2686,11 @@ impl App {
                 ResumeTarget::ClaudeCodeSession { session_id, .. } => {
                     format!(
                         "Claude Code {}",
-                        jcode_core::util::truncate_str(session_id, 8)
+                        sench_coder_core::util::truncate_str(session_id, 8)
                     )
                 }
                 ResumeTarget::CodexSession { session_id, .. } => {
-                    format!("Codex {}", jcode_core::util::truncate_str(session_id, 8))
+                    format!("Codex {}", sench_coder_core::util::truncate_str(session_id, 8))
                 }
                 ResumeTarget::PiSession { session_path } => std::path::Path::new(session_path)
                     .file_stem()
@@ -2698,10 +2698,10 @@ impl App {
                     .unwrap_or("Pi session")
                     .to_string(),
                 ResumeTarget::OpenCodeSession { session_id, .. } => {
-                    format!("OpenCode {}", jcode_core::util::truncate_str(session_id, 8))
+                    format!("OpenCode {}", sench_coder_core::util::truncate_str(session_id, 8))
                 }
                 ResumeTarget::CursorSession { session_id, .. } => {
-                    format!("Cursor {}", jcode_core::util::truncate_str(session_id, 8))
+                    format!("Cursor {}", sench_coder_core::util::truncate_str(session_id, 8))
                 }
             };
             let resolved_target = match crate::import::resolve_resume_target_to_jcode(target) {
@@ -2803,11 +2803,11 @@ impl App {
             ResumeTarget::ClaudeCodeSession { session_id, .. } => {
                 format!(
                     "Claude Code {}",
-                    jcode_core::util::truncate_str(session_id, 8)
+                    sench_coder_core::util::truncate_str(session_id, 8)
                 )
             }
             ResumeTarget::CodexSession { session_id, .. } => {
-                format!("Codex {}", jcode_core::util::truncate_str(session_id, 8))
+                format!("Codex {}", sench_coder_core::util::truncate_str(session_id, 8))
             }
             ResumeTarget::PiSession { session_path } => std::path::Path::new(session_path)
                 .file_stem()
@@ -2815,10 +2815,10 @@ impl App {
                 .unwrap_or("Pi session")
                 .to_string(),
             ResumeTarget::OpenCodeSession { session_id, .. } => {
-                format!("OpenCode {}", jcode_core::util::truncate_str(session_id, 8))
+                format!("OpenCode {}", sench_coder_core::util::truncate_str(session_id, 8))
             }
             ResumeTarget::CursorSession { session_id, .. } => {
-                format!("Cursor {}", jcode_core::util::truncate_str(session_id, 8))
+                format!("Cursor {}", sench_coder_core::util::truncate_str(session_id, 8))
             }
         };
 
@@ -2922,7 +2922,7 @@ impl App {
             ));
             return false;
         };
-        let display_id = jcode_core::util::truncate_str(session_id, 8);
+        let display_id = sench_coder_core::util::truncate_str(session_id, 8);
         self.set_status_notice(format!("Preparing Claude takeover → {display_id}"));
 
         let resolved = match crate::import::take_over_live_claude_session(target) {

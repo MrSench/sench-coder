@@ -728,7 +728,7 @@ mod tests {
         app.is_remote = true;
         app.remote_provider_name = Some("OpenAI".into());
         app.remote_provider_model = Some("gpt-5.4".into());
-        app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+        app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
         app
     }
 
@@ -749,7 +749,7 @@ mod tests {
         let mut app = openai_oauth_app();
         app.refresh_openai_usage_after_quota_error("429 too many requests");
         assert!(!app.usage_reset.openai_quota_rejected);
-        app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+        app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
         app.refresh_openai_usage_after_quota_error("insufficient_quota");
         assert!(!app.usage_reset.openai_quota_rejected);
         assert!(!app.info_widget_data().usage_info.unwrap().limit_reached);
@@ -804,7 +804,7 @@ mod tests {
                     error: error.map(str::to_string),
                     provider_oauth_email: None,
                     provider_oauth_account_label: None,
-                    resolved_credential: Some(jcode_provider_core::ResolvedCredential::Oauth),
+                    resolved_credential: Some(sench_coder_provider_core::ResolvedCredential::Oauth),
                     reasoning_effort: None,
                     context_window: None,
                 },

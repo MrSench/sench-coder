@@ -51,7 +51,7 @@ pub fn enable() {
 /// Construct the configured client-side speech backend. Explicit HTTP service
 /// configuration fails closed rather than changing the user's selected voice.
 pub fn create_speech_player()
--> Result<jcode_voice::speech::SpeechPlayer, jcode_voice::speech::SpeechError> {
+-> Result<sench_coder_voice::speech::SpeechPlayer, sench_coder_voice::speech::SpeechError> {
     let config = &crate::config::config().jarvis.speech;
     match config.endpoint.as_deref() {
         Some(endpoint) => {
@@ -60,17 +60,17 @@ pub fn create_speech_player()
                 .as_ref()
                 .map(|name| {
                     std::env::var(name)
-                        .map_err(|_| jcode_voice::speech::SpeechError::InvalidConfiguration)
+                        .map_err(|_| sench_coder_voice::speech::SpeechError::InvalidConfiguration)
                 })
                 .transpose()?;
-            jcode_voice::speech::SpeechPlayer::with_http(
+            sench_coder_voice::speech::SpeechPlayer::with_http(
                 endpoint,
                 &config.model,
                 &config.voice,
                 key,
             )
         }
-        None => jcode_voice::speech::SpeechPlayer::new(),
+        None => sench_coder_voice::speech::SpeechPlayer::new(),
     }
 }
 

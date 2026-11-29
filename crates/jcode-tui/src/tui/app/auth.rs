@@ -51,13 +51,13 @@ fn saved_account_route_selection(
         || (provider_id == "claude" && current_provider.eq_ignore_ascii_case("anthropic"));
     let configured_model = configured_default
         .and_then(|spec| {
-            jcode_provider_core::selection::explicit_model_provider_prefix(spec.trim())
+            sench_coder_provider_core::selection::explicit_model_provider_prefix(spec.trim())
         })
         .filter(|(provider, _, _)| {
             matches!(
                 (provider_id, provider),
-                ("claude", jcode_provider_core::ActiveProvider::Claude)
-                    | ("openai", jcode_provider_core::ActiveProvider::OpenAI)
+                ("claude", sench_coder_provider_core::ActiveProvider::Claude)
+                    | ("openai", sench_coder_provider_core::ActiveProvider::OpenAI)
             )
         })
         .map(|(_, _, model)| model.trim())
@@ -852,7 +852,7 @@ impl App {
                 (auth_url, redirect_uri)
             }
         };
-        let qr_section = jcode_terminal_prompt::qr::markdown_section_for_tui(
+        let qr_section = sench_coder_terminal_prompt::qr::markdown_section_for_tui(
             &auth_url,
             "Scan this on another device if this machine has no browser:",
         )
@@ -1127,7 +1127,7 @@ impl App {
             &state,
             Some("login"),
         );
-        let qr_section = jcode_terminal_prompt::qr::markdown_section_for_tui(
+        let qr_section = sench_coder_terminal_prompt::qr::markdown_section_for_tui(
             &auth_url,
             "Scan this on another device if this machine has no browser, then paste the full callback URL here:",
         )
@@ -1244,7 +1244,7 @@ impl App {
                 return;
             }
             let clipboard_ok = super::helpers::copy_to_clipboard(&device.user_code);
-            let qr_section = jcode_terminal_prompt::qr::markdown_section_for_tui(
+            let qr_section = sench_coder_terminal_prompt::qr::markdown_section_for_tui(
                 &device.verification_url,
                 "Scan this on a phone or another device to enter the code:",
             )
@@ -1448,7 +1448,7 @@ impl App {
             }
         };
 
-        let qr_section = jcode_terminal_prompt::qr::markdown_section_for_tui(
+        let qr_section = sench_coder_terminal_prompt::qr::markdown_section_for_tui(
             &auth_url,
             "Scan this on another device if this machine has no browser, then paste the callback URL or authorization code here:",
         )
@@ -1942,7 +1942,7 @@ impl App {
                 .unwrap_or(&authorization.verification_uri);
             let clipboard_ok = super::helpers::copy_to_clipboard(&authorization.user_code);
             let browser_opened = Self::open_auth_browser(url);
-            let qr_section = jcode_terminal_prompt::qr::markdown_section_for_tui(
+            let qr_section = sench_coder_terminal_prompt::qr::markdown_section_for_tui(
                 url,
                 "Scan this on another device to open the xAI verification page:",
             )
@@ -2010,7 +2010,7 @@ impl App {
             }
         };
 
-        let qr_section = jcode_terminal_prompt::qr::markdown_section_for_tui(
+        let qr_section = sench_coder_terminal_prompt::qr::markdown_section_for_tui(
             &auth_url,
             "Scan this on another device if this machine has no browser, then paste the full callback URL or query string here:",
         )
@@ -3544,7 +3544,7 @@ impl App {
 
     pub(super) fn handle_login_completed(&mut self, login: LoginCompleted) {
         if login.provider == "copilot_code" {
-            if jcode_tui_messages::parse_collapsible_swarm_content(&login.message).is_some() {
+            if sench_coder_tui_messages::parse_collapsible_swarm_content(&login.message).is_some() {
                 self.upsert_login_progress_card(
                     auth_progress::COPILOT_LOGIN_TITLE,
                     login.message.clone(),
@@ -3626,7 +3626,7 @@ impl App {
             if !is_match || is_cancelled {
                 return;
             }
-            if jcode_tui_messages::parse_collapsible_swarm_content(&login.message).is_some() {
+            if sench_coder_tui_messages::parse_collapsible_swarm_content(&login.message).is_some() {
                 self.upsert_login_progress_card(
                     auth_progress::MUSE_LOGIN_TITLE,
                     login.message.clone(),

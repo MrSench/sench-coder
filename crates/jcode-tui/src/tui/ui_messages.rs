@@ -26,7 +26,7 @@ use crate::message::{
 };
 use cache_support::{centered_wrap_width, left_pad_lines_for_centered_mode};
 pub(super) use cache_support::{get_cached_message_lines, project_cached_message_lines};
-use jcode_tui_style::theme::{error_color, warning_color};
+use sench_coder_tui_style::theme::{error_color, warning_color};
 use std::borrow::Cow;
 use unicode_width::UnicodeWidthStr;
 
@@ -437,7 +437,7 @@ pub(crate) fn parse_oauth_sign_in_link(line: &str) -> Option<(&str, &str)> {
 pub(crate) fn is_oauth_login_progress_card(msg: &DisplayMessage) -> bool {
     msg.role == "system"
         && msg.title.is_some()
-        && jcode_tui_messages::parse_collapsible_swarm_content(&msg.content)
+        && sench_coder_tui_messages::parse_collapsible_swarm_content(&msg.content)
             .is_some_and(|parsed| parsed.body.contains(OAUTH_LOGIN_DETAILS_MARKER))
 }
 
@@ -453,7 +453,7 @@ pub(crate) fn render_system_message(
         return lines;
     }
     if let Some(title) = msg.title.as_deref()
-        && let Some(parsed) = jcode_tui_messages::parse_collapsible_swarm_content(&msg.content)
+        && let Some(parsed) = sench_coder_tui_messages::parse_collapsible_swarm_content(&msg.content)
         && let Some((summary, details)) = parsed.body.split_once(OAUTH_LOGIN_DETAILS_MARKER)
     {
         let mut lines = vec![Line::from(Span::styled(
@@ -3527,7 +3527,7 @@ pub(crate) fn encode_swarm_agent_snapshot(
 /// agent. Hash the memorable name, not the restart-specific storage ID or the
 /// notification kind, so live, expanded and restored transcripts agree.
 fn swarm_agent_color(sender: &str) -> Color {
-    use jcode_tui_style::{Role, role_color};
+    use sench_coder_tui_style::{Role, role_color};
     const ACCENTS: [Role; 7] = [
         Role::Ai,
         Role::Warning,
@@ -3713,7 +3713,7 @@ fn render_completion_lanes(
         lines.push(Line::from(Span::styled(
             "No report captured.",
             Style::default()
-                .fg(jcode_tui_style::role_color(jcode_tui_style::Role::Dim))
+                .fg(sench_coder_tui_style::role_color(sench_coder_tui_style::Role::Dim))
                 .dim(),
         )));
     } else {
@@ -3728,7 +3728,7 @@ pub(crate) fn is_collapsed_agent_dm(msg: &DisplayMessage) -> bool {
             .title
             .as_deref()
             .is_some_and(|title| title.starts_with("DM from "))
-        && !jcode_tui_messages::parse_collapsible_swarm_content(&msg.content)
+        && !sench_coder_tui_messages::parse_collapsible_swarm_content(&msg.content)
             .is_some_and(|parsed| parsed.expanded)
 }
 
@@ -3796,8 +3796,8 @@ fn render_compact_agent_notification(
     };
     // Plain (legacy or unencoded) long content renders as a collapsed preview
     // too, so nothing agent-authored is ever dumped inline by default.
-    let normalized = jcode_tui_messages::collapse_long_swarm_content(content);
-    let collapsible = jcode_tui_messages::parse_collapsible_swarm_content(&normalized);
+    let normalized = sench_coder_tui_messages::collapse_long_swarm_content(content);
+    let collapsible = sench_coder_tui_messages::parse_collapsible_swarm_content(&normalized);
     let (body, badge) = match collapsible {
         Some(parsed) if parsed.expanded => (
             format!("{}\n{}", parsed.tldr, parsed.body.trim()),
@@ -3835,7 +3835,7 @@ fn render_compact_agent_notification(
         return Some(vec![render_agent_dm_run(&[msg], width)]);
     }
     if !expanded {
-        let preview = jcode_tui_messages::swarm_preview_line(&body, usize::MAX);
+        let preview = sench_coder_tui_messages::swarm_preview_line(&body, usize::MAX);
         let mut prefix = if notification.marker_before_icon {
             vec![Span::styled(
                 format!("{}{}", notification.marker, icon),
@@ -3982,7 +3982,7 @@ fn swarm_notification_usage_label(content: &str, since_last_secs: Option<f32>) -
 }
 
 fn swarm_notification_token_count(content: &str) -> usize {
-    let body = jcode_tui_messages::parse_collapsible_swarm_content(content)
+    let body = sench_coder_tui_messages::parse_collapsible_swarm_content(content)
         .map(|parsed| parsed.body)
         .unwrap_or(content);
     crate::util::estimate_tokens(body.trim())
@@ -4107,7 +4107,7 @@ pub(crate) fn render_swarm_message(
     if let Some(lines) = render_compact_plan_update(title, &msg.content, width) {
         return lines;
     }
-    let collapsible = jcode_tui_messages::parse_collapsible_swarm_content(&msg.content);
+    let collapsible = sench_coder_tui_messages::parse_collapsible_swarm_content(&msg.content);
     let (content, tldr_line): (String, Option<(String, bool)>) = match collapsible {
         Some(parsed) if !parsed.expanded => (String::new(), Some((parsed.tldr.to_string(), false))),
         Some(parsed) => (
@@ -4155,7 +4155,7 @@ pub(crate) fn render_swarm_message(
             &Line::from(vec![
                 Span::raw("  "),
                 Span::styled(
-                    jcode_tui_messages::swarm_preview_line(tldr, usize::MAX),
+                    sench_coder_tui_messages::swarm_preview_line(tldr, usize::MAX),
                     body_style,
                 ),
             ]),

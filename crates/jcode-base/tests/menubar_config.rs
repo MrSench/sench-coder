@@ -1,4 +1,4 @@
-use jcode_base::config::Config;
+use sench_coder_base::config::Config;
 
 #[test]
 fn menubar_is_enabled_by_default_and_can_be_disabled() {

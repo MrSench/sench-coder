@@ -262,7 +262,7 @@ impl super::App {
                 .as_deref()
                 .is_some_and(|title| title.starts_with("File "))
         {
-            let expanded = jcode_tui_messages::parse_collapsible_swarm_content(&row.content)
+            let expanded = sench_coder_tui_messages::parse_collapsible_swarm_content(&row.content)
                 .is_some_and(|parsed| parsed.expanded);
             stack_file_activity_edit(&mut stack, edit);
             let message = file_activity_stack_message(&stack, expanded);
@@ -417,7 +417,7 @@ fn completion_response_line(details: &str) -> Option<String> {
         .split_once("Final response:\n")
         .or_else(|| details.split_once("Recent output (automatically captured):\n"))?
         .1;
-    let line = jcode_tui_messages::swarm_preview_line(response, usize::MAX);
+    let line = sench_coder_tui_messages::swarm_preview_line(response, usize::MAX);
     (!line.is_empty()
         && line != "No final assistant response was captured."
         && line != "No report captured.")
@@ -432,7 +432,7 @@ fn completion_response_line(details: &str) -> Option<String> {
 fn completion_notice_content(trimmed: &str, tldr: Option<&str>) -> Option<String> {
     let notice = parse_completion_notice(trimmed)?;
     let summary = tldr
-        .map(|tldr| jcode_tui_messages::swarm_preview_line(tldr, usize::MAX))
+        .map(|tldr| sench_coder_tui_messages::swarm_preview_line(tldr, usize::MAX))
         .filter(|tldr| !tldr.is_empty())
         .or_else(|| completion_response_line(notice.details));
     let parts: Vec<String> = [
@@ -446,11 +446,11 @@ fn completion_notice_content(trimmed: &str, tldr: Option<&str>) -> Option<String
     if parts.is_empty() {
         return None;
     }
-    let preview = jcode_tui_messages::swarm_preview_line(
+    let preview = sench_coder_tui_messages::swarm_preview_line(
         &parts.join(" · "),
-        jcode_tui_messages::SWARM_INLINE_BODY_MAX_CHARS,
+        sench_coder_tui_messages::SWARM_INLINE_BODY_MAX_CHARS,
     );
-    Some(jcode_tui_messages::encode_collapsible_swarm_content(
+    Some(sench_coder_tui_messages::encode_collapsible_swarm_content(
         &preview, trimmed,
     ))
 }
@@ -467,7 +467,7 @@ pub(super) fn present_swarm_notification(
         && scope.as_deref() == Some("swarm")
         && let Some(content) = completion_notice_content(message.trim(), tldr.as_deref())
     {
-        if let Some(parsed) = jcode_tui_messages::parse_collapsible_swarm_content(&content) {
+        if let Some(parsed) = sench_coder_tui_messages::parse_collapsible_swarm_content(&content) {
             presentation.status_notice =
                 format!("{} · {}", presentation.status_notice, parsed.tldr);
         }
@@ -480,21 +480,21 @@ pub(super) fn present_swarm_notification(
         tldr: Some(tldr), ..
     } = notification_type
     {
-        let tldr = jcode_tui_messages::swarm_preview_line(
+        let tldr = sench_coder_tui_messages::swarm_preview_line(
             tldr,
-            jcode_tui_messages::SWARM_INLINE_BODY_MAX_CHARS,
+            sench_coder_tui_messages::SWARM_INLINE_BODY_MAX_CHARS,
         );
         if !tldr.is_empty() && !presentation.message.trim().is_empty() {
             presentation.status_notice = format!("{} · {}", presentation.status_notice, tldr);
             presentation.message =
-                jcode_tui_messages::encode_collapsible_swarm_content(&tldr, &presentation.message);
+                sench_coder_tui_messages::encode_collapsible_swarm_content(&tldr, &presentation.message);
         }
     }
     // Never render long agent prose inline: anything beyond one short row is
     // collapsed behind a derived one-row preview, expandable on demand.
     if collapses_to_one_row(notification_type) {
         presentation.message =
-            jcode_tui_messages::collapse_long_swarm_content(&presentation.message);
+            sench_coder_tui_messages::collapse_long_swarm_content(&presentation.message);
     }
     presentation
 }
@@ -516,7 +516,7 @@ fn collapses_to_one_row(notification_type: &NotificationType) -> bool {
 /// Full underlying body of swarm display content, collapsed or not.
 #[cfg(test)]
 pub(super) fn swarm_display_full_body(content: &str) -> &str {
-    match jcode_tui_messages::parse_collapsible_swarm_content(content) {
+    match sench_coder_tui_messages::parse_collapsible_swarm_content(content) {
         Some(parsed) if !parsed.body.trim().is_empty() => parsed.body.trim(),
         Some(parsed) => parsed.tldr.trim(),
         None => content.trim(),
@@ -569,7 +569,7 @@ pub(super) fn file_activity_delivery_display_message(
     let preview = format_file_activity_message_compact(path, operation, summary).replace('`', "");
     Some(crate::tui::DisplayMessage::swarm(
         format!("File activity · {}", compact_swarm_session_label(sender)),
-        jcode_tui_messages::encode_collapsible_swarm_content(&preview, trimmed),
+        sench_coder_tui_messages::encode_collapsible_swarm_content(&preview, trimmed),
     ))
 }
 
@@ -638,7 +638,7 @@ mod tests {
             let message = &messages[0];
             assert_eq!(message.role, "swarm");
             assert_eq!(message.title.as_deref(), Some("File activity · moss"));
-            let parsed = jcode_tui_messages::parse_collapsible_swarm_content(&message.content)
+            let parsed = sench_coder_tui_messages::parse_collapsible_swarm_content(&message.content)
                 .expect("restored activity retains expandable details");
             assert!(!parsed.expanded);
             assert!(parsed.tldr.starts_with("…/jeremy/jcode/src/parser.rs · "));
@@ -689,7 +689,7 @@ mod tests {
         let render = |compact| {
             let presentation =
                 present_swarm_notification("moss", &notification, "raw notice", compact);
-            let parsed = jcode_tui_messages::parse_collapsible_swarm_content(&presentation.message)
+            let parsed = sench_coder_tui_messages::parse_collapsible_swarm_content(&presentation.message)
                 .expect("details remain collapsible");
             assert!(!parsed.tldr.contains('\n'));
             assert!(!parsed.expanded);
@@ -719,7 +719,7 @@ mod tests {
     #[test]
     fn completion_rows_show_lane_progress_and_report_not_generic_intro() {
         let tldr_of = |content: &str| {
-            jcode_tui_messages::parse_collapsible_swarm_content(content)
+            sench_coder_tui_messages::parse_collapsible_swarm_content(content)
                 .expect("completion is collapsible")
                 .tldr
                 .to_string()
@@ -815,7 +815,7 @@ mod tests {
             false,
         );
 
-        let parsed = jcode_tui_messages::parse_collapsible_swarm_content(&presentation.message)
+        let parsed = sench_coder_tui_messages::parse_collapsible_swarm_content(&presentation.message)
             .expect("tldr message should encode collapsible content");
         assert!(!parsed.expanded);
         assert_eq!(parsed.tldr, "fixed the flaky test");
@@ -840,11 +840,11 @@ mod tests {
             &format!("DM from sheep: {body}\n\nMore details here."),
             false,
         );
-        let parsed = jcode_tui_messages::parse_collapsible_swarm_content(&presentation.message)
+        let parsed = sench_coder_tui_messages::parse_collapsible_swarm_content(&presentation.message)
             .expect("long body must collapse");
         assert!(!parsed.expanded);
         assert!(!parsed.tldr.contains('\n'));
-        assert!(parsed.tldr.chars().count() <= jcode_tui_messages::SWARM_INLINE_BODY_MAX_CHARS);
+        assert!(parsed.tldr.chars().count() <= sench_coder_tui_messages::SWARM_INLINE_BODY_MAX_CHARS);
         assert!(parsed.body.contains("More details here."));
     }
 
@@ -856,7 +856,7 @@ mod tests {
         assert_eq!(msg.role, "swarm");
         assert_eq!(msg.title.as_deref(), Some("DM from fox"));
         let parsed =
-            jcode_tui_messages::parse_collapsible_swarm_content(&msg.content).expect("collapsed");
+            sench_coder_tui_messages::parse_collapsible_swarm_content(&msg.content).expect("collapsed");
         assert_eq!(parsed.body, long);
 
         let chan = super::swarm_delivery_display_message("#parser from owl: hi").expect("channel");
@@ -880,7 +880,7 @@ mod tests {
             false,
         );
         assert!(
-            jcode_tui_messages::parse_collapsible_swarm_content(&presentation.message).is_none()
+            sench_coder_tui_messages::parse_collapsible_swarm_content(&presentation.message).is_none()
         );
         assert_eq!(presentation.message, "short note");
     }
@@ -1020,7 +1020,7 @@ mod tests {
     }
 
     fn collapsed(message: &crate::tui::DisplayMessage) -> (String, String) {
-        let parsed = jcode_tui_messages::parse_collapsible_swarm_content(&message.content)
+        let parsed = sench_coder_tui_messages::parse_collapsible_swarm_content(&message.content)
             .expect("file activity is collapsible");
         assert!(!parsed.expanded);
         (parsed.tldr.to_string(), parsed.body.to_string())
@@ -1044,7 +1044,7 @@ mod tests {
                 compact,
             );
             assert_eq!(presentation.title, "File activity · moss");
-            let parsed = jcode_tui_messages::parse_collapsible_swarm_content(&presentation.message)
+            let parsed = sench_coder_tui_messages::parse_collapsible_swarm_content(&presentation.message)
                 .expect("file activity should be collapsible");
             assert_eq!(parsed.tldr, "+3 -1 · wire swarm intent display");
             assert!(parsed.body.contains("…/jcode/src/tool/communicate.rs"));

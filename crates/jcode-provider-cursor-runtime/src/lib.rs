@@ -2,10 +2,10 @@
 //! of `jcode-base` so provider edits compile only this crate plus a binary
 //! relink instead of rebuilding the base -> app-core -> tui spine. The
 //! binary's composition root registers [`CursorCliProvider`] with
-//! `jcode_base::provider::external` at startup.
+//! `sench_coder_base::provider::external` at startup.
 //!
 //! The pure model-catalog data (`AVAILABLE_MODELS`, `is_known_model`) stays in
-//! `jcode_base::provider::cursor` because base's model-routing logic needs it
+//! `sench_coder_base::provider::cursor` because base's model-routing logic needs it
 //! without a runtime.
 //!
 //! Response model attribution is currently unavailable: the decoded ChatService
@@ -18,10 +18,10 @@
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use chrono::Utc;
-use jcode_base::auth::cursor as cursor_auth;
-use jcode_base::provider::cursor::{AVAILABLE_MODELS, DEFAULT_MODEL};
-use jcode_message_types::{ContentBlock, Message, Role, StreamEvent, ToolDefinition};
-use jcode_provider_core::{EventStream, NativeToolResult, NativeToolResultSender, Provider};
+use sench_coder_base::auth::cursor as cursor_auth;
+use sench_coder_base::provider::cursor::{AVAILABLE_MODELS, DEFAULT_MODEL};
+use sench_coder_message_types::{ContentBlock, Message, Role, StreamEvent, ToolDefinition};
+use sench_coder_provider_core::{EventStream, NativeToolResult, NativeToolResultSender, Provider};
 use serde::Deserialize;
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -310,7 +310,7 @@ async fn fetch_available_models(
 
     if !response.status().is_success() {
         let status = response.status();
-        let body = jcode_base::util::http_error_body(response, "HTTP error").await;
+        let body = sench_coder_base::util::http_error_body(response, "HTTP error").await;
         anyhow::bail!(
             "Cursor model catalog request failed ({}): {}",
             status,
@@ -355,7 +355,7 @@ async fn fetch_agent_models(client: &reqwest::Client, access_token: &str) -> Res
 
     if !response.status().is_success() {
         let status = response.status();
-        let body = jcode_base::util::http_error_body(response, "HTTP error").await;
+        let body = sench_coder_base::util::http_error_body(response, "HTTP error").await;
         anyhow::bail!(
             "Cursor AgentService model catalog request failed ({}): {}",
             status,
@@ -384,7 +384,7 @@ async fn fetch_agent_models(client: &reqwest::Client, access_token: &str) -> Res
 }
 
 fn runtime_cursor_api_key() -> Option<String> {
-    jcode_base::auth::cursor::load_api_key().ok()
+    sench_coder_base::auth::cursor::load_api_key().ok()
 }
 
 #[derive(Clone, Default)]
@@ -456,12 +456,12 @@ pub struct CursorCliProvider {
 
 impl CursorCliProvider {
     fn persisted_catalog_path() -> Result<std::path::PathBuf> {
-        Ok(jcode_base::storage::app_config_dir()?.join("cursor_models_cache.json"))
+        Ok(sench_coder_base::storage::app_config_dir()?.join("cursor_models_cache.json"))
     }
 
     fn load_persisted_catalog() -> Option<PersistedCatalog> {
         let path = Self::persisted_catalog_path().ok()?;
-        jcode_base::storage::read_json(&path)
+        sench_coder_base::storage::read_json(&path)
             .ok()
             .filter(|catalog: &PersistedCatalog| !catalog.models.is_empty())
     }
@@ -477,8 +477,8 @@ impl CursorCliProvider {
             models,
             fetched_at_rfc3339: Utc::now().to_rfc3339(),
         };
-        if let Err(error) = jcode_base::storage::write_json(&path, &payload) {
-            jcode_base::logging::warn(&format!(
+        if let Err(error) = sench_coder_base::storage::write_json(&path, &payload) {
+            sench_coder_base::logging::warn(&format!(
                 "Failed to persist Cursor model catalog {}: {}",
                 path.display(),
                 error
@@ -515,7 +515,7 @@ impl CursorCliProvider {
         let multiplexer = ToolResultMultiplexer::new();
         let (result_tx, result_rx) = mpsc::channel::<NativeToolResult>(64);
         let provider = Self {
-            client: jcode_provider_core::shared_http_client(),
+            client: sench_coder_provider_core::shared_http_client(),
             model: Arc::new(RwLock::new(model)),
             fetched_models: Arc::new(RwLock::new(Vec::new())),
             fast: Arc::new(RwLock::new(None)),
@@ -557,7 +557,7 @@ impl Provider for CursorCliProvider {
                 .ok_or_else(|| anyhow::anyhow!("canonical payload is missing prompt"))?,
         );
         let system_value = payload.get("system").filter(|value| !value.is_null());
-        jcode_provider_core::fingerprint::log_provider_canonical_input(
+        sench_coder_provider_core::fingerprint::log_provider_canonical_input(
             "cursor",
             &model,
             "cursor_cli_prompt",
@@ -573,7 +573,7 @@ impl Provider for CursorCliProvider {
         );
         let client = self.client.clone();
         let resume_session_id = resume_session_id.map(str::to_string);
-        let (tx, rx) = mpsc::channel::<Result<jcode_message_types::StreamEvent>>(100);
+        let (tx, rx) = mpsc::channel::<Result<sench_coder_message_types::StreamEvent>>(100);
         let stream_uuid = uuid::Uuid::new_v4().to_string();
         let (tool_result_tx, tool_result_rx) = mpsc::channel::<NativeToolResult>(16);
         let stream_guard = self.multiplexer.register(&stream_uuid, tool_result_tx);
@@ -630,7 +630,7 @@ impl Provider for CursorCliProvider {
     fn set_model(&self, model: &str) -> Result<()> {
         // See `strip_own_model_prefix`: `--provider cursor` routes through this
         // runtime directly, so session restore hands it `cursor:<model>`.
-        let trimmed = jcode_provider_core::strip_own_model_prefix(model, "cursor:");
+        let trimmed = sench_coder_provider_core::strip_own_model_prefix(model, "cursor:");
         if trimmed.is_empty() {
             anyhow::bail!("Cursor model cannot be empty");
         }
@@ -658,10 +658,10 @@ impl Provider for CursorCliProvider {
         merge_cursor_models(&dynamic, &self.model())
     }
 
-    fn model_routes(&self) -> Vec<jcode_provider_core::ModelRoute> {
+    fn model_routes(&self) -> Vec<sench_coder_provider_core::ModelRoute> {
         self.available_models_display()
             .into_iter()
-            .map(|model| jcode_provider_core::ModelRoute {
+            .map(|model| sench_coder_provider_core::ModelRoute {
                 model,
                 provider: "Cursor".to_string(),
                 api_method: "cursor".to_string(),
@@ -707,7 +707,7 @@ impl Provider for CursorCliProvider {
         match fetched {
             Ok(models) => {
                 if !models.is_empty() {
-                    jcode_base::logging::info(&format!(
+                    sench_coder_base::logging::info(&format!(
                         "Discovered Cursor models: {}",
                         models.join(", ")
                     ));
@@ -719,7 +719,7 @@ impl Provider for CursorCliProvider {
                 }
             }
             Err(err) => {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "Cursor model catalog refresh failed; keeping fallback list: {}",
                     err
                 ));
@@ -927,7 +927,7 @@ mod catalog_persistence_tests {
 #[cfg(test)]
 mod canonical_input_tests {
     use super::*;
-    use jcode_provider_core::fingerprint::stable_hash_json;
+    use sench_coder_provider_core::fingerprint::stable_hash_json;
 
     #[test]
     fn borrowed_cursor_fingerprint_matches_legacy_payload() {

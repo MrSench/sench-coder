@@ -65,7 +65,7 @@ pub async fn run() -> Result<()> {
     // updated launcher in logs, and keep re-offering the same update (#1626).
     logging::info(&format!(
         "jcode starting (version={}, exe={})",
-        jcode_build_meta::version(),
+        sench_coder_build_meta::version(),
         std::env::current_exe()
             .map(|path| path.display().to_string())
             .unwrap_or_else(|_| "unknown".to_string())
@@ -221,30 +221,30 @@ fn is_telemetry_subcommand_invocation(
 pub fn register_external_provider_runtimes() {
     crate::provider::external::register_external_provider(
         crate::provider::external::GROK_BUILD_RUNTIME,
-        || std::sync::Arc::new(jcode_provider_grok_build_runtime::GrokBuildProvider::new()),
+        || std::sync::Arc::new(sench_coder_provider_grok_build_runtime::GrokBuildProvider::new()),
     );
     crate::provider::external::register_external_provider(
         crate::provider::external::GEMINI_RUNTIME,
-        || std::sync::Arc::new(jcode_provider_gemini_runtime::GeminiProvider::new()),
+        || std::sync::Arc::new(sench_coder_provider_gemini_runtime::GeminiProvider::new()),
     );
     crate::provider::external::register_external_provider(
         crate::provider::external::CURSOR_RUNTIME,
-        || std::sync::Arc::new(jcode_provider_cursor_runtime::CursorCliProvider::new()),
+        || std::sync::Arc::new(sench_coder_provider_cursor_runtime::CursorCliProvider::new()),
     );
     crate::provider::external::register_external_provider(
         crate::provider::external::ANTIGRAVITY_RUNTIME,
-        || std::sync::Arc::new(jcode_provider_antigravity_runtime::AntigravityProvider::new()),
+        || std::sync::Arc::new(sench_coder_provider_antigravity_runtime::AntigravityProvider::new()),
     );
     crate::provider::external::register_external_provider(
         crate::provider::external::ANTHROPIC_RUNTIME,
-        || std::sync::Arc::new(jcode_provider_anthropic_runtime::AnthropicProvider::new()),
+        || std::sync::Arc::new(sench_coder_provider_anthropic_runtime::AnthropicProvider::new()),
     );
     // OpenRouter serves several identities (aggregator, pinned API-key
     // runtime, direct OpenAI-compatible profiles, named config profiles)
     // through one concrete type, so it registers a parameterized factory.
     crate::provider::external::register_openrouter_factory(|spec| {
         use crate::provider::external::OpenRouterRuntimeSpec;
-        use jcode_provider_openrouter_runtime::OpenRouterProvider;
+        use sench_coder_provider_openrouter_runtime::OpenRouterProvider;
         let provider: std::sync::Arc<dyn crate::provider::Provider> = match spec {
             OpenRouterRuntimeSpec::Default => std::sync::Arc::new(OpenRouterProvider::new()?),
             OpenRouterRuntimeSpec::OpenRouterApiKey => {
@@ -260,10 +260,10 @@ pub fn register_external_provider_runtimes() {
         Ok(provider)
     });
     crate::provider::external::register_profile_catalog_refresh(
-        jcode_provider_openrouter_runtime::maybe_schedule_openai_compatible_profile_catalog_refresh,
+        sench_coder_provider_openrouter_runtime::maybe_schedule_openai_compatible_profile_catalog_refresh,
     );
     crate::provider::external::register_standard_openrouter_catalog_refresh(
-        jcode_provider_openrouter_runtime::maybe_schedule_standard_openrouter_catalog_refresh,
+        sench_coder_provider_openrouter_runtime::maybe_schedule_standard_openrouter_catalog_refresh,
     );
     // API-backed OpenAI routes use Codex/platform credentials. The runtime is
     // still registered without them so browser-backed ChatGPT models remain
@@ -272,8 +272,8 @@ pub fn register_external_provider_runtimes() {
         crate::provider::external::OPENAI_RUNTIME,
         || {
             let provider = match crate::auth::codex::load_credentials() {
-                Ok(credentials) => jcode_provider_openai_runtime::OpenAIProvider::new(credentials),
-                Err(_) => jcode_provider_openai_runtime::OpenAIProvider::new_browser_only(),
+                Ok(credentials) => sench_coder_provider_openai_runtime::OpenAIProvider::new(credentials),
+                Err(_) => sench_coder_provider_openai_runtime::OpenAIProvider::new_browser_only(),
             };
             Some(std::sync::Arc::new(provider) as std::sync::Arc<dyn crate::provider::Provider>)
         },
@@ -286,7 +286,7 @@ pub fn register_external_provider_runtimes() {
         crate::provider::external::COPILOT_RUNTIME,
         || {
             let provider = std::sync::Arc::new(
-                jcode_provider_copilot_runtime::CopilotApiProvider::new().ok()?,
+                sench_coder_provider_copilot_runtime::CopilotApiProvider::new().ok()?,
             );
             let eager_tier_detection = std::env::var("JCODE_NON_INTERACTIVE").is_err();
             if eager_tier_detection && tokio::runtime::Handle::try_current().is_ok() {
@@ -487,7 +487,7 @@ fn source_update_check_status(result: anyhow::Result<Option<bool>>) -> crate::bu
 
     match result {
         Ok(Some(true)) => UpdateStatus::Available {
-            current: jcode_build_meta::version().to_string(),
+            current: sench_coder_build_meta::version().to_string(),
             latest: "latest source".to_string(),
         },
         Ok(Some(false)) => UpdateStatus::UpToDate,
@@ -573,7 +573,7 @@ mod tests {
         else {
             panic!("a source update must remain available");
         };
-        assert_eq!(current, jcode_build_meta::version());
+        assert_eq!(current, sench_coder_build_meta::version());
         assert_eq!(latest, "latest source");
     }
 

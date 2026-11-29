@@ -66,10 +66,10 @@ pub(super) fn load_pi_session_stub(path: &Path) -> Result<Option<SessionInfo>> {
         .get("cwd")
         .and_then(|v| v.as_str())
         .map(|s| s.to_string());
-    let short_name = format!("pi {}", jcode_core::util::truncate_str(&session_id, 8));
+    let short_name = format!("pi {}", sench_coder_core::util::truncate_str(&session_id, 8));
     let title = format!(
         "Pi session {}",
-        jcode_core::util::truncate_str(&session_id, 8)
+        sench_coder_core::util::truncate_str(&session_id, 8)
     );
     let search_index = build_search_index(
         &format!("pi:{session_id}"),
@@ -228,11 +228,11 @@ pub(super) fn load_pi_session_info(path: &Path) -> Result<Option<(SessionInfo, S
         return Ok(None);
     }
 
-    let short_name = format!("pi {}", jcode_core::util::truncate_str(&session_id, 8));
+    let short_name = format!("pi {}", sench_coder_core::util::truncate_str(&session_id, 8));
     let title = title.unwrap_or_else(|| {
         format!(
             "Pi session {}",
-            jcode_core::util::truncate_str(&session_id, 8)
+            sench_coder_core::util::truncate_str(&session_id, 8)
         )
     });
     let search_index = build_classified_search_index(

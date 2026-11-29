@@ -3,7 +3,7 @@ use super::*;
 impl OpenAIProvider {
     pub(super) async fn prewarm_request(&self, tools: &[ToolDefinition], system: &str) {
         if self.oauth_account_label().is_some_and(|label| {
-            jcode_base::auth::codex::load_credentials_for_account(&label).is_err()
+            sench_coder_base::auth::codex::load_credentials_for_account(&label).is_err()
         }) {
             return;
         }

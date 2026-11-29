@@ -1,7 +1,7 @@
 //! Compact session age labels.
 
 use crate::config::ResumeTimeMode;
-use jcode_tui_session_picker::SessionInfo;
+use sench_coder_tui_session_picker::SessionInfo;
 
 /// Timestamp Resume shows and sorts by, per `display.resume_time`.
 pub(crate) fn session_resume_time(session: &SessionInfo) -> chrono::DateTime<chrono::Utc> {

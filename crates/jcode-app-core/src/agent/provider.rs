@@ -72,7 +72,7 @@ impl Agent {
             .session
             .route_api_method
             .as_deref()
-            .and_then(jcode_provider_core::oauth_account_label)
+            .and_then(sench_coder_provider_core::oauth_account_label)
             .is_some_and(|selected| selected != label)
         {
             logging::warn(
@@ -97,7 +97,7 @@ impl Agent {
 
     pub(super) fn record_failed_account_route(&mut self, error: &str) {
         self.sync_bound_account_route();
-        if !jcode_provider_core::classify_failover_error_message(error)
+        if !sench_coder_provider_core::classify_failover_error_message(error)
             .should_mark_provider_unavailable()
         {
             return;
@@ -122,13 +122,13 @@ impl Agent {
         ) {
             (
                 "openai" | "claude",
-                Some(jcode_provider_core::ResolvedCredential::Oauth),
+                Some(sench_coder_provider_core::ResolvedCredential::Oauth),
                 Some(label),
             ) => (provider, Some(label)),
-            ("openai", Some(jcode_provider_core::ResolvedCredential::ApiKey), _) => {
+            ("openai", Some(sench_coder_provider_core::ResolvedCredential::ApiKey), _) => {
                 ("openai-api", None)
             }
-            ("claude", Some(jcode_provider_core::ResolvedCredential::ApiKey), _) => {
+            ("claude", Some(sench_coder_provider_core::ResolvedCredential::ApiKey), _) => {
                 ("anthropic-api", None)
             }
             ("openai" | "claude", _, _) => return,
@@ -159,8 +159,8 @@ impl Agent {
         }
     }
 
-    pub fn model_catalog_snapshot(&self) -> jcode_provider_core::ModelCatalogSnapshot {
-        jcode_provider_core::ModelCatalogSnapshot::new(
+    pub fn model_catalog_snapshot(&self) -> sench_coder_provider_core::ModelCatalogSnapshot {
+        sench_coder_provider_core::ModelCatalogSnapshot::new(
             Some(self.provider_name()),
             Some(self.provider_model()),
             self.available_models_display(),
@@ -312,7 +312,7 @@ impl Agent {
             .session
             .route_api_method
             .as_deref()
-            .is_some_and(|method| jcode_provider_core::oauth_account_label(method).is_some())
+            .is_some_and(|method| sench_coder_provider_core::oauth_account_label(method).is_some())
         {
             self.session.route_api_method = None;
         }
@@ -455,7 +455,7 @@ impl Agent {
     /// the provider distinguishes OAuth (subscription) from API key (cost).
     /// Resolved authoritatively here so remote clients can render billing/usage
     /// without re-deriving it from the provider name.
-    pub fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
+    pub fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
         self.provider.active_resolved_credential()
     }
 

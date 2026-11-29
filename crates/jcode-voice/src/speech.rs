@@ -68,7 +68,7 @@ impl PlaybackTrace {
     pub fn mark(&self, _stage: &'static str, _held_ms: u128) {}
     #[cfg(feature = "desktop-config")]
     pub fn mark(&self, stage: &'static str, held_ms: u128) {
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "JARVIS_PLAYBACK session={} utterance={} stage={stage} monotonic_ms={} held_ms={held_ms}",
             self.session,
             self.utterance,

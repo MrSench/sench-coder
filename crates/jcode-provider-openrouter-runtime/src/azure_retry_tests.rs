@@ -186,7 +186,7 @@ fn azure_permanent_structured_failure_is_not_retried_and_keeps_hint() {
         .expect("must surface error");
     assert!(error.to_string().contains("invalid_request_error"));
     assert!(!retryable_stream_failure(&error));
-    let remaining = jcode_provider_core::retry_after::retry_after_from_error(&error)
+    let remaining = sench_coder_provider_core::retry_after::retry_after_from_error(&error)
         .expect("retry hint retained through typed wrapper");
     assert!(remaining <= Duration::from_secs(7) && remaining > Duration::from_secs(5));
 }
@@ -220,7 +220,7 @@ fn azure_unknown_failure_does_not_inherit_stream_error_retry_heuristic() {
     let error = azure_response_failure("rate_limit_exceeded", Some(u64::MAX));
     assert!(retryable_stream_failure(&error));
     assert!(
-        jcode_provider_core::retry_after::retry_after_from_error(&error).unwrap()
-            <= jcode_provider_core::retry_after::MAX_RETRY_AFTER
+        sench_coder_provider_core::retry_after::retry_after_from_error(&error).unwrap()
+            <= sench_coder_provider_core::retry_after::MAX_RETRY_AFTER
     );
 }

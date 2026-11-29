@@ -1,4 +1,4 @@
-use jcode_message_types::{ContentBlock, Message, Role};
+use sench_coder_message_types::{ContentBlock, Message, Role};
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 
@@ -182,7 +182,7 @@ pub fn build_compaction_conversation_text(
         for block in &msg.content {
             match block {
                 ContentBlock::ProviderNative { provider, item } => {
-                    use jcode_message_types::provider_native;
+                    use sench_coder_message_types::provider_native;
                     let Some(display) = provider_native::provider_native_display(provider, item)
                     else {
                         continue;

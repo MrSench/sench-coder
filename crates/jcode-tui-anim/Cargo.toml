@@ -1,5 +1,5 @@
 [package]
-name = "jcode-tui-anim"
+name = "sench-coder-tui-anim"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -12,7 +12,7 @@ publish = false
 # changes.
 
 [lib]
-name = "jcode_tui_anim"
+name = "sench_coder_tui_anim"
 path = "src/lib.rs"
 
 [dependencies]

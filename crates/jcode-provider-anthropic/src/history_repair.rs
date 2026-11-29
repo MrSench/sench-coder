@@ -114,7 +114,7 @@ pub(crate) fn hoist_late_tool_results(messages: &[Message]) -> Vec<Message> {
     if late.is_empty() {
         return messages.to_vec();
     }
-    jcode_logging::warn(&format!(
+    sench_coder_logging::warn(&format!(
         "[anthropic] Moved {} late tool_result block(s) up to directly follow their tool_use",
         late.len()
     ));
@@ -368,7 +368,7 @@ pub(crate) fn rewrite_orphaned_tool_results(messages: &mut [ApiMessage]) {
     }
 
     if rewritten > 0 {
-        jcode_logging::warn(&format!(
+        sench_coder_logging::warn(&format!(
             "[anthropic] Rewrote {rewritten} orphaned tool_result(s) as text to prevent a 400"
         ));
     }
@@ -457,7 +457,7 @@ pub(crate) fn answer_unpaired_tool_uses(messages: &mut Vec<ApiMessage>) {
     }
 
     if injected > 0 {
-        jcode_logging::warn(&format!(
+        sench_coder_logging::warn(&format!(
             "[anthropic] Injected {injected} synthetic tool_result(s) for tool_use(s) whose \
              result was not in the next message, to prevent a 400"
         ));
@@ -490,7 +490,7 @@ pub(crate) fn repair_dangling_anthropic_server_tools(messages: &[Message]) -> Ve
             let ContentBlock::ProviderNative { provider, item } = block else {
                 continue;
             };
-            if provider != jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
+            if provider != sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
                 continue;
             }
             match item.get("type").and_then(Value::as_str) {
@@ -516,7 +516,7 @@ pub(crate) fn repair_dangling_anthropic_server_tools(messages: &[Message]) -> Ve
         let Some(ContentBlock::ProviderNative { provider, item }) = message.content.last() else {
             return None;
         };
-        if provider != jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
+        if provider != sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC {
             return None;
         }
         (item.get("type").and_then(Value::as_str) == Some("server_tool_use"))
@@ -536,7 +536,7 @@ pub(crate) fn repair_dangling_anthropic_server_tools(messages: &[Message]) -> Ve
             let keep = match block {
                 ContentBlock::ProviderNative { provider, item }
                     if provider
-                        == jcode_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC =>
+                        == sench_coder_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC =>
                 {
                     match item.get("type").and_then(Value::as_str) {
                         Some("server_tool_use") => item
@@ -621,7 +621,7 @@ pub(crate) fn dedupe_tool_uses(messages: &[Message]) -> Vec<Message> {
             })
         })
         .collect();
-    jcode_logging::warn(&format!(
+    sench_coder_logging::warn(&format!(
         "[anthropic] Dropped {dropped} repeated tool_use block(s); each tool_use id may appear only once"
     ));
     out
@@ -693,7 +693,7 @@ pub(crate) fn dedupe_tool_results(messages: &[Message]) -> Vec<Message> {
         .collect();
 
     if dropped.get() > 0 {
-        jcode_logging::warn(&format!(
+        sench_coder_logging::warn(&format!(
             "[anthropic] Dropped {} duplicate tool_result block(s); each tool_use_id may be \
              answered only once",
             dropped.get()

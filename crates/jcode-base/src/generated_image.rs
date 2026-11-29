@@ -60,7 +60,7 @@ impl GeneratedImagePanelInfo {
 
         Self {
             path: path.to_string(),
-            file_label: jcode_terminal_image::metadata::compact_path_label(path),
+            file_label: sench_coder_terminal_image::metadata::compact_path_label(path),
             metadata_path: metadata_path
                 .map(str::trim)
                 .filter(|value| !value.is_empty())
@@ -77,7 +77,7 @@ impl GeneratedImagePanelInfo {
         let mut title = format!("Image · {}", self.file_label);
         if let Some((width, height)) = self.dimensions {
             title.push_str(" · ");
-            title.push_str(&jcode_terminal_image::metadata::format_dimensions(
+            title.push_str(&sench_coder_terminal_image::metadata::format_dimensions(
                 width, height,
             ));
         }
@@ -87,15 +87,15 @@ impl GeneratedImagePanelInfo {
     fn summary_parts(&self) -> Vec<String> {
         let mut parts = Vec::new();
         if let Some((width, height)) = self.dimensions {
-            parts.push(jcode_terminal_image::metadata::format_dimensions(
+            parts.push(sench_coder_terminal_image::metadata::format_dimensions(
                 width, height,
             ));
         }
-        parts.push(jcode_terminal_image::metadata::compact_image_format(
+        parts.push(sench_coder_terminal_image::metadata::compact_image_format(
             &self.output_format,
         ));
         if let Some(byte_count) = self.byte_count {
-            parts.push(jcode_terminal_image::metadata::format_byte_count(
+            parts.push(sench_coder_terminal_image::metadata::format_byte_count(
                 byte_count,
             ));
         }
@@ -137,22 +137,22 @@ impl GeneratedImagePanelInfo {
         markdown.push_str("## Details\n\n");
         markdown.push_str(&format!("- File: {}\n", markdown_code(&self.path)));
         if let Some((width, height)) = self.dimensions {
-            let mut dimensions = jcode_terminal_image::metadata::format_dimensions(width, height);
-            if let Some(ratio) = jcode_terminal_image::metadata::aspect_ratio(width, height) {
+            let mut dimensions = sench_coder_terminal_image::metadata::format_dimensions(width, height);
+            if let Some(ratio) = sench_coder_terminal_image::metadata::aspect_ratio(width, height) {
                 dimensions.push_str(&format!(" ({ratio})"));
             }
             markdown.push_str(&format!("- Dimensions: {}\n", markdown_code(&dimensions)));
         }
         markdown.push_str(&format!(
             "- Format: {}\n",
-            markdown_code(&jcode_terminal_image::metadata::compact_image_format(
+            markdown_code(&sench_coder_terminal_image::metadata::compact_image_format(
                 &self.output_format,
             ))
         ));
         if let Some(byte_count) = self.byte_count {
             markdown.push_str(&format!(
                 "- Bytes: {}\n",
-                markdown_code(&jcode_terminal_image::metadata::format_byte_count(
+                markdown_code(&sench_coder_terminal_image::metadata::format_byte_count(
                     byte_count
                 ))
             ));

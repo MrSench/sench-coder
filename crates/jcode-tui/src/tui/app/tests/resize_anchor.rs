@@ -244,12 +244,12 @@ fn a_pending_prepend_does_not_block_a_resize_capture() {
 /// The message owning the row at the top of the viewport.
 fn top_message_hash() -> Option<u64> {
     let frame = crate::tui::ui::last_chat_frame()?;
-    match jcode_tui_messages::content_pos_at_row(
+    match sench_coder_tui_messages::content_pos_at_row(
         &frame,
         crate::tui::ui::last_resolved_chat_scroll(),
     )? {
-        jcode_tui_messages::ContentPos::Message(anchor) => Some(anchor.msg_hash),
-        jcode_tui_messages::ContentPos::Section { .. } => None,
+        sench_coder_tui_messages::ContentPos::Message(anchor) => Some(anchor.msg_hash),
+        sench_coder_tui_messages::ContentPos::Section { .. } => None,
     }
 }
 
@@ -409,7 +409,7 @@ fn resize_keeps_a_reader_parked_in_live_output_on_the_same_text() {
         frame
             .sections
             .iter()
-            .find(|section| section.kind == jcode_tui_messages::PreparedSectionKind::Streaming)
+            .find(|section| section.kind == sench_coder_tui_messages::PreparedSectionKind::Streaming)
             .map(|section| section.line_start)
             .expect("streaming section")
     };

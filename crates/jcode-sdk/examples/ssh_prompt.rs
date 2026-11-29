@@ -1,7 +1,7 @@
 //! Create a session over SSH, send one prompt, print the reply.
 //! Usage: ssh_prompt <host> <user> <identity> <known_hosts> [prompt]
-use jcode_harness_api::ApiEvent;
-use jcode_sdk::{JcodeClient, SshConnectOptions};
+use sench_coder_harness_api::ApiEvent;
+use sench_coder_sdk::{JcodeClient, SshConnectOptions};
 use std::time::Duration;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

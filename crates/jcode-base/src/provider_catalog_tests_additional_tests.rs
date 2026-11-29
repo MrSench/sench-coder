@@ -62,7 +62,7 @@ fn conifer_context_limits_match_public_catalog_snapshot() {
         );
         assert_eq!(
             openai_compatible_profile_context_limit("openrouter", model),
-            jcode_provider_core::models::open_weight_family_context_limit(model),
+            sench_coder_provider_core::models::open_weight_family_context_limit(model),
             "Conifer metadata must not leak into other profiles: {model}"
         );
     }
@@ -72,7 +72,7 @@ fn conifer_context_limits_match_public_catalog_snapshot() {
     );
     assert_eq!(
         openai_compatible_profile_context_limit("conifer", "kimi-k3"),
-        jcode_provider_core::models::open_weight_family_context_limit("kimi-k3"),
+        sench_coder_provider_core::models::open_weight_family_context_limit("kimi-k3"),
         "existing shared family fallback must remain intact"
     );
 }

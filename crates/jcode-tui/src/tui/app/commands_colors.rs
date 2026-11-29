@@ -4,11 +4,11 @@
 //! `~/.jcode/config.toml`. This command is the interactive front end for that:
 //! it lists the roles with their current values, sets them, resets them, and
 //! (the part that makes tuning tractable) scores the resulting palette with
-//! [`jcode_tui_style::harmony`] so a user gets specific, actionable feedback
+//! [`sench_coder_tui_style::harmony`] so a user gets specific, actionable feedback
 //! instead of trial and error.
 
 use super::{App, DisplayMessage};
-use jcode_tui_style::palette::{ALL_ROLES, Palette, Role, parse_hex, to_hex};
+use sench_coder_tui_style::palette::{ALL_ROLES, Palette, Role, parse_hex, to_hex};
 
 const USAGE: &str = "Usage:\n  \
     /colors                       List every configurable color role\n  \
@@ -84,7 +84,7 @@ fn list_colors(app: &mut App) {
 /// Readability is only meaningful relative to the real terminal background, so
 /// follow the detected light/dark theme rather than assuming black.
 fn active_background() -> (u8, u8, u8) {
-    if jcode_tui_style::is_light_theme() {
+    if sench_coder_tui_style::is_light_theme() {
         (255, 255, 255)
     } else {
         (18, 18, 18)
@@ -93,7 +93,7 @@ fn active_background() -> (u8, u8, u8) {
 
 fn show_harmony(app: &mut App) {
     let background = active_background();
-    let report = jcode_tui_style::analyze_harmony(&configured_palette(), background);
+    let report = sench_coder_tui_style::analyze_harmony(&configured_palette(), background);
 
     let mut lines = vec![
         format!(
@@ -159,8 +159,8 @@ fn generate_palette(app: &mut App, seed: Option<&str>) {
     };
 
     let background = active_background();
-    let generated = jcode_tui_style::harmony::generate_from_seed(seed_rgb, background);
-    let report = jcode_tui_style::analyze_harmony(&generated, background);
+    let generated = sench_coder_tui_style::harmony::generate_from_seed(seed_rgb, background);
+    let report = sench_coder_tui_style::analyze_harmony(&generated, background);
 
     let result = persist(|colors| {
         colors.clear();
@@ -258,7 +258,7 @@ fn persist(
 
 fn harmony_delta_line() -> String {
     let background = active_background();
-    let report = jcode_tui_style::analyze_harmony(&configured_palette(), background);
+    let report = sench_coder_tui_style::analyze_harmony(&configured_palette(), background);
     format!(
         "Palette harmony is now {}/100 ({}). Run /colors harmony for details.",
         report.score,

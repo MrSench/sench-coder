@@ -9,8 +9,8 @@
 //! counts are what belongs in the checked-in default.
 
 use super::TestState;
-use jcode_tui_messages::DisplayMessage;
-use jcode_tui_style::palette::role_for_rendered;
+use sench_coder_tui_messages::DisplayMessage;
+use sench_coder_tui_style::palette::role_for_rendered;
 use ratatui::style::Color;
 use std::collections::BTreeMap;
 
@@ -25,7 +25,7 @@ fn measure() -> (RoleAreas, RoleAdjacency) {
     // detects 256-color and quantizes every cell, which pushed most colors
     // out of their role's family radius and left the adjacency graph nearly
     // empty (4 edges instead of the required 5+).
-    jcode_tui_style::color::pin_truecolor_for_tests();
+    sench_coder_tui_style::color::pin_truecolor_for_tests();
     let mut area: BTreeMap<&'static str, u32> = BTreeMap::new();
     let mut touches: BTreeMap<(&'static str, &'static str), u32> = BTreeMap::new();
 

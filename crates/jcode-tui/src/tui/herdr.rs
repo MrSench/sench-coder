@@ -329,7 +329,7 @@ fn resume_argv_for_session(
         }
     }
     argv.extend(["--resume".to_string(), session_id.to_string()]);
-    if get(jcode_selfdev_types::CLIENT_SELFDEV_ENV).is_some() {
+    if get(sench_coder_selfdev_types::CLIENT_SELFDEV_ENV).is_some() {
         argv.push("self-dev".to_string());
     }
     valid_resume_argv(&argv).then_some(argv)
@@ -503,7 +503,7 @@ mod tests {
         let vars: std::collections::HashMap<&str, &str> = [
             ("JCODE_SSH_REMOTE", "devbox"),
             ("JCODE_SSH_WORKING_DIR", "/srv/repo"),
-            (jcode_selfdev_types::CLIENT_SELFDEV_ENV, "1"),
+            (sench_coder_selfdev_types::CLIENT_SELFDEV_ENV, "1"),
         ]
         .into_iter()
         .collect();

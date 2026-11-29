@@ -974,7 +974,7 @@ fn test_info_widget_remote_openai_uses_remote_provider_for_usage_and_context() {
     app.is_remote = true;
     app.remote_provider_name = Some("OpenAI".to_string());
     app.remote_provider_model = Some("gpt-5.4".to_string());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
     app.update_context_limit_for_model("gpt-5.4", None);
 
     let data = crate::tui::TuiState::info_widget_data(&app);
@@ -1083,7 +1083,7 @@ fn test_info_widget_remote_anthropic_api_key_shows_cost_based_usage() {
     app.is_remote = true;
     app.remote_provider_name = Some("Claude".to_string());
     app.remote_provider_model = Some("claude-sonnet-4-20250514".to_string());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
     app.token_accounting.total_input_tokens = 12_000;
     app.token_accounting.total_output_tokens = 3_400;
 
@@ -1105,7 +1105,7 @@ fn test_info_widget_remote_anthropic_api_key_shows_cost_based_usage() {
 
     // OAuth subscription keeps subscription bars; the server now reports the
     // resolved credential directly, so the widget reflects AnthropicOAuth.
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
     let data = crate::tui::TuiState::info_widget_data(&app);
     assert_eq!(
         data.auth_method,
@@ -1126,7 +1126,7 @@ fn test_info_widget_remote_openai_billing_follows_resolved_credential() {
     app.token_accounting.total_input_tokens = 12_000;
     app.token_accounting.total_output_tokens = 3_400;
 
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
     let data = crate::tui::TuiState::info_widget_data(&app);
     assert_eq!(
         data.auth_method,
@@ -1140,7 +1140,7 @@ fn test_info_widget_remote_openai_billing_follows_resolved_credential() {
     assert_eq!(usage.input_tokens, 12_000);
     assert_eq!(usage.output_tokens, 3_400);
 
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
     let data = crate::tui::TuiState::info_widget_data(&app);
     assert_eq!(
         data.auth_method,
@@ -1402,7 +1402,7 @@ fn test_remote_anthropic_api_key_accrues_cost_from_token_usage() {
     app.is_remote = true;
     app.remote_provider_name = Some("Claude".to_string());
     app.remote_provider_model = Some("claude-sonnet-4-6".to_string());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
     crate::provider::anthropic::set_cache_ttl_1h(true);
 
     // One completed call with split-accounting cache telemetry.
@@ -1434,7 +1434,7 @@ fn test_remote_anthropic_api_key_accrues_cost_from_token_usage() {
     oauth_app.is_remote = true;
     oauth_app.remote_provider_name = Some("Claude".to_string());
     oauth_app.remote_provider_model = Some("claude-sonnet-4-6".to_string());
-    oauth_app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    oauth_app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
     oauth_app.handle_server_event(
         crate::protocol::ServerEvent::TokenUsage {
             effective_budget: None,
@@ -1461,7 +1461,7 @@ fn test_resumed_session_seeds_cost_from_history_token_totals() {
     app.is_remote = true;
     app.remote_provider_name = Some("Claude".to_string());
     app.remote_provider_model = Some("claude-sonnet-4-6".to_string());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
     crate::provider::anthropic::set_cache_ttl_1h(true);
 
     let totals = crate::protocol::TokenUsageTotals {
@@ -1496,7 +1496,7 @@ fn test_resumed_session_seeds_cost_from_history_token_totals() {
     oauth_app.is_remote = true;
     oauth_app.remote_provider_name = Some("Claude".to_string());
     oauth_app.remote_provider_model = Some("claude-sonnet-4-6".to_string());
-    oauth_app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    oauth_app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
     oauth_app.seed_cost_from_history_totals(&totals);
     assert_eq!(oauth_app.cost.total_cost, 0.0);
 }
@@ -1514,7 +1514,7 @@ fn test_remote_fast_mode_tier_bills_premium_rates_and_reprices_on_toggle() {
     app.is_remote = true;
     app.remote_provider_name = Some("Claude".to_string());
     app.remote_provider_model = Some("claude-opus-4-6".to_string());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::ApiKey);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::ApiKey);
 
     // Each TokenUsage below simulates a separate completed API call, so reset
     // the per-call usage bookkeeping between them (a real session does this at
@@ -2207,7 +2207,7 @@ fn test_rejected_refresh_token_stops_all_automatic_resends_immediately() {
                 app.remote_provider_name = Some("Claude".to_string());
                 app.remote_provider_model = Some("claude-sonnet-4".to_string());
                 app.remote_resolved_credential =
-                    Some(jcode_provider_core::ResolvedCredential::Oauth);
+                    Some(sench_coder_provider_core::ResolvedCredential::Oauth);
                 app.remote_model_options = vec![
                     claude_oauth_route("claude-sonnet-4"),
                     claude_oauth_route("claude-opus-4"),
@@ -2367,7 +2367,7 @@ fn test_remote_model_changed_updates_resolved_credential() {
 
     app.is_remote = true;
     app.remote_provider_name = Some("Claude".to_string());
-    app.remote_resolved_credential = Some(jcode_provider_core::ResolvedCredential::Oauth);
+    app.remote_resolved_credential = Some(sench_coder_provider_core::ResolvedCredential::Oauth);
 
     app.handle_server_event(
         crate::protocol::ServerEvent::ModelChanged {
@@ -2378,7 +2378,7 @@ fn test_remote_model_changed_updates_resolved_credential() {
             error: None,
             provider_oauth_email: None,
             provider_oauth_account_label: None,
-            resolved_credential: Some(jcode_provider_core::ResolvedCredential::ApiKey),
+            resolved_credential: Some(sench_coder_provider_core::ResolvedCredential::ApiKey),
             reasoning_effort: None,
         },
         &mut remote,
@@ -2386,7 +2386,7 @@ fn test_remote_model_changed_updates_resolved_credential() {
 
     assert_eq!(
         app.remote_resolved_credential,
-        Some(jcode_provider_core::ResolvedCredential::ApiKey)
+        Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
     );
     let data = crate::tui::TuiState::info_widget_data(&app);
     assert_eq!(

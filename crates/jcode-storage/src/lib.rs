@@ -156,7 +156,7 @@ fn ensure_private_runtime_dir(path: &Path) {
     let _ = std::fs::create_dir_all(path);
     #[cfg(unix)]
     {
-        let _ = jcode_core::fs::set_directory_permissions_owner_only(path);
+        let _ = sench_coder_core::fs::set_directory_permissions_owner_only(path);
     }
 }
 
@@ -294,14 +294,14 @@ pub fn harden_user_config_permissions() {
         if let Some(config_dir) = dirs::config_dir() {
             let jcode_config_dir = config_dir.join("jcode");
             if jcode_config_dir.exists() {
-                let _ = jcode_core::fs::set_directory_permissions_owner_only(&jcode_config_dir);
+                let _ = sench_coder_core::fs::set_directory_permissions_owner_only(&jcode_config_dir);
             }
         }
 
         if let Ok(jcode_home) = jcode_dir()
             && jcode_home.exists()
         {
-            let _ = jcode_core::fs::set_directory_permissions_owner_only(&jcode_home);
+            let _ = sench_coder_core::fs::set_directory_permissions_owner_only(&jcode_home);
         }
     }
 }
@@ -320,10 +320,10 @@ pub fn harden_secret_file_permissions(path: &Path) {
     #[cfg(not(windows))]
     {
         if let Some(parent) = path.parent() {
-            let _ = jcode_core::fs::set_directory_permissions_owner_only(parent);
+            let _ = sench_coder_core::fs::set_directory_permissions_owner_only(parent);
         }
         if path.exists() {
-            let _ = jcode_core::fs::set_permissions_owner_only(path);
+            let _ = sench_coder_core::fs::set_permissions_owner_only(path);
         }
     }
 }
@@ -402,13 +402,13 @@ fn run_windows_hardening_worker() {
 
         let mut directory_results = Vec::with_capacity(directories.len());
         for path in &directories {
-            let succeeded = jcode_core::fs::set_directory_permissions_owner_only(path).is_ok();
+            let succeeded = sench_coder_core::fs::set_directory_permissions_owner_only(path).is_ok();
             directory_results.push((path.clone(), succeeded));
         }
         let mut file_results = Vec::with_capacity(files.len());
         for path in &files {
             let succeeded =
-                !path.exists() || jcode_core::fs::set_permissions_owner_only(path).is_ok();
+                !path.exists() || sench_coder_core::fs::set_permissions_owner_only(path).is_ok();
             file_results.push((path.clone(), succeeded));
         }
 
@@ -483,7 +483,7 @@ pub fn validate_external_auth_file(path: &Path) -> Result<PathBuf> {
 pub fn ensure_dir(path: &Path) -> Result<()> {
     if !path.exists() {
         std::fs::create_dir_all(path)?;
-        jcode_core::fs::set_directory_permissions_owner_only(path)?;
+        sench_coder_core::fs::set_directory_permissions_owner_only(path)?;
     }
     Ok(())
 }
@@ -589,7 +589,7 @@ fn write_atomic_inner(
             // deferred on Windows. Harden the container before any secret
             // bytes are created so a permissive inherited ACL is never
             // published, even briefly.
-            jcode_core::fs::set_directory_permissions_owner_only(parent)?;
+            sench_coder_core::fs::set_directory_permissions_owner_only(parent)?;
         }
     }
 
@@ -600,7 +600,7 @@ fn write_atomic_inner(
     let result = (|| -> Result<()> {
         let file = std::fs::File::create(&tmp_path)?;
         if secret {
-            jcode_core::fs::set_permissions_owner_only(&tmp_path)?;
+            sench_coder_core::fs::set_permissions_owner_only(&tmp_path)?;
         }
         let mut writer = std::io::BufWriter::new(file);
         write(&mut writer)?;
@@ -615,7 +615,7 @@ fn write_atomic_inner(
         if path.exists() {
             let bak_path = path.with_extension("bak");
             if secret {
-                jcode_core::fs::set_permissions_owner_only(path)?;
+                sench_coder_core::fs::set_permissions_owner_only(path)?;
             }
             // Preserve the previous version as .bak without ever leaving the
             // primary path missing. On Unix, rename(tmp, path) atomically
@@ -639,13 +639,13 @@ fn write_atomic_inner(
                 let _ = std::fs::rename(path, &bak_path);
             }
             if secret && bak_path.exists() {
-                jcode_core::fs::set_permissions_owner_only(&bak_path)?;
+                sench_coder_core::fs::set_permissions_owner_only(&bak_path)?;
             }
         }
 
         std::fs::rename(&tmp_path, path)?;
         if secret {
-            jcode_core::fs::set_permissions_owner_only(path)?;
+            sench_coder_core::fs::set_permissions_owner_only(path)?;
         }
 
         #[cfg(unix)]

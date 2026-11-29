@@ -472,7 +472,7 @@ impl<S> DeflateStream<S> {
                     let b0 = self.write_in[frame.start] | 0x40;
                     write_frame_header(&mut self.write_out, b0, header.mask, compressed.len());
                     self.write_out.extend_from_slice(&compressed);
-                    jcode_logging::info(&format!(
+                    sench_coder_logging::info(&format!(
                         "request_compression: websocket permessage-deflate raw={}B wire={}B encode={}ms",
                         payload.len(),
                         compressed.len(),

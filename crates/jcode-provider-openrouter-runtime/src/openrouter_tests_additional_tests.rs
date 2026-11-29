@@ -68,7 +68,7 @@ fn named_openai_compatible_provider_sets_catalog_cache_namespace() {
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     let _key = EnvVarGuard::set("TEST_NAMED_COMPAT_KEY", "test-key");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://llm.example.com/v1".to_string(),
         api_key_env: Some("TEST_NAMED_COMPAT_KEY".to_string()),
         model_catalog: true,
@@ -91,12 +91,12 @@ fn named_openai_compatible_provider_exposes_static_models_as_routes() {
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     let _key = EnvVarGuard::set("TEST_NAMED_COMPAT_KEY", "test-key");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://llm.example.com/v1".to_string(),
         api_key_env: Some("TEST_NAMED_COMPAT_KEY".to_string()),
         model_catalog: true,
         default_model: Some("glm-51-nvfp4".to_string()),
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "glm-51-nvfp4".to_string(),
             ..Default::default()
         }],

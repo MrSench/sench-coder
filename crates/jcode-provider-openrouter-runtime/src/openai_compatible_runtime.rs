@@ -2,7 +2,7 @@ use super::*;
 
 impl OpenRouterProvider {
     pub fn new_openai_compatible_profile_runtime(
-        profile: jcode_base::provider_catalog::OpenAiCompatibleProfile,
+        profile: sench_coder_base::provider_catalog::OpenAiCompatibleProfile,
     ) -> Result<Self> {
         let resolved = resolve_openai_compatible_profile(profile);
         let api_base = normalize_api_base(&resolved.api_base).ok_or_else(|| {
@@ -13,7 +13,7 @@ impl OpenRouterProvider {
             )
         })?;
         if profile.id == "muse-subscription" {
-            jcode_base::auth::muse::ensure_enabled()?;
+            sench_coder_base::auth::muse::ensure_enabled()?;
         }
         let resolver_profile = resolved.clone();
         let auth: AuthResolver = Arc::new(move || {
@@ -32,7 +32,7 @@ impl OpenRouterProvider {
                                 "Muse subscription login unavailable. Run `jcode login --provider muse-subscription`. No pay-as-you-go key fallback was attempted."
                             );
                         }
-                        let path = jcode_base::storage::app_config_dir()
+                        let path = sench_coder_base::storage::app_config_dir()
                             .map(|dir| dir.join(&resolver_profile.env_file).display().to_string())
                             .unwrap_or_else(|_| resolver_profile.env_file.clone());
                         anyhow::bail!(
@@ -56,7 +56,7 @@ impl OpenRouterProvider {
             .unwrap_or_else(|| DEFAULT_MODEL.to_string());
 
         Ok(Self {
-            client: jcode_provider_core::shared_http_client(),
+            client: sench_coder_provider_core::shared_http_client(),
             model: Arc::new(RwLock::new(model)),
             reasoning_effort: Arc::new(RwLock::new(Self::initial_reasoning_effort(
                 None,

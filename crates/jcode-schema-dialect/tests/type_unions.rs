@@ -1,4 +1,4 @@
-use jcode_schema_dialect::{dialect::apply, registry};
+use sench_coder_schema_dialect::{dialect::apply, registry};
 use serde_json::json;
 
 #[test]

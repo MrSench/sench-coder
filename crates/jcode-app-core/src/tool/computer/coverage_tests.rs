@@ -7,7 +7,7 @@
 //! effect. The goal is to prove no action panics or silently misbehaves.
 
 use super::*;
-use jcode_tool_core::{ToolContext, ToolExecutionMode};
+use sench_coder_tool_core::{ToolContext, ToolExecutionMode};
 
 fn ctx() -> ToolContext {
     ToolContext {

@@ -1,7 +1,7 @@
 //! Aggregate persisted provider calls, not rendered rows (tool-only calls may
 //! render no assistant row). Work over the full record even for a compacted view.
 use super::{ContentBlock, RenderedMessage, Role};
-use jcode_session_types::{ResponseStats, StoredMessage};
+use sench_coder_session_types::{ResponseStats, StoredMessage};
 
 fn is_user_prompt(message: &StoredMessage) -> bool {
     matches!(message.role, Role::User)
@@ -63,7 +63,7 @@ fn attach_turn(
         return;
     };
     let row = &mut rendered[row_index];
-    let sum = |field: fn(&jcode_session_types::StoredTokenUsage) -> Option<u64>| {
+    let sum = |field: fn(&sench_coder_session_types::StoredTokenUsage) -> Option<u64>| {
         assistants.iter().try_fold(0u64, |total, &i| {
             total.checked_add(field(messages[i].token_usage.as_ref()?)?)
         })
@@ -87,7 +87,7 @@ fn attach_turn(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jcode_session_types::StoredTokenUsage;
+    use sench_coder_session_types::StoredTokenUsage;
 
     fn text(role: Role, text: &str, usage: Option<StoredTokenUsage>) -> StoredMessage {
         StoredMessage {
@@ -179,7 +179,7 @@ mod tests {
             text(Role::User, "voice", None),
             text(Role::Assistant, "second", usage(20)),
         ];
-        messages[2].display_role = Some(jcode_session_types::StoredDisplayRole::JarvisUser);
+        messages[2].display_role = Some(sench_coder_session_types::StoredDisplayRole::JarvisUser);
         assert!(super::super::stored_message_is_user_turn(&messages[2]));
         let mut rows = vec![row(1), row(3)];
         attach(&messages, &mut rows);
@@ -253,7 +253,7 @@ mod tests {
     #[test]
     fn response_stats_internal_rows_do_not_split_and_overflow_is_unknown() {
         let mut internal = text(Role::User, "internal continuation", None);
-        internal.display_role = Some(jcode_session_types::StoredDisplayRole::System);
+        internal.display_role = Some(sench_coder_session_types::StoredDisplayRole::System);
         let messages = vec![
             text(Role::Assistant, "first", usage(u64::MAX)),
             internal,

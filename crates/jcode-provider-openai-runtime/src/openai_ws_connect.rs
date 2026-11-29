@@ -16,8 +16,8 @@ use std::sync::{Arc, OnceLock};
 use std::task::{Context as TaskContext, Poll};
 
 use anyhow::Result;
-use jcode_provider_core::request_compression::CompressionMode;
-use jcode_provider_core::ws_deflate::{DeflateStream, PERMESSAGE_DEFLATE_OFFER};
+use sench_coder_provider_core::request_compression::CompressionMode;
+use sench_coder_provider_core::ws_deflate::{DeflateStream, PERMESSAGE_DEFLATE_OFFER};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpStream;
 use tokio_rustls::client::TlsStream;
@@ -86,7 +86,7 @@ fn tls_config() -> Result<Arc<rustls::ClientConfig>> {
         .get_or_init(|| {
             let loaded = rustls_native_certs::load_native_certs();
             if !loaded.errors.is_empty() {
-                jcode_base::logging::warn(&format!(
+                sench_coder_base::logging::warn(&format!(
                     "openai websocket: native root certificate load errors: {:?}",
                     loaded.errors
                 ));
@@ -152,7 +152,7 @@ where
     let (ws, response) =
         tokio_tungstenite::client_async(request, DeflateStream::new(transport, mode)).await?;
     if ws.get_ref().deflate_negotiated() {
-        jcode_base::logging::info(&format!(
+        sench_coder_base::logging::info(&format!(
             "openai websocket: permessage-deflate negotiated with {host}"
         ));
     }
@@ -165,5 +165,5 @@ pub(crate) async fn connect_ws<R>(request: R) -> Result<(OpenAIWs, Response), Ws
 where
     R: IntoClientRequest + Unpin,
 {
-    connect_ws_with_mode(request, jcode_base::provider::request_compression_mode()).await
+    connect_ws_with_mode(request, sench_coder_base::provider::request_compression_mode()).await
 }

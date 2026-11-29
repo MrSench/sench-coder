@@ -1,11 +1,11 @@
 [package]
-name = "jcode-provider-anthropic-runtime"
+name = "sench-coder-provider-anthropic-runtime"
 version = "0.1.0"
 edition = "2024"
 description = "Direct Anthropic Messages API provider runtime (OAuth + API key, SSE streaming) for jcode, kept downstream of jcode-base so provider edits do not rebuild the app spine"
 
 [lib]
-name = "jcode_provider_anthropic_runtime"
+name = "sench_coder_provider_anthropic_runtime"
 path = "src/lib.rs"
 
 [dependencies]
@@ -17,10 +17,10 @@ futures = "0.3"
 # features (embeddings/bedrock). Runtime crates must not re-enable them via
 # feature unification, or --no-default-features release targets (e.g. Windows
 # ARM64, which cannot build tract-linalg asm) break.
-jcode-base = { path = "../jcode-base", default-features = false }
-jcode-message-types = { path = "../jcode-message-types" }
-jcode-provider-anthropic = { path = "../jcode-provider-anthropic" }
-jcode-provider-core = { path = "../jcode-provider-core" }
+sench-coder-base = { path = "../jcode-base", default-features = false }
+sench-coder-message-types = { path = "../jcode-message-types" }
+sench-coder-provider-anthropic = { path = "../jcode-provider-anthropic" }
+sench-coder-provider-core = { path = "../jcode-provider-core" }
 reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "charset", "http2", "system-proxy", "rustls-tls", "rustls-tls-native-roots"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -30,5 +30,5 @@ uuid = { version = "1", features = ["v4", "v5"] }
 
 [dev-dependencies]
 # The migrated anthropic tests use jcode-base's test-env sandbox.
-jcode-base = { path = "../jcode-base", default-features = false, features = ["test-support"] }
+sench-coder-base = { path = "../jcode-base", default-features = false, features = ["test-support"] }
 tempfile = "3"

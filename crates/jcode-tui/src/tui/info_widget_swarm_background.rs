@@ -388,12 +388,12 @@ fn dock_activity(member: &SwarmMemberStatus) -> String {
     let detail = member.detail.as_deref().unwrap_or_default().trim();
     let is_message = detail.starts_with("DM from ") || detail.starts_with("Cross-swarm DM from ");
     if !dock_is_attention(&member.status) && !is_message {
-        if jcode_tui_render::swarm_gallery::is_active_status(&member.status)
+        if sench_coder_tui_render::swarm_gallery::is_active_status(&member.status)
             && let Some(age) = member.runtime.activity_age_secs.filter(|age| *age >= 120)
         {
             return format!(
                 "quiet {}",
-                jcode_tui_render::swarm_gallery::humanize_age(age)
+                sench_coder_tui_render::swarm_gallery::humanize_age(age)
             );
         }
         return member.status.replace('_', " ");
@@ -432,7 +432,7 @@ fn dock_member_label(member: &SwarmMemberStatus) -> String {
 }
 
 fn render_swarm_dock(info: &SwarmInfo, inner: Rect) -> Framed {
-    use jcode_tui_render::swarm_gallery::{humanize_age, status_accent, status_glyph};
+    use sench_coder_tui_render::swarm_gallery::{humanize_age, status_accent, status_glyph};
     let members = &info.managed_members;
     let width = inner.width as usize;
 
@@ -449,7 +449,7 @@ fn render_swarm_dock(info: &SwarmInfo, inner: Rect) -> Framed {
 
     let active = members
         .iter()
-        .filter(|m| jcode_tui_render::swarm_gallery::is_active_status(&m.status))
+        .filter(|m| sench_coder_tui_render::swarm_gallery::is_active_status(&m.status))
         .count();
     let attention = members
         .iter()

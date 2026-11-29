@@ -259,7 +259,7 @@ fn tool_call_markup_inside_structured_arguments_is_inert() {
     assert_eq!(starts, 1, "markup must not spawn extra tool calls");
     assert!(text.is_empty(), "markup must not leak into assistant text");
     assert_eq!(args, full_args);
-    let input = jcode_message_types::ToolCall::parse_streamed_input_to_object(&args);
+    let input = sench_coder_message_types::ToolCall::parse_streamed_input_to_object(&args);
     assert_eq!(input["content"], content);
 }
 

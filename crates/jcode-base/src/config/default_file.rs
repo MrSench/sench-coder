@@ -991,11 +991,11 @@ desktop_notifications = true
 	"##;
 
         // Substitute platform-specific defaults from the keybinding registry.
-        let p = jcode_config_types::KeybindingPlatform::current();
+        let p = sench_coder_config_types::KeybindingPlatform::current();
         let effort_increase =
-            jcode_config_types::default_binding("effort_increase", p).unwrap_or("alt+right");
+            sench_coder_config_types::default_binding("effort_increase", p).unwrap_or("alt+right");
         let effort_decrease =
-            jcode_config_types::default_binding("effort_decrease", p).unwrap_or("alt+left");
+            sench_coder_config_types::default_binding("effort_decrease", p).unwrap_or("alt+left");
         default_content
             .replace("@EFFORT_INCREASE@", effort_increase)
             .replace("@EFFORT_DECREASE@", effort_decrease)
@@ -1063,7 +1063,7 @@ mod tests {
         let exit: Config = toml::from_str("[session]\nhibernation_mode = \"exit\"\n").unwrap();
         assert_eq!(
             exit.session.hibernation_mode,
-            jcode_config_types::HibernationMode::Exit
+            sench_coder_config_types::HibernationMode::Exit
         );
     }
 
@@ -1109,7 +1109,7 @@ mod tests {
         );
         for (role, value) in &parsed.display.colors {
             assert!(
-                jcode_config_types::DisplayConfig::default()
+                sench_coder_config_types::DisplayConfig::default()
                     .colors
                     .is_empty(),
                 "colors should default to empty"

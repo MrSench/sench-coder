@@ -37,7 +37,7 @@ fn grok_subscription_discovers_models_in_its_own_cache_namespace() {
         provider.foreground_cache_namespace().as_deref(),
         Some("grok-build")
     );
-    provider.models_cache.blocking_write().models = vec![jcode_provider_openrouter::ModelInfo {
+    provider.models_cache.blocking_write().models = vec![sench_coder_provider_openrouter::ModelInfo {
         id: "grok-future-release".into(),
         context_length: Some(900_000),
         ..Default::default()
@@ -55,7 +55,7 @@ async fn static_only_named_profile_refresh_never_resolves_auth_or_fetches() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     let _key = EnvVarGuard::set("TEST_STATIC_ONLY_KEY", "test-key");
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "http://127.0.0.1:1/v1".to_string(),
         api_key_env: Some("TEST_STATIC_ONLY_KEY".to_string()),
         model_catalog: false,
@@ -80,12 +80,12 @@ fn named_profile_static_models_survive_live_catalog_refresh() {
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     let _key = EnvVarGuard::set("TEST_NAMED_MERGE_KEY", "test-key");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://llm.example.test/v1".to_string(),
         api_key_env: Some("TEST_NAMED_MERGE_KEY".to_string()),
         model_catalog: true,
         default_model: Some("my-custom-model".to_string()),
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "my-custom-model".to_string(),
             ..Default::default()
         }],
@@ -101,7 +101,7 @@ fn named_profile_static_models_survive_live_catalog_refresh() {
     // include the user's config-declared model.
     {
         let mut cache = provider.models_cache.blocking_write();
-        cache.models = vec![jcode_provider_openrouter::ModelInfo {
+        cache.models = vec![sench_coder_provider_openrouter::ModelInfo {
             id: "vendor-live-model".to_string(),
             name: "vendor live model".to_string(),
             context_length: Some(128_000),
@@ -129,7 +129,7 @@ fn builtin_profile_is_not_treated_as_user_named() {
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     let _key = EnvVarGuard::set("CEREBRAS_API_KEY", "test-key");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://api.cerebras.ai/v1".to_string(),
         api_key_env: Some("CEREBRAS_API_KEY".to_string()),
         model_catalog: true,
@@ -150,11 +150,11 @@ fn profile_shadowing_builtin_name_with_other_base_is_user_named() {
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     let _key = EnvVarGuard::set("TEST_SHADOW_KEY", "test-key");
 
-    let profile = jcode_base::config::NamedProviderConfig {
+    let profile = sench_coder_base::config::NamedProviderConfig {
         base_url: "https://proxy.internal.test/v1".to_string(),
         api_key_env: Some("TEST_SHADOW_KEY".to_string()),
         model_catalog: true,
-        models: vec![jcode_base::config::NamedProviderModelConfig {
+        models: vec![sench_coder_base::config::NamedProviderModelConfig {
             id: "shadowed-model".to_string(),
             ..Default::default()
         }],
@@ -197,7 +197,7 @@ id = "my-custom-model"
 context_window = 128000
 "#
     );
-    let profile: jcode_base::config::NamedProviderConfig =
+    let profile: sench_coder_base::config::NamedProviderConfig =
         toml::from_str(&toml_src).expect("config.toml profile should parse");
 
     let provider = OpenRouterProvider::new_named_openai_compatible("mylocal", &profile)
@@ -252,7 +252,7 @@ model_catalog = true
 default_model = "stealth/space-bunny-alpha"
 "#
     );
-    let profile: jcode_base::config::NamedProviderConfig =
+    let profile: sench_coder_base::config::NamedProviderConfig =
         toml::from_str(&toml_src).expect("config.toml profile should parse");
 
     let provider = OpenRouterProvider::new_named_openai_compatible("orvariant", &profile)
@@ -292,7 +292,7 @@ fn named_profiles_keep_distinct_disk_cache_namespaces() {
     let _namespace = EnvVarGuard::remove("JCODE_OPENROUTER_CACHE_NAMESPACE");
     let _key = EnvVarGuard::set("TEST_NS_KEY", "test-key");
 
-    let make_profile = |base_url: &str| jcode_base::config::NamedProviderConfig {
+    let make_profile = |base_url: &str| sench_coder_base::config::NamedProviderConfig {
         base_url: base_url.to_string(),
         api_key_env: Some("TEST_NS_KEY".to_string()),
         model_catalog: true,

@@ -5,7 +5,7 @@
 //! whether the current terminal can report the chord, and applies the fix when
 //! configuration can provide one.
 
-use jcode_tui_messages::DisplayMessage;
+use sench_coder_tui_messages::DisplayMessage;
 
 use super::App;
 use crate::tui::terminal_setup::{self, Applied};

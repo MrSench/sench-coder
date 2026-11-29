@@ -696,7 +696,7 @@ impl Sidecar {
                 None,
                 "claude",
                 model,
-                jcode_provider_core::nonempty_response_model(result.model.as_deref()),
+                sench_coder_provider_core::nonempty_response_model(result.model.as_deref()),
                 crate::telemetry::UsageSource::Sidecar,
                 crate::telemetry::ProviderUsage {
                     input_tokens: usage.input_tokens,
@@ -1136,15 +1136,15 @@ mod tests {
     #[test]
     fn sidecar_model_metadata_never_infers_configured_identity() {
         assert_eq!(
-            jcode_provider_core::nonempty_response_model(Some("served-snapshot")),
+            sench_coder_provider_core::nonempty_response_model(Some("served-snapshot")),
             Some("served-snapshot")
         );
         assert_eq!(
-            jcode_provider_core::nonempty_response_model(Some(" served-snapshot ")),
+            sench_coder_provider_core::nonempty_response_model(Some(" served-snapshot ")),
             Some("served-snapshot")
         );
         for reported in [None, Some(""), Some("  ")] {
-            assert_eq!(jcode_provider_core::nonempty_response_model(reported), None);
+            assert_eq!(sench_coder_provider_core::nonempty_response_model(reported), None);
         }
         for (body, expected) in [
             (
@@ -1402,7 +1402,7 @@ mod tests {
         ) -> Result<crate::provider::EventStream> {
             let reply = self.reply.clone();
             let stream = futures::stream::once(async move {
-                Ok(jcode_message_types::StreamEvent::TextDelta(reply))
+                Ok(sench_coder_message_types::StreamEvent::TextDelta(reply))
             });
             Ok(Box::pin(stream))
         }

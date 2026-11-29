@@ -1,6 +1,6 @@
 use super::{MigrationContext, binary_name};
 use anyhow::Result;
-use jcode_storage as storage;
+use sench_coder_storage as storage;
 use std::path::PathBuf;
 
 /// Get path to builds directory

@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
-use jcode_message_types::{ContentBlock, Message, Role, StreamEvent, ToolDefinition};
-use jcode_provider_core::EventStream;
+use sench_coder_message_types::{ContentBlock, Message, Role, StreamEvent, ToolDefinition};
+use sench_coder_provider_core::EventStream;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -96,7 +96,7 @@ impl ChatGptWebState {
             anyhow::bail!("ChatGPT web response consumer was closed before browser setup");
         }
 
-        let status = jcode_base::browser::ensure_browser_ready_noninteractive()
+        let status = sench_coder_base::browser::ensure_browser_ready_noninteractive()
             .await
             .context(
                 "ChatGPT web transport needs the Firefox Browser Agent Bridge. Run `jcode browser status`, start Firefox, and log in at chatgpt.com",
@@ -110,7 +110,7 @@ impl ChatGptWebState {
         let _turn_guard = self.turn_lock.lock().await;
         let (tab_id, fork_name) = open_chatgpt_tab().await?;
         let result = async {
-            send_phase(tx, jcode_message_types::ConnectionPhase::Authenticating).await?;
+            send_phase(tx, sench_coder_message_types::ConnectionPhase::Authenticating).await?;
 
             wait_for_editor(tab_id).await?;
             prepare_chatgpt_page(tab_id).await?;
@@ -119,7 +119,7 @@ impl ChatGptWebState {
                 anyhow::bail!("ChatGPT web response consumer was closed before submission");
             }
 
-            send_phase(tx, jcode_message_types::ConnectionPhase::SendingRequest).await?;
+            send_phase(tx, sench_coder_message_types::ConnectionPhase::SendingRequest).await?;
             if tx.is_closed() {
                 anyhow::bail!("ChatGPT web response consumer was closed before submission");
             }
@@ -131,7 +131,7 @@ impl ChatGptWebState {
             .await
             .context("Failed to submit the prompt in ChatGPT")?;
 
-            send_phase(tx, jcode_message_types::ConnectionPhase::WaitingForResponse).await?;
+            send_phase(tx, sench_coder_message_types::ConnectionPhase::WaitingForResponse).await?;
 
             poll_for_response(tab_id, tx).await
         }
@@ -152,7 +152,7 @@ impl ChatGptWebState {
 
 async fn send_phase(
     tx: &mpsc::Sender<Result<StreamEvent>>,
-    phase: jcode_message_types::ConnectionPhase,
+    phase: sench_coder_message_types::ConnectionPhase,
 ) -> Result<()> {
     tx.send(Ok(StreamEvent::ConnectionPhase { phase }))
         .await
@@ -482,7 +482,7 @@ return { text, busy, terminal, alert, model: message ? message.dataset.messageMo
         }
 
         if !text.is_empty() && !streaming_emitted {
-            send_phase(tx, jcode_message_types::ConnectionPhase::Streaming).await?;
+            send_phase(tx, sench_coder_message_types::ConnectionPhase::Streaming).await?;
             streaming_emitted = true;
         }
 
@@ -754,7 +754,7 @@ fn take_evaluation_result(mut output: Value) -> Result<Value> {
 }
 
 async fn bridge_command(action: &str, params: Value) -> Result<Value> {
-    let binary = jcode_base::browser::browser_binary_path();
+    let binary = sench_coder_base::browser::browser_binary_path();
     if !binary.exists() {
         anyhow::bail!(
             "Browser bridge binary is not installed. Run `jcode browser setup` once, then log in at chatgpt.com in Firefox"

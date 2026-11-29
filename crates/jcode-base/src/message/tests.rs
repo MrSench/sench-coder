@@ -155,13 +155,13 @@ fn generated_image_rendered_image_uses_inline_tool_anchor() {
     assert_eq!(image.label.as_deref(), image_path.to_str());
     assert_eq!(
         image.source,
-        jcode_session_types::RenderedImageSource::ToolResult {
+        sench_coder_session_types::RenderedImageSource::ToolResult {
             tool_name: GENERATED_IMAGE_TOOL_NAME.to_string(),
         }
     );
     assert_eq!(
         image.anchor,
-        Some(jcode_session_types::RenderedImageAnchor::ToolCall {
+        Some(sench_coder_session_types::RenderedImageAnchor::ToolCall {
             id: "image_call_123".to_string(),
         })
     );
@@ -1001,7 +1001,7 @@ fn reasoning_trace_serde_round_trip() {
 #[test]
 fn format_background_task_stalled_markdown_renders_tail_and_guidance() {
     let rendered =
-        format_background_task_stalled_markdown(&jcode_background_types::BackgroundTaskStalled {
+        format_background_task_stalled_markdown(&sench_coder_background_types::BackgroundTaskStalled {
             elapsed_review: false,
             task_id: "stall01".to_string(),
             tool_name: "bash".to_string(),
@@ -1027,7 +1027,7 @@ fn format_background_task_stalled_markdown_renders_tail_and_guidance() {
 #[test]
 fn format_background_task_stalled_markdown_handles_empty_tail() {
     let rendered =
-        format_background_task_stalled_markdown(&jcode_background_types::BackgroundTaskStalled {
+        format_background_task_stalled_markdown(&sench_coder_background_types::BackgroundTaskStalled {
             elapsed_review: false,
             task_id: "stall02".to_string(),
             tool_name: "bash".to_string(),
@@ -1050,7 +1050,7 @@ fn format_background_task_stalled_markdown_handles_empty_tail() {
 #[test]
 fn elapsed_review_reports_runtime_without_claiming_silence() {
     let message =
-        format_background_task_stalled_markdown(&jcode_background_types::BackgroundTaskStalled {
+        format_background_task_stalled_markdown(&sench_coder_background_types::BackgroundTaskStalled {
             elapsed_review: true,
             task_id: "active".into(),
             tool_name: "bash".into(),

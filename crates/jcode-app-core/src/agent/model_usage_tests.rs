@@ -56,8 +56,8 @@ impl Provider for UsageProvider {
     fn model_routes(&self) -> Vec<crate::provider::ModelRoute> {
         Self::routes()
     }
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        Some(jcode_provider_core::ResolvedCredential::ApiKey)
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
     }
     fn fork(&self) -> Arc<dyn Provider> {
         Arc::new(self.clone())

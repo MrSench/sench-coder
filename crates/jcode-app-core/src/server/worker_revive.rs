@@ -14,7 +14,7 @@ use super::{
 };
 use crate::agent::Agent;
 use crate::provider::Provider;
-use jcode_agent_runtime::InterruptSignal;
+use sench_coder_agent_runtime::InterruptSignal;
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 use tokio::sync::{Mutex, OnceCell, RwLock};

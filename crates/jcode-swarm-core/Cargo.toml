@@ -1,9 +1,9 @@
 [package]
-name = "jcode-swarm-core"
+name = "sench-coder-swarm-core"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [dependencies]
-jcode-plan = { path = "../jcode-plan" }
+sench-coder-plan = { path = "../jcode-plan" }
 serde = { version = "1", features = ["derive"] }

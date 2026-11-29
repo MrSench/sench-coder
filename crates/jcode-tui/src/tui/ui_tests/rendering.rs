@@ -283,7 +283,7 @@ fn test_render_channel_and_shared_context_as_compact_agent_rows() {
 #[test]
 fn test_render_file_activity_as_collapsible_compact_row() {
     crate::tui::markdown::set_center_code_blocks(false);
-    let content = jcode_tui_messages::encode_collapsible_swarm_content(
+    let content = sench_coder_tui_messages::encode_collapsible_swarm_content(
         "src/auth.rs · modified",
         "```text\n-old\n+new\n```",
     );
@@ -401,8 +401,8 @@ Modified via apply_patch
         "collapsed row must not dump the diff: {collapsed:?}"
     );
 
-    let expanded_content = jcode_tui_messages::toggle_collapsible_swarm_content(
-        &jcode_tui_messages::collapse_long_swarm_content(&msg.content),
+    let expanded_content = sench_coder_tui_messages::toggle_collapsible_swarm_content(
+        &sench_coder_tui_messages::collapse_long_swarm_content(&msg.content),
     )
     .expect("toggle");
     let msg = DisplayMessage::swarm("File activity · rose", expanded_content);
@@ -716,9 +716,9 @@ fn test_light_theme_adapted_frame_has_readable_contrast() {
     terminal
         .draw(|frame| {
             crate::tui::ui::draw(frame, &state);
-            jcode_tui_style::theme_mode::adapt_buffer(
+            sench_coder_tui_style::theme_mode::adapt_buffer(
                 frame.buffer_mut(),
-                jcode_tui_style::ThemeMode::Light,
+                sench_coder_tui_style::ThemeMode::Light,
             );
         })
         .expect("draw");
@@ -793,18 +793,18 @@ fn test_configured_palette_recolors_a_real_rendered_frame() {
     struct Restore;
     impl Drop for Restore {
         fn drop(&mut self) {
-            jcode_tui_style::set_palette(jcode_tui_style::Palette::default());
+            sench_coder_tui_style::set_palette(sench_coder_tui_style::Palette::default());
         }
     }
     let _restore = Restore;
 
-    jcode_tui_style::set_palette(jcode_tui_style::Palette::default());
+    sench_coder_tui_style::set_palette(sench_coder_tui_style::Palette::default());
     let baseline = render();
 
     // Recolor the user role to a color nothing in the default palette is near.
-    let mut palette = jcode_tui_style::Palette::default();
-    palette.set(jcode_tui_style::Role::User, (250, 40, 200));
-    jcode_tui_style::set_palette(palette);
+    let mut palette = sench_coder_tui_style::Palette::default();
+    palette.set(sench_coder_tui_style::Role::User, (250, 40, 200));
+    sench_coder_tui_style::set_palette(palette);
     let configured = render();
 
     assert_ne!(
@@ -837,7 +837,7 @@ fn test_configured_palette_recolors_a_real_rendered_frame() {
 
     // And the default palette must render identically to no palette at all,
     // which is what keeps existing users' terminals looking the same.
-    jcode_tui_style::set_palette(jcode_tui_style::Palette::default());
+    sench_coder_tui_style::set_palette(sench_coder_tui_style::Palette::default());
     assert_eq!(
         baseline,
         render(),

@@ -284,11 +284,11 @@ fn compact_dm_assistant_breaks_group_matches_full_prepare() {
 #[test]
 fn compact_dm_expanded_message_excluded_from_group_matches_full_prepare() {
     let _guard = viewport_snapshot_test_lock();
-    let collapsed = jcode_tui_messages::encode_collapsible_swarm_content(
+    let collapsed = sench_coder_tui_messages::encode_collapsible_swarm_content(
         "expanded summary",
         "Visible expanded DM body",
     );
-    let expanded = jcode_tui_messages::toggle_collapsible_swarm_content(&collapsed).unwrap();
+    let expanded = sench_coder_tui_messages::toggle_collapsible_swarm_content(&collapsed).unwrap();
     let before = vec![
         dm("fox", "hidden left"),
         dm("cow", &collapsed),

@@ -30,12 +30,12 @@ mod swarm_metadata;
 
 pub use client::{FrameError, HarnessClient, read_frame, write_frame};
 pub use events::*;
-pub use jcode_applet_types;
-pub use jcode_session_types::TurnStopReason;
-pub use jcode_side_panel_types::{
+pub use sench_coder_applet_types;
+pub use sench_coder_session_types::TurnStopReason;
+pub use sench_coder_side_panel_types::{
     SidePanelPage, SidePanelPageFormat, SidePanelPageSource, SidePanelSnapshot,
 };
-pub use jcode_usage_types::{ModelUsage, compare_model_usage};
+pub use sench_coder_usage_types::{ModelUsage, compare_model_usage};
 pub use requests::*;
 pub use sockets::{api_socket_path, legacy_socket_path, runtime_dir};
 pub use swarm_metadata::{

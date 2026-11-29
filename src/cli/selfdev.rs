@@ -9,8 +9,8 @@ use crate::{build, logging, session, startup_profile};
 use super::output;
 use super::provider_init::ProviderChoice;
 
-pub use jcode_selfdev_types::CLIENT_SELFDEV_ENV;
-pub use jcode_selfdev_types::client_selfdev_requested;
+pub use sench_coder_selfdev_types::CLIENT_SELFDEV_ENV;
+pub use sench_coder_selfdev_types::client_selfdev_requested;
 
 const JCODE_REPO_URL: &str = "https://github.com/1jehuang/jcode.git";
 

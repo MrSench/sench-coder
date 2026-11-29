@@ -1,5 +1,5 @@
 [package]
-name = "jcode-sdk"
+name = "sench-coder-sdk"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -7,11 +7,11 @@ description = "Rust SDK for the jcode harness API: connect, drive sessions, stre
 
 [dependencies]
 anyhow = "1"
-jcode-harness-api = { path = "../jcode-harness-api" }
-jcode-applet-types = { path = "../jcode-applet-types" }
-jcode-todo-policy = { path = "../jcode-todo-policy" }
-jcode-provider-metadata = { path = "../jcode-provider-metadata" }
-jcode-transport = { path = "../jcode-transport" }
+sench-coder-harness-api = { path = "../jcode-harness-api" }
+sench-coder-applet-types = { path = "../jcode-applet-types" }
+sench-coder-todo-policy = { path = "../jcode-todo-policy" }
+sench-coder-provider-metadata = { path = "../jcode-provider-metadata" }
+sench-coder-transport = { path = "../jcode-transport" }
 jsonschema = { version = "0.49.3", default-features = false }
 libc = "0.2"
 serde = { version = "1", features = ["derive"] }
@@ -22,7 +22,7 @@ url = "2"
 uuid = { version = "1", features = ["v4"] }
 # Jcode Cloud control plane (feature `cloud`).
 ureq = { version = "3", features = ["json"], optional = true }
-jcode-logging = { path = "../jcode-logging", optional = true }
+sench-coder-logging = { path = "../jcode-logging", optional = true }
 # In-process SSH (feature `ssh-native`), for platforms without an `ssh` binary.
 # Keep RSA disabled: native SSH generates Ed25519 keys and uses pinned host keys.
 # russh 0.65 migrates the elliptic-curve stack to patched crypto-bigint 0.7.
@@ -33,7 +33,7 @@ tokio = { version = "1", features = ["rt", "sync", "time", "net", "io-util", "ma
 [features]
 default = []
 # Account sign-in (email code, browser/device flow) and host wake/provision.
-cloud = ["dep:ureq", "dep:jcode-logging"]
+cloud = ["dep:ureq", "dep:sench-coder-logging"]
 # Pure-Rust SSH transport with pinned host keys; also enables `cloud::connect`.
 ssh-native = ["cloud", "dep:russh", "dep:rand", "dep:tokio"]
 

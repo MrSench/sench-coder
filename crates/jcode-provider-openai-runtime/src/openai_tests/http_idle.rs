@@ -1,13 +1,13 @@
 // Real HTTP/SSE regressions: the server deliberately keeps its body open.
 async fn http_transport_idle_case(heartbeats: bool, complete: bool) {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    let _env_lock = jcode_base::storage::lock_test_env();
+    let _env_lock = sench_coder_base::storage::lock_test_env();
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let _base = EnvVarGuard::set("JCODE_OPENAI_API_BASE", &format!("http://{addr}/v1"));
     let _idle = EnvVarGuard::set("JCODE_STREAM_IDLE_TIMEOUT_SECS", "1");
-    jcode_base::config::invalidate_config_cache();
+    sench_coder_base::config::invalidate_config_cache();
     let (release_tx, release_rx) = tokio::sync::oneshot::channel::<()>();
     let server = tokio::spawn(async move {
         let (mut tcp, _) = listener.accept().await.unwrap();

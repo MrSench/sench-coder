@@ -35,7 +35,7 @@ use debug::DebugTrace;
 use futures::StreamExt;
 pub(crate) use helpers::effort_display_label;
 use helpers::*;
-use jcode_tui_messages::DisplayMessage;
+use sench_coder_tui_messages::DisplayMessage;
 use ratatui::DefaultTerminal;
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -714,7 +714,7 @@ pub(super) struct PendingResizeAnchor {
     /// Where the reader was, in content coordinates. A message, or a row in a
     /// section with no message boundaries (live streaming output, retained
     /// reasoning, the header).
-    pub target: jcode_tui_messages::ContentPos,
+    pub target: sench_coder_tui_messages::ContentPos,
     /// Viewport width the anchor was captured at; the frame that resolves it
     /// is laid out at a different one.
     pub captured_width: u16,
@@ -988,7 +988,7 @@ pub struct App {
     /// history. Holds the reading position in content coordinates (which
     /// message, which row inside it) captured against the pre-resize geometry,
     /// and is resolved against each new frame until the renderer reports that
-    /// it applied it. See `jcode_tui_messages::anchor`.
+    /// it applied it. See `sench_coder_tui_messages::anchor`.
     pending_resize_anchor: Option<PendingResizeAnchor>,
     input: String,
     reset_hint_seen: RefCell<Option<(String, Instant)>>,
@@ -1354,7 +1354,7 @@ pub struct App {
     /// provider has no OAuth-vs-API-key distinction. Lets the info widget choose
     /// subscription vs cost-based usage display for remote sessions without
     /// re-deriving it from the provider name.
-    remote_resolved_credential: Option<jcode_provider_core::ResolvedCredential>,
+    remote_resolved_credential: Option<sench_coder_provider_core::ResolvedCredential>,
     remote_provider_oauth_email: Option<crate::protocol::ProviderOAuthEmail>,
     /// Daemon-selected saved account identity, independent of telemetry/email sharing.
     remote_provider_oauth_account_label: Option<String>,
@@ -1467,7 +1467,7 @@ pub struct App {
     // Current session ID (from server in remote mode)
     remote_session_id: Option<String>,
     cloud_environment: cloud_environment::CloudEnvironment,
-    jarvis_speech: Option<jcode_voice::speech::SpeechPlayer>,
+    jarvis_speech: Option<sench_coder_voice::speech::SpeechPlayer>,
     jarvis_listener: jarvis_listen::AlwaysListening,
     // All sessions on the server (remote mode only)
     remote_sessions: Vec<String>,
@@ -2707,7 +2707,7 @@ impl App {
             return Some(label.to_string());
         }
         let method = self.current_route_api_method()?;
-        jcode_provider_core::oauth_account_label(&method).map(str::to_string)
+        sench_coder_provider_core::oauth_account_label(&method).map(str::to_string)
     }
 
     fn kv_cache_provider_model(&self) -> String {

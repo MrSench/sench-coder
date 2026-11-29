@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
-use jcode_message_types::ToolCall;
-use jcode_session_types::SessionStatus;
+use sench_coder_message_types::ToolCall;
+use sench_coder_session_types::SessionStatus;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -28,9 +28,9 @@ impl SessionSource {
 
 // `ResumeTarget` is pure data and now lives in `jcode-session-types` so the
 // foundation/import layer can use it without depending on this UI crate. It is
-// re-exported here so existing `jcode_tui_session_picker::ResumeTarget` paths
+// re-exported here so existing `sench_coder_tui_session_picker::ResumeTarget` paths
 // keep working.
-pub use jcode_session_types::ResumeTarget;
+pub use sench_coder_session_types::ResumeTarget;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]

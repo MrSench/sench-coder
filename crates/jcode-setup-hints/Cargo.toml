@@ -1,22 +1,22 @@
 [package]
-name = "jcode-setup-hints"
+name = "sench-coder-setup-hints"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [lib]
-name = "jcode_setup_hints"
+name = "sench_coder_setup_hints"
 path = "src/lib.rs"
 
 [dependencies]
 anyhow = "1"
 dirs = "5"
-jcode-build-meta = { path = "../jcode-build-meta" }
-jcode-config-types = { path = "../jcode-config-types" }
-jcode-core = { path = "../jcode-core" }
-jcode-logging = { path = "../jcode-logging" }
-jcode-storage = { path = "../jcode-storage" }
-jcode-terminal-launch = { path = "../jcode-terminal-launch" }
+sench-coder-build-meta = { path = "../jcode-build-meta" }
+sench-coder-config-types = { path = "../jcode-config-types" }
+sench-coder-core = { path = "../jcode-core" }
+sench-coder-logging = { path = "../jcode-logging" }
+sench-coder-storage = { path = "../jcode-storage" }
+sench-coder-terminal-launch = { path = "../jcode-terminal-launch" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.8"

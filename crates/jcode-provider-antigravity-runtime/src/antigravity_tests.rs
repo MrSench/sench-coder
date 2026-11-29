@@ -1,21 +1,21 @@
 use super::*;
 use chrono::Utc;
-use jcode_provider_antigravity::{
+use sench_coder_provider_antigravity::{
     FetchAvailableModelsResponse, parse_fetch_available_models_response,
 };
-use jcode_provider_core::Provider;
+use sench_coder_provider_core::Provider;
 use tokio_stream::StreamExt;
 
 #[test]
 fn malformed_credentials_report_catalog_failure_without_losing_models() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let previous = std::env::var_os("JCODE_HOME");
-    jcode_base::env::set_var("JCODE_HOME", home.path());
+    sench_coder_base::env::set_var("JCODE_HOME", home.path());
     // An existing malformed credential file must fail before any network or
     // fallback to credentials from a locally installed third-party client.
     std::fs::write(
-        jcode_base::auth::antigravity::tokens_path().unwrap(),
+        sench_coder_base::auth::antigravity::tokens_path().unwrap(),
         "not-json",
     )
     .unwrap();
@@ -31,8 +31,8 @@ fn malformed_credentials_report_catalog_failure_without_losing_models() {
         result
     });
     match previous {
-        Some(value) => jcode_base::env::set_var("JCODE_HOME", value),
-        None => jcode_base::env::remove_var("JCODE_HOME"),
+        Some(value) => sench_coder_base::env::set_var("JCODE_HOME", value),
+        None => sench_coder_base::env::remove_var("JCODE_HOME"),
     }
     assert!(result.is_err());
 }
@@ -112,7 +112,7 @@ fn context_window_prefers_remapped_model_catalog_limit() {
 
 #[test]
 fn antigravity_usage_counts_cached_prompt_once_and_includes_tool_prompts() {
-    let usage: jcode_provider_gemini::GeminiUsageMetadata =
+    let usage: sench_coder_provider_gemini::GeminiUsageMetadata =
         serde_json::from_value(serde_json::json!({
             "promptTokenCount": 110_000,
             "cachedContentTokenCount": 90_000,
@@ -121,7 +121,7 @@ fn antigravity_usage_counts_cached_prompt_once_and_includes_tool_prompts() {
             "thoughtsTokenCount": 1_000
         }))
         .unwrap();
-    let observed = jcode_base::compaction::effective_context_tokens_from_usage(
+    let observed = sench_coder_base::compaction::effective_context_tokens_from_usage(
         "antigravity",
         usage.input_token_count().unwrap(),
         usage.cached_content_token_count,
@@ -228,13 +228,13 @@ fn available_models_display_includes_dynamic_cache_and_current_override() {
 
 #[test]
 fn available_models_display_seeds_from_persisted_catalog() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let temp = tempfile::TempDir::new().expect("temp dir");
     let previous = std::env::var_os("JCODE_HOME");
-    jcode_base::env::set_var("JCODE_HOME", temp.path());
+    sench_coder_base::env::set_var("JCODE_HOME", temp.path());
 
-    let path = jcode_base::provider::antigravity::persisted_catalog_path().expect("catalog path");
-    jcode_base::storage::write_json(
+    let path = sench_coder_base::provider::antigravity::persisted_catalog_path().expect("catalog path");
+    sench_coder_base::storage::write_json(
         &path,
         &PersistedCatalog {
             models: vec![CatalogModel {
@@ -268,9 +268,9 @@ fn available_models_display_seeds_from_persisted_catalog() {
     );
 
     if let Some(previous) = previous {
-        jcode_base::env::set_var("JCODE_HOME", previous);
+        sench_coder_base::env::set_var("JCODE_HOME", previous);
     } else {
-        jcode_base::env::remove_var("JCODE_HOME");
+        sench_coder_base::env::remove_var("JCODE_HOME");
     }
 }
 
@@ -439,7 +439,7 @@ fn resolve_model_for_request_default_falls_back_to_any_catalog_model_without_gem
 
 #[tokio::test]
 async fn complete_uses_native_https_transport_not_cli_subprocess() {
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let provider = AntigravityProvider::new();
     let mut stream = provider
         .complete(&[], &[], "say hello", None)
@@ -634,7 +634,7 @@ fn antigravity_gemini_uses_the_same_dialect_as_the_native_gemini_provider() {
     // Byte-identical to what the native Gemini provider would send.
     assert_eq!(
         out,
-        jcode_provider_gemini::gemini_compatible_schema(&schema),
+        sench_coder_provider_gemini::gemini_compatible_schema(&schema),
         "the two Gemini routes must not drift apart"
     );
 
@@ -786,16 +786,16 @@ fn pseudo_tool_call_turn_only_matches_the_recovery_marker_as_a_call() {
         .expect("decode response")
     };
 
-    assert!(jcode_provider_antigravity::is_pseudo_tool_call_turn(
+    assert!(sench_coder_provider_antigravity::is_pseudo_tool_call_turn(
         &response("  [previous tool call] todo({\"todos\":[]})")
     ));
-    assert!(!jcode_provider_antigravity::is_pseudo_tool_call_turn(
+    assert!(!sench_coder_provider_antigravity::is_pseudo_tool_call_turn(
         &response("I saw [previous tool call] todo({}) in the transcript")
     ));
-    assert!(!jcode_provider_antigravity::is_pseudo_tool_call_turn(
+    assert!(!sench_coder_provider_antigravity::is_pseudo_tool_call_turn(
         &response("[previous tool call] was only a history marker")
     ));
-    assert!(!jcode_provider_antigravity::is_pseudo_tool_call_turn(
+    assert!(!sench_coder_provider_antigravity::is_pseudo_tool_call_turn(
         &response("ordinary answer")
     ));
 }
@@ -985,11 +985,11 @@ fn write_test_antigravity_tokens() {
 #[test]
 fn antigravity_streams_gemini_thoughts_live_over_sse() {
     use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let prev_home = std::env::var_os("JCODE_HOME");
-    let prev_endpoint = std::env::var_os(jcode_provider_antigravity::ENDPOINT_ENV);
-    jcode_base::env::set_var("JCODE_HOME", home.path());
+    let prev_endpoint = std::env::var_os(sench_coder_provider_antigravity::ENDPOINT_ENV);
+    sench_coder_base::env::set_var("JCODE_HOME", home.path());
     write_test_antigravity_tokens();
 
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -999,7 +999,7 @@ fn antigravity_streams_gemini_thoughts_live_over_sse() {
     let outcome = runtime.block_on(async {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let endpoint = format!("http://{}", listener.local_addr().unwrap());
-        jcode_base::env::set_var(jcode_provider_antigravity::ENDPOINT_ENV, &endpoint);
+        sench_coder_base::env::set_var(sench_coder_provider_antigravity::ENDPOINT_ENV, &endpoint);
 
         let (release_chunk2_tx, release_chunk2_rx) = tokio::sync::oneshot::channel::<()>();
         let server = tokio::spawn(async move {
@@ -1114,12 +1114,12 @@ fn antigravity_streams_gemini_thoughts_live_over_sse() {
     });
 
     match prev_home {
-        Some(value) => jcode_base::env::set_var("JCODE_HOME", value),
-        None => jcode_base::env::remove_var("JCODE_HOME"),
+        Some(value) => sench_coder_base::env::set_var("JCODE_HOME", value),
+        None => sench_coder_base::env::remove_var("JCODE_HOME"),
     }
     match prev_endpoint {
-        Some(value) => jcode_base::env::set_var(jcode_provider_antigravity::ENDPOINT_ENV, value),
-        None => jcode_base::env::remove_var(jcode_provider_antigravity::ENDPOINT_ENV),
+        Some(value) => sench_coder_base::env::set_var(sench_coder_provider_antigravity::ENDPOINT_ENV, value),
+        None => sench_coder_base::env::remove_var(sench_coder_provider_antigravity::ENDPOINT_ENV),
     }
 
     assert!(outcome.0, "expected ThinkingStart");
@@ -1134,11 +1134,11 @@ fn antigravity_streams_gemini_thoughts_live_over_sse() {
 #[test]
 fn antigravity_retries_malformed_function_call_after_thought_only_turn() {
     use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
-    let _guard = jcode_base::storage::lock_test_env();
+    let _guard = sench_coder_base::storage::lock_test_env();
     let home = tempfile::tempdir().unwrap();
     let prev_home = std::env::var_os("JCODE_HOME");
-    let prev_endpoint = std::env::var_os(jcode_provider_antigravity::ENDPOINT_ENV);
-    jcode_base::env::set_var("JCODE_HOME", home.path());
+    let prev_endpoint = std::env::var_os(sench_coder_provider_antigravity::ENDPOINT_ENV);
+    sench_coder_base::env::set_var("JCODE_HOME", home.path());
     write_test_antigravity_tokens();
 
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -1148,7 +1148,7 @@ fn antigravity_retries_malformed_function_call_after_thought_only_turn() {
     let tool_names = runtime.block_on(async {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let endpoint = format!("http://{}", listener.local_addr().unwrap());
-        jcode_base::env::set_var(jcode_provider_antigravity::ENDPOINT_ENV, &endpoint);
+        sench_coder_base::env::set_var(sench_coder_provider_antigravity::ENDPOINT_ENV, &endpoint);
 
         let server = tokio::spawn(async move {
             for attempt in 0..2 {
@@ -1229,12 +1229,12 @@ fn antigravity_retries_malformed_function_call_after_thought_only_turn() {
     });
 
     match prev_home {
-        Some(value) => jcode_base::env::set_var("JCODE_HOME", value),
-        None => jcode_base::env::remove_var("JCODE_HOME"),
+        Some(value) => sench_coder_base::env::set_var("JCODE_HOME", value),
+        None => sench_coder_base::env::remove_var("JCODE_HOME"),
     }
     match prev_endpoint {
-        Some(value) => jcode_base::env::set_var(jcode_provider_antigravity::ENDPOINT_ENV, value),
-        None => jcode_base::env::remove_var(jcode_provider_antigravity::ENDPOINT_ENV),
+        Some(value) => sench_coder_base::env::set_var(sench_coder_provider_antigravity::ENDPOINT_ENV, value),
+        None => sench_coder_base::env::remove_var(sench_coder_provider_antigravity::ENDPOINT_ENV),
     }
 
     assert_eq!(tool_names, vec!["read"]);

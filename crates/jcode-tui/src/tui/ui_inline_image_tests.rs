@@ -23,7 +23,7 @@ fn tool_images_start_as_clickable_labels_and_expand_on_demand() {
     image.collapsed_by_default = true;
     let collapsed = anchored_image_lines(&[image.clone()], 80, true, &AllFit);
     assert_eq!(collapsed.len(), 3);
-    assert!(jcode_tui_render::line_plain_text(&collapsed[1]).contains("click to show image"));
+    assert!(sench_coder_tui_render::line_plain_text(&collapsed[1]).contains("click to show image"));
     assert_eq!(
         mermaid::parse_inline_image_placeholder(&collapsed[2]),
         Some((image.id, 0, 0))
@@ -168,7 +168,7 @@ fn build_section_emits_one_fit_region_per_image_with_label() {
         // The region must point at blank placeholder lines, never the label.
         let first = &section.wrapped_lines[region.abs_line_idx];
         assert!(
-            jcode_tui_render::line_plain_text(first).trim().is_empty(),
+            sench_coder_tui_render::line_plain_text(first).trim().is_empty(),
             "region should start on a blank placeholder line"
         );
         // Region height must match its line span.
@@ -178,7 +178,7 @@ fn build_section_emits_one_fit_region_per_image_with_label() {
         );
     }
     // A dim label line precedes the first region.
-    let label_line = jcode_tui_render::line_plain_text(&section.wrapped_lines[1]);
+    let label_line = sench_coder_tui_render::line_plain_text(&section.wrapped_lines[1]);
     assert!(
         label_line.contains("test.png"),
         "label missing: {label_line:?}"
@@ -203,7 +203,7 @@ fn build_section_hidden_collapses_to_label_stub_with_show_badge() {
     let text: String = section
         .wrapped_lines
         .iter()
-        .map(jcode_tui_render::line_plain_text)
+        .map(sench_coder_tui_render::line_plain_text)
         .collect::<Vec<_>>()
         .join("\n");
     assert!(text.contains("test.png"), "label should remain: {text:?}");
@@ -216,7 +216,7 @@ fn build_section_hidden_collapses_to_label_stub_with_show_badge() {
 #[test]
 fn visible_label_line_advertises_hide_badge() {
     let line = image_label_line(&item(600, 400), 80, true, ImageExpandLevel::Fit);
-    let text = jcode_tui_render::line_plain_text(&line);
+    let text = sench_coder_tui_render::line_plain_text(&line);
     assert!(text.contains("⇧I]"), "badge keys missing: {text:?}");
     assert!(text.contains("hide"), "hide hint missing: {text:?}");
 }
@@ -229,7 +229,7 @@ fn fallback_image_has_an_attached_terminal_capability_note() {
     let text = section
         .wrapped_lines
         .iter()
-        .map(jcode_tui_render::line_plain_text)
+        .map(sench_coder_tui_render::line_plain_text)
         .collect::<Vec<_>>()
         .join("\n");
     assert!(text.contains(mermaid::TERMINAL_IMAGE_FALLBACK_NOTE));
@@ -238,7 +238,7 @@ fn fallback_image_has_an_attached_terminal_capability_note() {
     assert!(
         section.wrapped_lines[region.end_line..]
             .iter()
-            .map(jcode_tui_render::line_plain_text)
+            .map(sench_coder_tui_render::line_plain_text)
             .any(|line| line.contains(mermaid::TERMINAL_IMAGE_FALLBACK_NOTE)),
         "fallback note should be attached immediately after the image body"
     );
@@ -250,7 +250,7 @@ fn native_image_render_does_not_show_the_fallback_note() {
     let text = section
         .wrapped_lines
         .iter()
-        .map(jcode_tui_render::line_plain_text)
+        .map(sench_coder_tui_render::line_plain_text)
         .collect::<Vec<_>>()
         .join("\n");
     assert!(!text.contains(mermaid::TERMINAL_IMAGE_FALLBACK_NOTE));
@@ -263,7 +263,7 @@ fn generated_image_label_is_truncated_to_one_terminal_row() {
     generated.label = "/home/jeremy/jcode/.jcode/generated-images/1783707839145-ig_0c5e377de871aba5016a51388779588196944d98eff2c7aa30.png".to_string();
 
     let line = image_label_line(&generated, 52, true, ImageExpandLevel::Fit);
-    let text = jcode_tui_render::line_plain_text(&line);
+    let text = sench_coder_tui_render::line_plain_text(&line);
 
     assert!(line.width() <= 52, "label exceeded chat width: {text:?}");
     assert!(
@@ -318,7 +318,7 @@ fn expanded_level_upscales_a_small_mermaid_render() {
 fn visible_label_line_stays_single_purpose_without_expand_badge() {
     // The label must stay a short single line: no expand badge, no dots.
     let line = image_label_line(&item(600, 400), 80, true, ImageExpandLevel::Fit);
-    let text = jcode_tui_render::line_plain_text(&line);
+    let text = sench_coder_tui_render::line_plain_text(&line);
     assert!(
         !text.contains("expand") && !text.contains('○') && !text.contains('●'),
         "label line must not carry an expand badge: {text:?}"
@@ -328,7 +328,7 @@ fn visible_label_line_stays_single_purpose_without_expand_badge() {
 #[test]
 fn hidden_label_line_omits_expand_badge() {
     let line = image_label_line(&item(600, 400), 80, false, ImageExpandLevel::Fit);
-    let text = jcode_tui_render::line_plain_text(&line);
+    let text = sench_coder_tui_render::line_plain_text(&line);
     assert!(text.contains("show image"), "show badge missing: {text:?}");
     assert!(
         !text.contains("expand"),
@@ -359,7 +359,7 @@ fn anchored_image_lines_hidden_emit_no_placeholder_markers() {
     );
     let text: String = lines
         .iter()
-        .map(jcode_tui_render::line_plain_text)
+        .map(sench_coder_tui_render::line_plain_text)
         .collect::<Vec<_>>()
         .join("\n");
     assert!(text.contains("show image"), "show badge missing: {text:?}");
@@ -655,7 +655,7 @@ fn clearing_staged_payloads_invalidates_resolved_image_cache() {
 
 #[test]
 fn unplaced_items_falls_back_for_missing_anchor_targets() {
-    use jcode_tui_messages::DisplayMessage;
+    use sench_coder_tui_messages::DisplayMessage;
 
     let images = vec![
         rendered_image(Some(crate::session::RenderedImageAnchor::ToolCall {
@@ -715,7 +715,7 @@ fn anchored_image_lines_round_trip_through_region_scan() {
     for offset in 1..rows as usize {
         let line = &lines[marker_idx + offset];
         assert!(
-            jcode_tui_render::line_plain_text(line).trim().is_empty(),
+            sench_coder_tui_render::line_plain_text(line).trim().is_empty(),
             "placeholder row {offset} should be blank"
         );
     }

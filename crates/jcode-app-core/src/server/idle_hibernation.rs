@@ -246,18 +246,18 @@ mod tests {
                 let id = agent.lock().await.session_id().to_string();
                 let (tx, _rx) = mpsc::unbounded_channel();
                 let mut member = SwarmMember::from_record(
-                    jcode_swarm_core::SwarmMemberRecord {
+                    sench_coder_swarm_core::SwarmMemberRecord {
                         session_id: id.clone(),
                         working_dir: None,
                         swarm_id: None,
                         swarm_enabled: false,
-                        status: jcode_swarm_core::SwarmLifecycleStatus::from("ready".to_string()),
+                        status: sench_coder_swarm_core::SwarmLifecycleStatus::from("ready".to_string()),
                         detail: None,
                         task_label: None,
                         friendly_name: None,
                         report_back_to_session_id: None,
                         latest_completion_report: None,
-                        role: jcode_swarm_core::SwarmRole::from("agent".to_string()),
+                        role: sench_coder_swarm_core::SwarmRole::from("agent".to_string()),
                         is_headless: false,
                     },
                     tx,

@@ -17,7 +17,7 @@
 //!   fraction of the viewport so a tall screenshot never buries the transcript.
 
 use crate::tui::mermaid;
-use jcode_tui_messages::{ImageRegion, ImageRegionRender, PreparedMessages};
+use sench_coder_tui_messages::{ImageRegion, ImageRegionRender, PreparedMessages};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use std::collections::{HashMap, HashSet};
@@ -727,7 +727,7 @@ impl AnchoredInlineImages {
     /// image ever silently disappears.
     pub(crate) fn unplaced_items(
         &self,
-        messages: &[jcode_tui_messages::DisplayMessage],
+        messages: &[sench_coder_tui_messages::DisplayMessage],
     ) -> Vec<InlineImageItem> {
         let mut items: Vec<InlineImageItem> = self.unanchored.clone();
         if self.by_tool.is_empty() && self.by_prompt.is_empty() {
@@ -934,7 +934,7 @@ pub(crate) fn image_label_line(
     let dim = Style::default().add_modifier(Modifier::DIM);
     let prefix = Line::from(vec![Span::styled("  ", dim), Span::styled(label, dim)]);
     if item.collapsed_by_default && !images_visible {
-        return jcode_tui_render::truncate_line_preserving_suffix_to_width(
+        return sench_coder_tui_render::truncate_line_preserving_suffix_to_width(
             &prefix,
             &Line::from(Span::styled(" · click to show image", dim)),
             width as usize,
@@ -951,7 +951,7 @@ pub(crate) fn image_label_line(
             Style::default().add_modifier(Modifier::DIM | Modifier::ITALIC),
         ));
     }
-    jcode_tui_render::truncate_line_preserving_suffix_to_width(
+    sench_coder_tui_render::truncate_line_preserving_suffix_to_width(
         &prefix,
         &Line::from(suffix),
         width as usize,
@@ -959,7 +959,7 @@ pub(crate) fn image_label_line(
 }
 
 fn image_fallback_note_line(width: u16) -> Line<'static> {
-    jcode_tui_render::truncate_line_with_ellipsis_to_width(
+    sench_coder_tui_render::truncate_line_with_ellipsis_to_width(
         &mermaid::text_image_fallback_note_line(),
         width as usize,
     )
@@ -1087,7 +1087,7 @@ pub(crate) fn build_section(
     let line_count = lines.len();
     let plain: Vec<String> = lines
         .iter()
-        .map(jcode_tui_render::line_plain_text)
+        .map(sench_coder_tui_render::line_plain_text)
         .collect();
 
     PreparedMessages {

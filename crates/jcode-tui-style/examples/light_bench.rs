@@ -2,8 +2,8 @@
 //! analyzer. Run with:
 //!   cargo run -p jcode-tui-style --example light_bench
 
-use jcode_tui_style::palette::{ALL_ROLES, Palette, Role, parse_hex, to_hex};
-use jcode_tui_style::{HarmonyReport, Oklab, analyze_harmony};
+use sench_coder_tui_style::palette::{ALL_ROLES, Palette, Role, parse_hex, to_hex};
+use sench_coder_tui_style::{HarmonyReport, Oklab, analyze_harmony};
 
 const LIGHT_BG: (u8, u8, u8) = (255, 255, 255);
 
@@ -219,7 +219,7 @@ fn tune(start: &Palette) -> Palette {
 fn main() {
     let derived = flipped_defaults();
     let generated =
-        jcode_tui_style::harmony::generate_from_seed(Role::User.default_rgb(), LIGHT_BG);
+        sench_coder_tui_style::harmony::generate_from_seed(Role::User.default_rgb(), LIGHT_BG);
     let tuned = tune(&hand_tuned());
 
     report("derived (runtime flip of dark defaults)", &derived);

@@ -106,7 +106,7 @@ mod tests {
         }
         async fn refresh_model_catalog(
             &self,
-        ) -> anyhow::Result<jcode_provider_core::ModelCatalogRefreshSummary> {
+        ) -> anyhow::Result<sench_coder_provider_core::ModelCatalogRefreshSummary> {
             self.calls.fetch_add(1, Ordering::SeqCst);
             if self.hangs {
                 std::future::pending::<()>().await;

@@ -112,7 +112,7 @@ pub fn collect_snapshot() -> KeymapSnapshot {
 
 /// Path of the on-disk keymap snapshot.
 pub fn snapshot_path() -> anyhow::Result<std::path::PathBuf> {
-    Ok(jcode_storage::jcode_dir()?.join("keymap-snapshot.json"))
+    Ok(sench_coder_storage::jcode_dir()?.join("keymap-snapshot.json"))
 }
 
 /// Collect a fresh snapshot and persist it to `~/.jcode/keymap-snapshot.json`.
@@ -123,9 +123,9 @@ pub fn refresh_and_save() -> KeymapSnapshot {
         // Regeneratable cache (refreshed at least daily): a power-loss losing the
         // newest copy just means one more refresh on the next launch, so skip the
         // ~8ms macOS `F_FULLFSYNC` and use the atomic-rename fast write.
-        && let Err(err) = jcode_storage::write_json_fast(&path, &snapshot)
+        && let Err(err) = sench_coder_storage::write_json_fast(&path, &snapshot)
     {
-        jcode_logging::warn(&format!("keymap snapshot write failed: {err}"));
+        sench_coder_logging::warn(&format!("keymap snapshot write failed: {err}"));
     }
     snapshot
 }
@@ -133,7 +133,7 @@ pub fn refresh_and_save() -> KeymapSnapshot {
 /// Load the last persisted snapshot, if any.
 pub fn load_snapshot() -> Option<KeymapSnapshot> {
     let path = snapshot_path().ok()?;
-    jcode_storage::read_json(&path).ok()
+    sench_coder_storage::read_json(&path).ok()
 }
 
 /// Maximum age (seconds) before a cached snapshot is considered stale and

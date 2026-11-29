@@ -1,7 +1,7 @@
 //! Tool JSON-only frozen baseline versus production, alternating thread CPU samples.
 //! Run: justrust run --release -p jcode-app-core --example tool_projection_probe
-use jcode_message_types::ContentBlock;
-use jcode_session_types::StoredMessage;
+use sench_coder_message_types::ContentBlock;
+use sench_coder_session_types::StoredMessage;
 #[path = "../src/tool/session_search/searchable_text_fixtures.rs"]
 mod fixtures;
 #[path = "../src/tool/session_search/searchable_text.rs"]

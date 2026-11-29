@@ -9,7 +9,7 @@ use super::{
 use crate::plan::PlanItem;
 use crate::protocol::{NotificationType, ServerEvent};
 use crate::server::{SwarmMember, VersionedPlan};
-use jcode_swarm_core::{summarize_plan_items, truncate_detail};
+use sench_coder_swarm_core::{summarize_plan_items, truncate_detail};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};

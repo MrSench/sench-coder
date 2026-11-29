@@ -1,6 +1,6 @@
 //! End-to-end Claude Code import integration tests (swarm Worker C / dolphin).
 //!
-//! These drive the real `jcode_base::import` pipeline against synthetic
+//! These drive the real `sench_coder_base::import` pipeline against synthetic
 //! `.jsonl` fixtures written into a sandboxed `JCODE_HOME`, so they never touch
 //! the developer's real `~/.claude`. They assert the *target* behavior agreed
 //! with the swarm coordinator:
@@ -16,13 +16,13 @@
 //! All tests serialize on `lock_test_env()` because they mutate the process
 //! environment (`JCODE_HOME`).
 
-use jcode_base::import::{
+use sench_coder_base::import::{
     import_session, import_session_from_file, list_claude_code_sessions,
     list_claude_code_sessions_lazy,
 };
-use jcode_base::message::ContentBlock;
-use jcode_base::session::Session;
-use jcode_import_core::imported_claude_code_session_id;
+use sench_coder_base::message::ContentBlock;
+use sench_coder_base::session::Session;
+use sench_coder_import_core::imported_claude_code_session_id;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -40,7 +40,7 @@ struct EnvVarGuard {
 impl EnvVarGuard {
     fn set_path(key: &'static str, value: &Path) -> Self {
         let prev = std::env::var_os(key);
-        jcode_base::env::set_var(key, value);
+        sench_coder_base::env::set_var(key, value);
         Self { key, prev }
     }
 }
@@ -48,9 +48,9 @@ impl EnvVarGuard {
 impl Drop for EnvVarGuard {
     fn drop(&mut self) {
         if let Some(prev) = self.prev.take() {
-            jcode_base::env::set_var(self.key, prev);
+            sench_coder_base::env::set_var(self.key, prev);
         } else {
-            jcode_base::env::remove_var(self.key);
+            sench_coder_base::env::remove_var(self.key);
         }
     }
 }

@@ -9,7 +9,7 @@
 
 use ratatui::prelude::*;
 
-use jcode_tui_style::color::rgb;
+use sench_coder_tui_style::color::rgb;
 
 use crate::swarm_tiles::{SwarmGalleryConfig, SwarmTile, render_swarm_gallery};
 

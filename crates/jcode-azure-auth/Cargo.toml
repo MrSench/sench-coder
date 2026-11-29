@@ -1,10 +1,10 @@
 [package]
-name = "jcode-azure-auth"
+name = "sench-coder-azure-auth"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "jcode_azure_auth"
+name = "sench_coder_azure_auth"
 path = "src/lib.rs"
 
 [dependencies]

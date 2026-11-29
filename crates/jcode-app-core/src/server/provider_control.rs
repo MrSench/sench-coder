@@ -4,7 +4,7 @@ use crate::agent::Agent;
 use crate::auth::lifecycle::{AuthActivationRequest, AuthActivationResult};
 use crate::protocol::{AuthChanged, NotificationType, ServerEvent};
 use crate::provider::{ModelCatalogRefreshSummary, ModelRoute, Provider, RouteSelection};
-use jcode_provider_core::ModelCatalogSnapshot;
+use sench_coder_provider_core::ModelCatalogSnapshot;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex as StdMutex, OnceLock};
@@ -106,7 +106,7 @@ fn send_model_changed_result(
     result: anyhow::Result<(
         String,
         String,
-        Option<jcode_provider_core::ResolvedCredential>,
+        Option<sench_coder_provider_core::ResolvedCredential>,
         Option<String>,
     )>,
     fallback_model: String,
@@ -287,7 +287,7 @@ pub(super) fn automatic_failover_source_is_pool_member(agent: &Agent) -> bool {
         _ => return false,
     };
     let key = match (name, provider.active_resolved_credential()) {
-        ("claude" | "openai", Some(jcode_provider_core::ResolvedCredential::Oauth)) => {
+        ("claude" | "openai", Some(sench_coder_provider_core::ResolvedCredential::Oauth)) => {
             // Unpinned sessions run on the global active login, which is
             // exactly the account the router just proposed leaving.
             let Some(label) = provider.oauth_account_label().or_else(|| {
@@ -325,10 +325,10 @@ pub(super) fn automatic_failover_source_is_pool_member(agent: &Agent) -> bool {
             }
             crate::auth::account_pool::account_key(name, Some(&label))
         }
-        ("claude", Some(jcode_provider_core::ResolvedCredential::ApiKey)) => {
+        ("claude", Some(sench_coder_provider_core::ResolvedCredential::ApiKey)) => {
             "anthropic-api".to_string()
         }
-        ("openai", Some(jcode_provider_core::ResolvedCredential::ApiKey)) => {
+        ("openai", Some(sench_coder_provider_core::ResolvedCredential::ApiKey)) => {
             "openai-api".to_string()
         }
         ("claude" | "openai", _) => return false,
@@ -336,7 +336,7 @@ pub(super) fn automatic_failover_source_is_pool_member(agent: &Agent) -> bool {
     };
     let api_key = key.ends_with("-api")
         || provider.active_resolved_credential()
-            == Some(jcode_provider_core::ResolvedCredential::ApiKey)
+            == Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
         || crate::provider_catalog::login_providers()
             .iter()
             .any(|login| {
@@ -1245,7 +1245,7 @@ fn account_switch_selection(
     provider_kind: &str,
     account_label: &str,
 ) -> anyhow::Result<RouteSelection> {
-    use jcode_provider_core::{ActiveProvider, RuntimeKey};
+    use sench_coder_provider_core::{ActiveProvider, RuntimeKey};
     let (target, runtime_key, method, provider_label, provider_id) = match provider_kind {
         "anthropic" => (
             ActiveProvider::Claude,
@@ -1264,7 +1264,7 @@ fn account_switch_selection(
         _ => anyhow::bail!("Unsupported account provider: {provider_kind}"),
     };
     let provider = agent.provider_handle();
-    let model = if jcode_provider_core::parse_provider_hint(provider.name()) == Some(target) {
+    let model = if sench_coder_provider_core::parse_provider_hint(provider.name()) == Some(target) {
         // A same-provider account switch must not silently select another model.
         provider.model()
     } else {

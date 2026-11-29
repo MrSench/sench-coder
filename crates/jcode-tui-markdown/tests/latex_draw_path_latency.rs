@@ -60,8 +60,8 @@ fn a_hanging_tex_toolchain_never_blocks_the_markdown_draw_path() {
     // Image mode only engages when the terminal advertises an image protocol,
     // which a test process does not; force it on so the LaTeX path is live.
     let started = Instant::now();
-    jcode_tui_mermaid::with_image_protocol_override(Some(true), || {
-        let mut renderer = jcode_tui_markdown::IncrementalMarkdownRenderer::new(Some(90));
+    sench_coder_tui_mermaid::with_image_protocol_override(Some(true), || {
+        let mut renderer = sench_coder_tui_markdown::IncrementalMarkdownRenderer::new(Some(90));
         for end in response
             .char_indices()
             .map(|(index, _)| index)

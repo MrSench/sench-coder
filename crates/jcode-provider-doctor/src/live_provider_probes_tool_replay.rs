@@ -3,7 +3,7 @@ use super::*;
 /// Parse a streamed tool-call argument blob into a JSON object (empty object for
 /// a blank payload), shared by the native tool smoke probes.
 pub(super) fn parse_tool_arguments(input_json: &str) -> serde_json::Value {
-    jcode_base::message::ToolCall::parse_streamed_input_to_object(if input_json.trim().is_empty() {
+    sench_coder_base::message::ToolCall::parse_streamed_input_to_object(if input_json.trim().is_empty() {
         "{}"
     } else {
         input_json.trim()

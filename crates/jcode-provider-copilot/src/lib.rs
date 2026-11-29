@@ -1,4 +1,4 @@
-use jcode_message_types::{
+use sench_coder_message_types::{
     ContentBlock, Message as ChatMessage, Role, TOOL_OUTPUT_MISSING_TEXT, ToolDefinition,
     sanitize_tool_id,
 };
@@ -229,9 +229,9 @@ pub fn build_tools(tools: &[ToolDefinition]) -> Vec<Value> {
             // upstreams and, like OpenRouter, rejects combiners at the tool
             // schema root. Normalize to that conservative dialect before the
             // schema is placed in the request payload (issue #855).
-            let parameters = jcode_schema_dialect::normalize(
+            let parameters = sench_coder_schema_dialect::normalize(
                 &t.input_schema,
-                &jcode_schema_dialect::registry::OPENROUTER,
+                &sench_coder_schema_dialect::registry::OPENROUTER,
             );
             json!({
                 "type": "function",

@@ -1,4 +1,4 @@
-pub use jcode_auth_types::{
+pub use sench_coder_auth_types::{
     AuthCredentialSource, AuthExpiryConfidence, AuthReadinessLevel, AuthRefreshSupport, AuthState,
     AuthValidationMethod,
 };

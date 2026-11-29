@@ -72,7 +72,7 @@ impl App {
             .session
             .route_api_method
             .as_deref()
-            .is_some_and(|method| jcode_provider_core::oauth_account_label(method).is_some())
+            .is_some_and(|method| sench_coder_provider_core::oauth_account_label(method).is_some())
         {
             self.session.route_api_method = None;
         }
@@ -102,7 +102,7 @@ impl App {
         };
         let credential = self.provider.active_resolved_credential();
         let source_key = match (provider, credential) {
-            ("claude" | "openai", Some(jcode_provider_core::ResolvedCredential::Oauth)) => {
+            ("claude" | "openai", Some(sench_coder_provider_core::ResolvedCredential::Oauth)) => {
                 let label = self.provider.oauth_account_label().ok_or_else(|| {
                     anyhow::anyhow!(
                         "Source account identity is unknown. Use /model to switch manually."
@@ -125,10 +125,10 @@ impl App {
                 );
                 crate::auth::account_pool::account_key(provider, Some(&label))
             }
-            ("claude", Some(jcode_provider_core::ResolvedCredential::ApiKey)) => {
+            ("claude", Some(sench_coder_provider_core::ResolvedCredential::ApiKey)) => {
                 "anthropic-api".to_string()
             }
-            ("openai", Some(jcode_provider_core::ResolvedCredential::ApiKey)) => {
+            ("openai", Some(sench_coder_provider_core::ResolvedCredential::ApiKey)) => {
                 "openai-api".to_string()
             }
             ("claude" | "openai", _) => {
@@ -137,7 +137,7 @@ impl App {
             _ => provider.to_string(),
         };
         let api_key = source_key.ends_with("-api")
-            || credential == Some(jcode_provider_core::ResolvedCredential::ApiKey)
+            || credential == Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
             || crate::provider_catalog::login_providers()
                 .iter()
                 .any(|login| {
@@ -441,7 +441,7 @@ impl App {
         self.remove_failover_switching_message();
         let usage_exhausted = self.display_messages.last().is_some_and(|message| {
             message.role == "error"
-                && jcode_provider_core::is_definitive_usage_exhaustion(&message.content)
+                && sench_coder_provider_core::is_definitive_usage_exhaustion(&message.content)
         });
         let cause = if usage_exhausted {
             self.remove_display_message(self.display_messages.len() - 1);
@@ -600,13 +600,13 @@ impl App {
         // Prefer the same authoritative credential that drives billing identity
         // so we never offer the active route as its own fallback.
         let provider =
-            jcode_provider_core::parse_provider_hint(&self.current_provider_label_for_fallback());
+            sench_coder_provider_core::parse_provider_hint(&self.current_provider_label_for_fallback());
         let credential = if self.is_remote {
             self.remote_resolved_credential
         } else {
             self.provider.active_resolved_credential()
         };
-        use jcode_provider_core::{ActiveProvider, ResolvedCredential};
+        use sench_coder_provider_core::{ActiveProvider, ResolvedCredential};
         let account_method = |base: &str| {
             if !self.is_remote
                 && let Some(label) = self.provider.oauth_account_label()
@@ -617,7 +617,7 @@ impl App {
                 && method
                     .split_once('@')
                     .is_some_and(|(prefix, _)| prefix == base)
-                && jcode_provider_core::oauth_account_label(method).is_some()
+                && sench_coder_provider_core::oauth_account_label(method).is_some()
             {
                 return method.to_string();
             }
@@ -717,7 +717,7 @@ impl App {
     /// The pool identity is independent of model availability. A failed source
     /// may be cooling down, but its explicit membership still governs consent.
     fn fallback_pool_identity(api_method: &str) -> Option<(String, bool)> {
-        let key = jcode_provider_core::route_pool_key(api_method)?;
+        let key = sench_coder_provider_core::route_pool_key(api_method)?;
         let api_key = if key.ends_with("-api") {
             true
         } else if key.contains(':') || key == crate::auth::account_pool::JCODE_SUBSCRIPTION_KEY {
@@ -742,8 +742,8 @@ impl App {
     /// Whether `model` already is the guardrail reroute target
     /// (`claude-opus-4-8`), tolerating case, `[1m]` suffixes, and dated ids.
     fn is_guardrail_reroute_model(model: &str) -> bool {
-        let canonical = jcode_provider_core::model_id::canonical(model);
-        jcode_provider_core::model_id::strip_date_suffix(&canonical) == GUARDRAIL_REROUTE_MODEL
+        let canonical = sench_coder_provider_core::model_id::canonical(model);
+        sench_coder_provider_core::model_id::strip_date_suffix(&canonical) == GUARDRAIL_REROUTE_MODEL
     }
 
     /// Pick the best available `claude-opus-4-8` route for a guardrail
@@ -1031,13 +1031,13 @@ impl App {
         let provider_name = self.provider.name().to_string();
         let model = self.provider.model();
         let available = self.provider.available_service_tiers();
-        let ladder = jcode_provider_core::service_tier::speed_tier_ladder_with_capabilities(
+        let ladder = sench_coder_provider_core::service_tier::speed_tier_ladder_with_capabilities(
             Some(&provider_name),
             Some(&model),
             Some(&available),
         );
         let current = self.provider.service_tier();
-        let Some((index, next, at_end)) = jcode_provider_core::service_tier::step_speed_tier(
+        let Some((index, next, at_end)) = sench_coder_provider_core::service_tier::step_speed_tier(
             &ladder,
             current.as_deref(),
             direction,
@@ -1058,7 +1058,7 @@ impl App {
             Ok(()) => {
                 let applied = self.provider.service_tier();
                 let applied =
-                    jcode_provider_core::service_tier::canonical_speed_tier(applied.as_deref());
+                    sench_coder_provider_core::service_tier::canonical_speed_tier(applied.as_deref());
                 let index = ladder.iter().position(|t| *t == applied).unwrap_or(index);
                 let mut notice = speed_tier_notice(applied, index, ladder.len(), None);
                 if self.is_processing {

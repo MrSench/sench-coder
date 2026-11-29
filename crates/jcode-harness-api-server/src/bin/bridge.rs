@@ -33,7 +33,7 @@ fn main() -> anyhow::Result<()> {
             other => anyhow::bail!("unknown option {other}; see --help"),
         }
     }
-    jcode_harness_api_server::allocator::configure();
+    sench_coder_harness_api_server::allocator::configure();
     tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .max_blocking_threads(8)
@@ -48,10 +48,10 @@ async fn run() -> anyhow::Result<()> {
     let api_socket = args
         .next()
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(jcode_harness_api_server::api_socket_path);
+        .unwrap_or_else(sench_coder_harness_api_server::api_socket_path);
     let legacy_socket = args
         .next()
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(jcode_harness_api_server::legacy_socket_path);
-    jcode_harness_api_server::run_bridge(api_socket, legacy_socket).await
+        .unwrap_or_else(sench_coder_harness_api_server::legacy_socket_path);
+    sench_coder_harness_api_server::run_bridge(api_socket, legacy_socket).await
 }

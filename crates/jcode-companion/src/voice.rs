@@ -22,9 +22,9 @@
 //! new terminal, records meanwhile behind a notification, and sends the words
 //! once the new Jarvis has registered its session.
 
-use jcode_base::protocol::VoiceActivity;
-use jcode_voice::global::hotkey::{Edge, Listener};
-use jcode_voice::{NariEvent, NariRecording, VoiceError};
+use sench_coder_base::protocol::VoiceActivity;
+use sench_coder_voice::global::hotkey::{Edge, Listener};
+use sench_coder_voice::{NariEvent, NariRecording, VoiceError};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -64,7 +64,7 @@ pub struct VoiceIndicators {
 
 /// Config name to evdev code. Unknown names fall back to Fn.
 pub fn jarvis_key_code(name: &str) -> usize {
-    use jcode_voice::global::hotkey::{KEY_FN, KEY_RIGHTSHIFT};
+    use sench_coder_voice::global::hotkey::{KEY_FN, KEY_RIGHTSHIFT};
     match name
         .trim()
         .to_ascii_lowercase()
@@ -77,7 +77,7 @@ pub fn jarvis_key_code(name: &str) -> usize {
 }
 
 pub fn spawn(indicators: VoiceIndicators) {
-    let devices = jcode_base::config::config().global_voice_devices();
+    let devices = sench_coder_base::config::config().global_voice_devices();
     if devices.is_empty() {
         return;
     }
@@ -94,7 +94,7 @@ pub fn spawn(indicators: VoiceIndicators) {
     let mut listener = match Listener::new(&devices) {
         Ok(listener) => listener,
         Err(error) => {
-            jcode_base::logging::warn(&format!("companion voice unavailable: {error}"));
+            sench_coder_base::logging::warn(&format!("companion voice unavailable: {error}"));
             eprintln!("jcode companion: global voice unavailable: {error}");
             return;
         }
@@ -104,7 +104,7 @@ pub fn spawn(indicators: VoiceIndicators) {
         "jcode companion: global voice on {} device(s){}",
         devices.len(),
         if indicators.jarvis_fn_key {
-            if indicators.jarvis_key == jcode_voice::global::hotkey::KEY_RIGHTSHIFT {
+            if indicators.jarvis_key == sench_coder_voice::global::hotkey::KEY_RIGHTSHIFT {
                 ", Right Shift talks to Jarvis"
             } else {
                 ", Fn talks to Jarvis"
@@ -158,10 +158,10 @@ fn run(mut listener: Listener, indicators: VoiceIndicators) {
     loop {
         if capture.is_none() && Instant::now() >= next_focus {
             next_focus = Instant::now() + FOCUS_REFRESH;
-            focused = match jcode_voice::dictation::focused_cli_session() {
+            focused = match sench_coder_voice::dictation::focused_cli_session() {
                 Ok(session) => session,
                 Err(error) => {
-                    jcode_base::logging::warn(&format!(
+                    sench_coder_base::logging::warn(&format!(
                         "companion voice: cannot inspect focused CLI session: {error:#}"
                     ));
                     None
@@ -274,7 +274,7 @@ fn ensure_jarvis_launching(launched: &mut Option<Instant>) -> bool {
     if launched.is_some_and(|at| at.elapsed() < JARVIS_STARTUP) {
         return true;
     }
-    let extra = jcode_base::config::config()
+    let extra = sench_coder_base::config::config()
         .companion
         .jarvis_fn_launch_args
         .clone();
@@ -297,11 +297,11 @@ fn ensure_jarvis_launching(launched: &mut Option<Instant>) -> bool {
 }
 
 fn start(source: Source, session: Option<String>, indicators: VoiceIndicators) -> Option<Capture> {
-    if !block_on(jcode_voice::global::session::permitted()) {
+    if !block_on(sench_coder_voice::global::session::permitted()) {
         eprintln!("jcode companion: voice denied by session check");
         return None;
     }
-    let Some(key) = jcode_voice::nari_api_key() else {
+    let Some(key) = sench_coder_voice::nari_api_key() else {
         Indicator::new(true).show("Voice not configured (NARI_API_KEY)");
         return None;
     };
@@ -332,7 +332,7 @@ fn start(source: Source, session: Option<String>, indicators: VoiceIndicators) -
     }
     let cancel = Arc::new(AtomicBool::new(false));
     let suppress = crate::jarvis_target::acquire_dictation_suppress();
-    let recorder = jcode_base::config::config().dictation.recorder.clone();
+    let recorder = sench_coder_base::config::config().dictation.recorder.clone();
     match NariRecording::start_auto(cancel.clone(), &key, &recorder) {
         Ok(recording) => Some(Capture {
             source,
@@ -380,13 +380,13 @@ fn finish(mut capture: Capture) {
                     wait_for_jarvis(capture.started + JARVIS_STARTUP)
                 }) {
                     None => "Jarvis didn't start in time".to_string(),
-                    Some(_) if !block_on(jcode_voice::global::session::permitted()) => {
+                    Some(_) if !block_on(sench_coder_voice::global::session::permitted()) => {
                         "Voice denied (session locked)".to_string()
                     }
                     Some(session) => {
-                        match jcode_voice::dictation::send_transcript_blocking(
+                        match sench_coder_voice::dictation::send_transcript_blocking(
                             text.trim(),
-                            jcode_base::protocol::TranscriptMode::Send,
+                            sench_coder_base::protocol::TranscriptMode::Send,
                             Some(session),
                             SEND_TIMEOUT,
                         ) {
@@ -486,21 +486,21 @@ impl ActivityReporter {
                             && !matches!(activity, VoiceActivity::Recording { .. })
                             && let Err(error) = send_activity(&target, activity)
                         {
-                            jcode_base::logging::debug(&format!(
+                            sench_coder_base::logging::debug(&format!(
                                 "Cannot send companion voice activity: {error}"
                             ));
                         }
                         activity = newer;
                     }
                     if let Err(error) = send_activity(&target, activity) {
-                        jcode_base::logging::debug(&format!(
+                        sench_coder_base::logging::debug(&format!(
                             "Cannot send companion voice activity: {error}"
                         ));
                     }
                 }
             })
         {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Cannot start companion voice activity worker: {error}"
             ));
         }
@@ -509,7 +509,7 @@ impl ActivityReporter {
 
     fn report(&self, activity: VoiceActivity) {
         if let Err(error) = self.tx.send(activity) {
-            jcode_base::logging::debug(&format!(
+            sench_coder_base::logging::debug(&format!(
                 "Companion voice activity worker disconnected: {error}"
             ));
         }
@@ -522,7 +522,7 @@ impl ActivityReporter {
 }
 
 fn send_activity(session: &str, activity: VoiceActivity) -> anyhow::Result<()> {
-    jcode_voice::dictation::send_voice_activity_blocking(session, activity, ACTIVITY_TIMEOUT)
+    sench_coder_voice::dictation::send_voice_activity_blocking(session, activity, ACTIVITY_TIMEOUT)
 }
 
 /// Poll until an always-on Jarvis registers or `deadline` passes.

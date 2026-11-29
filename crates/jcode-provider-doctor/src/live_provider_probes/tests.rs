@@ -1,6 +1,6 @@
 use super::*;
-use jcode_base::provider_catalog::resolve_openai_compatible_profile;
-use jcode_provider_metadata::{GEMINI_OPENAI_COMPAT_PROFILE, OPENAI_NATIVE_OPENAI_COMPAT_PROFILE};
+use sench_coder_base::provider_catalog::resolve_openai_compatible_profile;
+use sench_coder_provider_metadata::{GEMINI_OPENAI_COMPAT_PROFILE, OPENAI_NATIVE_OPENAI_COMPAT_PROFILE};
 
 #[test]
 fn gemini_openai_compat_strips_models_prefix_from_catalog_ids() {

@@ -171,24 +171,24 @@ impl App {
         let runtime_provider = active_runtime_provider_key();
         let auth_status = crate::auth::AuthStatus::check_fast();
 
-        let pinned_anthropic = jcode_provider_core::pinned_mode_for(
-            jcode_provider_core::DualAuthProvider::Anthropic,
+        let pinned_anthropic = sench_coder_provider_core::pinned_mode_for(
+            sench_coder_provider_core::DualAuthProvider::Anthropic,
             runtime_provider.as_deref(),
         );
-        let pinned_openai = jcode_provider_core::pinned_mode_for(
-            jcode_provider_core::DualAuthProvider::OpenAI,
+        let pinned_openai = sench_coder_provider_core::pinned_mode_for(
+            sench_coder_provider_core::DualAuthProvider::OpenAI,
             runtime_provider.as_deref(),
         );
         let is_explicit_anthropic_api = matches!(
             pinned_anthropic,
-            Some(jcode_provider_core::AuthMode::ApiKey)
+            Some(sench_coder_provider_core::AuthMode::ApiKey)
         );
         let is_explicit_anthropic_oauth =
-            matches!(pinned_anthropic, Some(jcode_provider_core::AuthMode::Oauth));
+            matches!(pinned_anthropic, Some(sench_coder_provider_core::AuthMode::Oauth));
         let is_explicit_openai_api =
-            matches!(pinned_openai, Some(jcode_provider_core::AuthMode::ApiKey));
+            matches!(pinned_openai, Some(sench_coder_provider_core::AuthMode::ApiKey));
         let is_explicit_openai_oauth =
-            matches!(pinned_openai, Some(jcode_provider_core::AuthMode::Oauth));
+            matches!(pinned_openai, Some(sench_coder_provider_core::AuthMode::Oauth));
 
         let is_anthropic = provider_name.contains("anthropic") || provider_name.contains("claude");
         let is_openai = provider_name.contains("openai");
@@ -360,7 +360,7 @@ impl App {
         // when it is an API key (OAuth subscriptions are not metered per token).
         let api_key_billed = matches!(
             self.remote_resolved_credential,
-            Some(jcode_provider_core::ResolvedCredential::ApiKey)
+            Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
         );
 
         // For dual-auth providers (Anthropic/OpenAI) we require an API-key

@@ -31,7 +31,7 @@ pub fn bundled_docs() -> Result<BundledDocs> {
     // Unit tests exercise the real corpus, without making normal app-core or
     // TUI builds depend on that changing data.
     #[cfg(test)]
-    DOCUMENTS.get_or_init(jcode_docs_data::documents);
+    DOCUMENTS.get_or_init(sench_coder_docs_data::documents);
     DOCUMENTS
         .get()
         .copied()

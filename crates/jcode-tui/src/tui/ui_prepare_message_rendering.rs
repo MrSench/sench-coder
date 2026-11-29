@@ -65,7 +65,7 @@ pub(super) fn render_message_into(
             let prompt_text: &str = if msg.is_jarvis_user() {
                 &visible
             } else {
-                let (text, transcribed) = jcode_session_types::strip_transcription(&visible);
+                let (text, transcribed) = sench_coder_session_types::strip_transcription(&visible);
                 if transcribed {
                     marked = format!("🎙 {text}");
                     &marked

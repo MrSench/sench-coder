@@ -1,5 +1,5 @@
 use super::*;
-pub use jcode_selfdev_types::ReloadRecoveryDirective;
+pub use sench_coder_selfdev_types::ReloadRecoveryDirective;
 
 impl ReloadContext {
     fn sanitize_session_id(session_id: &str) -> String {
@@ -324,7 +324,7 @@ impl SelfDevTool {
             build::current_source_state(&repo_dir)?
         };
         let hash = source.version_label.clone();
-        let version_before = jcode_build_meta::version().to_string();
+        let version_before = sench_coder_build_meta::version().to_string();
         let published = if test_mode {
             None
         } else {

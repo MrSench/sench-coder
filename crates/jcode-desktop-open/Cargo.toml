@@ -1,5 +1,5 @@
 [package]
-name = "jcode-desktop-open"
+name = "sench-coder-desktop-open"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -8,7 +8,7 @@ description = "Open URLs/files and reveal paths with the desktop's own tools (xd
 # Client/companion-side only. Must not depend on jcode-base so the shared
 # runtime cannot reach a desktop directly.
 [lib]
-name = "jcode_desktop_open"
+name = "sench_coder_desktop_open"
 path = "src/lib.rs"
 
 [dependencies]

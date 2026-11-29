@@ -65,7 +65,7 @@ impl Drop for RemoteQuotaCleanup {
     }
 }
 
-fn exhausted_account_snapshot(label: &str) -> jcode_protocol::AccountUsageSnapshot {
+fn exhausted_account_snapshot(label: &str) -> sench_coder_protocol::AccountUsageSnapshot {
     serde_json::from_value(serde_json::json!({
         "label": label,
         "exhausted": true,
@@ -325,8 +325,8 @@ impl Provider for ApiKeyAccountRoutingProvider {
         self.mode
     }
 
-    fn active_resolved_credential(&self) -> Option<jcode_provider_core::ResolvedCredential> {
-        Some(jcode_provider_core::ResolvedCredential::ApiKey)
+    fn active_resolved_credential(&self) -> Option<sench_coder_provider_core::ResolvedCredential> {
+        Some(sench_coder_provider_core::ResolvedCredential::ApiKey)
     }
 
     fn name(&self) -> &str {

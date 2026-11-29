@@ -501,8 +501,8 @@ mod tests {
     #[test]
     fn schema_normalization_preserves_required_edit_operations() {
         let schema = EditTool::new().parameters_schema();
-        for spec in jcode_schema_dialect::registry::ALL {
-            let normalized = jcode_schema_dialect::dialect::apply(&schema, spec);
+        for spec in sench_coder_schema_dialect::registry::ALL {
+            let normalized = sench_coder_schema_dialect::dialect::apply(&schema, spec);
             assert_eq!(normalized["required"], schema["required"], "{}", spec.id);
             assert_eq!(
                 normalized["properties"]["edits"]["items"]["required"],
@@ -511,14 +511,14 @@ mod tests {
                 spec.id
             );
             assert!(
-                jcode_schema_dialect::must_not_contain_unsupported_constructs(&normalized, spec)
+                sench_coder_schema_dialect::must_not_contain_unsupported_constructs(&normalized, spec)
                     .is_empty(),
                 "{}",
                 spec.id
             );
             // Some dialects strip minItems, so executor validation remains essential.
         }
-        let strict = jcode_provider_core::openai_schema::strict_normalize_schema(&schema);
+        let strict = sench_coder_provider_core::openai_schema::strict_normalize_schema(&schema);
         // Strict mode makes optional fields nullable. Canonical edits and their
         // replacement strings must remain non-nullable now that they are required.
         assert_eq!(strict["properties"]["edits"]["type"], "array");

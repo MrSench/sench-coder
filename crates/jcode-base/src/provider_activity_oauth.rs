@@ -1,7 +1,7 @@
 //! Recorded OAuth usage, deliberately separate from the API-key spend ledger.
 //! A stable sidecar lock serializes read/modify/atomic-replace across processes.
 use chrono::{DateTime, Local, Utc};
-use jcode_core::util::format_number_u64;
+use sench_coder_core::util::format_number_u64;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs::OpenOptions, path::Path};
 
@@ -171,7 +171,7 @@ fn priced_usage(
     let cached = cached.unwrap_or(0);
     let complete = input.is_some() && output.is_some() && cached <= input.unwrap_or(0);
     let cost =
-        jcode_provider_core::pricing::openai_api_pricing_with_tier(model, tier).and_then(|price| {
+        sench_coder_provider_core::pricing::openai_api_pricing_with_tier(model, tier).and_then(|price| {
             if !complete {
                 return None;
             }
@@ -279,7 +279,7 @@ fn anthropic_priced_usage(
         .unwrap_or(0)
         .checked_add(cache_creation_1h.unwrap_or(0))
         == Some(created);
-    let cost = jcode_provider_core::pricing::anthropic_api_pricing_with_tier(model, tier).and_then(
+    let cost = sench_coder_provider_core::pricing::anthropic_api_pricing_with_tier(model, tier).and_then(
         |price| {
             if !complete {
                 return None;

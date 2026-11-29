@@ -6,7 +6,7 @@
 use anyhow::{Context, Result, bail};
 use flate2::Compression;
 use flate2::write::GzEncoder;
-use jcode_message_types::ToolDefinition;
+use sench_coder_message_types::ToolDefinition;
 use serde_json::{Map, Value};
 use std::collections::{HashMap, HashSet};
 use std::io::Write;

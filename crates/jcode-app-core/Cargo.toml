@@ -1,5 +1,5 @@
 [package]
-name = "jcode-app-core"
+name = "sench-coder-app-core"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -11,7 +11,7 @@ publish = false
 # jcode_app_core::*`, preserving every existing `crate::<module>` path.
 
 [lib]
-name = "jcode_app_core"
+name = "sench_coder_app_core"
 path = "src/lib.rs"
 
 [dependencies]
@@ -46,13 +46,13 @@ chrono = { version = "0.4", features = ["serde"] }
 regex = "1"
 urlencoding = "2"        # URL encoding for web search
 uuid = { version = "1", features = ["v4", "v5"] }
-jcode-applet-types = { path = "../jcode-applet-types" }
+sench-coder-applet-types = { path = "../jcode-applet-types" }
 
 # Embeddings (local inference) live in jcode-base; this crate forwards the
 # `embeddings` feature to jcode-base rather than depending on jcode-embedding.
-jcode-harness-api = { path = "../jcode-harness-api" }
-jcode-productivity-core = { path = "../jcode-productivity-core" }
-jcode-import-core = { path = "../jcode-import-core" }
+sench-coder-harness-api = { path = "../jcode-harness-api" }
+sench-coder-productivity-core = { path = "../jcode-productivity-core" }
+sench-coder-import-core = { path = "../jcode-import-core" }
 
 # OAuth
 base64 = "0.22"
@@ -60,16 +60,16 @@ sha2 = "0.10"
 rand = "0.9.3"
 url = "2"
 # Local fallback for the open tool when no `jcode companion` is running.
-jcode-desktop-open = { path = "../jcode-desktop-open" }
-jcode-agent-runtime = { path = "../jcode-agent-runtime" }
-jcode-ambient-types = { path = "../jcode-ambient-types" }
-jcode-notify-email = { path = "../jcode-notify-email" }
-jcode-provider-core = { path = "../jcode-provider-core" }
-jcode-schema-dialect = { path = "../jcode-schema-dialect" }
+sench-coder-desktop-open = { path = "../jcode-desktop-open" }
+sench-coder-agent-runtime = { path = "../jcode-agent-runtime" }
+sench-coder-ambient-types = { path = "../jcode-ambient-types" }
+sench-coder-notify-email = { path = "../jcode-notify-email" }
+sench-coder-provider-core = { path = "../jcode-provider-core" }
+sench-coder-schema-dialect = { path = "../jcode-schema-dialect" }
 # NOTE: jcode-app-core does NOT depend on any jcode-tui-* crate. They were
 # unused dead dependency edges here (the TUI declares them itself). Removing
 # them stops a jcode-tui-* edit from cascading a recompile through app-core.
-jcode-update-core = { path = "../jcode-update-core" }
+sench-coder-update-core = { path = "../jcode-update-core" }
 
 # Streaming
 tokio-stream = "0.1"
@@ -78,27 +78,27 @@ tokio-stream = "0.1"
 # CLI and jcode-tui, so the shared runtime never touches a terminal.
 
 # PDF parsing (behind feature flag)
-jcode-pdf = { path = "../jcode-pdf", optional = true }
-jcode-build-support = { path = "../jcode-build-support" }
-jcode-build-meta = { path = "../jcode-build-meta" }
+sench-coder-pdf = { path = "../jcode-pdf", optional = true }
+sench-coder-build-support = { path = "../jcode-build-support" }
+sench-coder-build-meta = { path = "../jcode-build-meta" }
 
 # Foundational layer (provider, auth, config, session, message, memory, ...).
 # Re-exported via `pub use jcode_base::*` in lib.rs. default-features=false so
 # this crate controls jcode-base's optional features (see [features] below).
-jcode-base = { path = "../jcode-base", default-features = false }
-jcode-command-risk = { path = "../jcode-command-risk" }
-jcode-core = { path = "../jcode-core" }
-jcode-message-types = { path = "../jcode-message-types" }
-jcode-overnight-core = { path = "../jcode-overnight-core" }
-jcode-plan = { path = "../jcode-plan" }
-jcode-swarm-core = { path = "../jcode-swarm-core" }
-jcode-selfdev-types = { path = "../jcode-selfdev-types" }
-jcode-session-types = { path = "../jcode-session-types" }
-jcode-setup-hints = { path = "../jcode-setup-hints" }
-jcode-task-types = { path = "../jcode-task-types" }
-jcode-tool-core = { path = "../jcode-tool-core" }
-jcode-codemode = { path = "../jcode-codemode" }
-jcode-tool-types = { path = "../jcode-tool-types" }
+sench-coder-base = { path = "../jcode-base", default-features = false }
+sench-coder-command-risk = { path = "../jcode-command-risk" }
+sench-coder-core = { path = "../jcode-core" }
+sench-coder-message-types = { path = "../jcode-message-types" }
+sench-coder-overnight-core = { path = "../jcode-overnight-core" }
+sench-coder-plan = { path = "../jcode-plan" }
+sench-coder-swarm-core = { path = "../jcode-swarm-core" }
+sench-coder-selfdev-types = { path = "../jcode-selfdev-types" }
+sench-coder-session-types = { path = "../jcode-session-types" }
+sench-coder-setup-hints = { path = "../jcode-setup-hints" }
+sench-coder-task-types = { path = "../jcode-task-types" }
+sench-coder-tool-core = { path = "../jcode-tool-core" }
+sench-coder-codemode = { path = "../jcode-codemode" }
+sench-coder-tool-types = { path = "../jcode-tool-types" }
 
 # Archive extraction (for auto-update)
 flate2 = "1"
@@ -109,26 +109,26 @@ agentgrep = { git = "https://github.com/1jehuang/agentgrep.git", rev = "ff7ba829
 [features]
 default = ["pdf", "bedrock"]
 # jemalloc allocator stats live in jcode-base (process_memory); forward there.
-jemalloc = ["jcode-base/jemalloc"]
-jemalloc-prof = ["jcode-base/jemalloc-prof"]
+jemalloc = ["sench-coder-base/jemalloc"]
+jemalloc-prof = ["sench-coder-base/jemalloc-prof"]
 # local embeddings live in jcode-base (embedding); forward there.
-embeddings = ["jcode-base/embeddings"]
+embeddings = ["sench-coder-base/embeddings"]
 # live AWS Bedrock support lives in jcode-base (provider/bedrock); forward there.
-bedrock = ["jcode-base/bedrock"]
+bedrock = ["sench-coder-base/bedrock"]
 # Used only by the CentOS 7 portable Linux release build.
-linux-compat-vendored-openssl = ["jcode-notify-email/linux-compat-vendored-openssl"]
+linux-compat-vendored-openssl = ["sench-coder-notify-email/linux-compat-vendored-openssl"]
 # PDF text extraction lives in this crate (tool/read.rs).
-pdf = ["dep:jcode-pdf"]
+pdf = ["dep:sench-coder-pdf"]
 # Compiles this crate's test-only helpers/accessors (e.g. the
 # ExternalAuthReviewCandidate read accessors) as `pub` and forwards
 # jcode-base's `test-support` so downstream crates' test targets can reach the
 # whole stack's helpers. Never enabled in normal (non-test) builds.
-test-support = ["jcode-base/test-support"]
+test-support = ["sench-coder-base/test-support"]
 
 [dev-dependencies]
 # The application consumes a corpus registered by the executable. Only its
 # own documentation tests need to embed the real corpus directly.
-jcode-docs-data = { path = "../jcode-docs-data" }
+sench-coder-docs-data = { path = "../jcode-docs-data" }
 # Paused-time browser tests must compile when this package is tested alone,
 # without inheriting test-util from another workspace package's dev-dependencies.
 tokio = { version = "1", features = ["test-util"] }
@@ -138,7 +138,7 @@ async-stream = "0.3"
 # auth::test_sandbox, bus::reset_models_updated_publish_state_for_tests) for
 # *this* crate's own test target. Feature unification applies this only to
 # test/bench/example builds, not to a normal `cargo build`.
-jcode-base = { path = "../jcode-base", default-features = false, features = ["test-support"] }
+sench-coder-base = { path = "../jcode-base", default-features = false, features = ["test-support"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading"] }

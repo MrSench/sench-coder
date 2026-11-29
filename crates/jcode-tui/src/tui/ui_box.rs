@@ -1,1 +1,1 @@
-pub(crate) use jcode_tui_render::*;
+pub(crate) use sench_coder_tui_render::*;

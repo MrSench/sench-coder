@@ -20,7 +20,7 @@ use crate::tool::Registry;
 use crate::transport::WriteHalf;
 use anyhow::Result;
 use futures::FutureExt;
-use jcode_agent_runtime::InterruptSignal;
+use sench_coder_agent_runtime::InterruptSignal;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -1117,7 +1117,7 @@ pub(super) async fn handle_reload(
         let _ = client_event_tx.send(ServerEvent::Reloading { new_socket: None });
     }
 
-    let hash = jcode_build_meta::git_hash().to_string();
+    let hash = sench_coder_build_meta::git_hash().to_string();
     let signal_request_id =
         crate::server::send_reload_signal(hash, triggering_session.clone(), prefer_selfdev_binary);
 

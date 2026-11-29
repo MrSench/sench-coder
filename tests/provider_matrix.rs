@@ -1,18 +1,18 @@
 use anyhow::Result;
-use jcode::auth::{AuthState, AuthStatus, muse};
-use jcode::cli::provider_init::{
+use sench_coder::auth::{AuthState, AuthStatus, muse};
+use sench_coder::cli::provider_init::{
     ProviderChoice, apply_login_provider_profile_env, choice_for_login_provider,
     init_provider_for_validation,
 };
-use jcode::provider::Provider;
-use jcode::provider_catalog::{
+use sench_coder::provider::Provider;
+use sench_coder::provider_catalog::{
     LoginProviderDescriptor, LoginProviderTarget, OPENAI_COMPAT_PROFILE, OpenAiCompatibleProfile,
     apply_openai_compatible_profile_env, load_api_key_from_env_or_config, login_providers,
     openai_compatible_profile_is_configured, openai_compatible_profiles,
     resolve_openai_compatible_profile, save_env_value_to_env_file,
     server_bootstrap_login_providers,
 };
-use jcode_provider_openrouter_runtime::OpenRouterProvider;
+use sench_coder_provider_openrouter_runtime::OpenRouterProvider;
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, OnceLock};
@@ -22,20 +22,20 @@ static ENV_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 #[tokio::test]
 async fn provider_matrix_account_switch_rebinds_real_runtime_without_changing_model() -> Result<()>
 {
-    use jcode::auth::codex::{JcodeOpenAiAuthFile, OpenAiAccount};
-    use jcode::provider::{RouteSelection, RuntimeKey};
+    use sench_coder::auth::codex::{JcodeOpenAiAuthFile, OpenAiAccount};
+    use sench_coder::provider::{RouteSelection, RuntimeKey};
     let env = TestEnv::new()?;
     env.clear_profile_keys();
-    let previous_override = jcode::auth::codex::get_active_account_override();
+    let previous_override = sench_coder::auth::codex::get_active_account_override();
     struct RestoreOverride(Option<String>);
     impl Drop for RestoreOverride {
         fn drop(&mut self) {
-            jcode::auth::codex::set_active_account_override(self.0.take());
+            sench_coder::auth::codex::set_active_account_override(self.0.take());
         }
     }
     let _restore = RestoreOverride(previous_override);
-    jcode::auth::codex::set_active_account_override(None);
-    jcode::auth::codex::save_auth_file(&JcodeOpenAiAuthFile {
+    sench_coder::auth::codex::set_active_account_override(None);
+    sench_coder::auth::codex::save_auth_file(&JcodeOpenAiAuthFile {
         openai_accounts: ["first", "second", "third"]
             .into_iter()
             .map(|label| OpenAiAccount {
@@ -51,10 +51,10 @@ async fn provider_matrix_account_switch_rebinds_real_runtime_without_changing_mo
         active_openai_account: Some("first".into()),
     })?;
     AuthStatus::invalidate_cache();
-    jcode::cli::startup::register_external_provider_runtimes();
+    sench_coder::cli::startup::register_external_provider_runtimes();
     let runtime: std::sync::Arc<dyn Provider> =
-        std::sync::Arc::new(jcode::provider::MultiProvider::with_preference_fast(true));
-    let mut agent = jcode::agent::Agent::new(runtime, jcode::tool::Registry::empty());
+        std::sync::Arc::new(sench_coder::provider::MultiProvider::with_preference_fast(true));
+    let mut agent = sench_coder::agent::Agent::new(runtime, sench_coder::tool::Registry::empty());
     agent.persist_session_now()?;
     let model = agent.provider_handle().model();
     for label in ["second", "third", "first"] {
@@ -75,13 +75,13 @@ async fn provider_matrix_account_switch_rebinds_real_runtime_without_changing_mo
             runtime.active_oauth_account_email().as_deref(),
             Some(format!("{label}@example.test").as_str())
         );
-        let saved = jcode::session::Session::load(agent.session_id())?;
+        let saved = sench_coder::session::Session::load(agent.session_id())?;
         assert_eq!(
             saved.route_api_method.as_deref(),
             Some(format!("openai-oauth@{label}").as_str())
         );
         assert_eq!(
-            jcode::auth::codex::active_account_label().as_deref(),
+            sench_coder::auth::codex::active_account_label().as_deref(),
             Some("first")
         );
     }
@@ -168,13 +168,13 @@ impl TestEnv {
             .collect::<Vec<_>>();
 
         for (key, _) in &saved {
-            jcode::env::remove_var(key);
+            sench_coder::env::remove_var(key);
         }
 
         let config_root = temp.path().join("config").join("jcode");
         std::fs::create_dir_all(&config_root)?;
-        jcode::env::set_var("JCODE_HOME", temp.path());
-        jcode::config::invalidate_config_cache();
+        sench_coder::env::set_var("JCODE_HOME", temp.path());
+        sench_coder::config::invalidate_config_cache();
         apply_openai_compatible_profile_env(None);
         AuthStatus::invalidate_cache();
 
@@ -194,9 +194,9 @@ impl TestEnv {
     }
 
     fn clear_profile_keys(&self) {
-        jcode::env::remove_var("OPENROUTER_API_KEY");
+        sench_coder::env::remove_var("OPENROUTER_API_KEY");
         for profile in openai_compatible_profiles() {
-            jcode::env::remove_var(profile.api_key_env);
+            sench_coder::env::remove_var(profile.api_key_env);
         }
         AuthStatus::invalidate_cache();
     }
@@ -206,16 +206,16 @@ impl Drop for TestEnv {
     fn drop(&mut self) {
         apply_openai_compatible_profile_env(None);
         AuthStatus::invalidate_cache();
-        jcode::config::invalidate_config_cache();
+        sench_coder::config::invalidate_config_cache();
         for (key, value) in &self.saved {
             if let Some(value) = value {
-                jcode::env::set_var(key, value);
+                sench_coder::env::set_var(key, value);
             } else {
-                jcode::env::remove_var(key);
+                sench_coder::env::remove_var(key);
             }
         }
         AuthStatus::invalidate_cache();
-        jcode::config::invalidate_config_cache();
+        sench_coder::config::invalidate_config_cache();
     }
 }
 
@@ -266,7 +266,7 @@ fn clear_openai_compatible_runtime_env() {
         "JCODE_PROVIDER_PROFILE_NAME",
         "JCODE_NAMED_PROVIDER_PROFILE",
     ] {
-        jcode::env::remove_var(key);
+        sench_coder::env::remove_var(key);
     }
     AuthStatus::invalidate_cache();
 }
@@ -319,7 +319,7 @@ fn write_profile_api_key_file(
     let path = env.config_dir().join(&resolved.env_file);
     std::fs::create_dir_all(env.config_dir())?;
     std::fs::write(&path, format!("{}={value}\n", resolved.api_key_env))?;
-    jcode::env::remove_var(&resolved.api_key_env);
+    sench_coder::env::remove_var(&resolved.api_key_env);
     AuthStatus::invalidate_cache();
     Ok(())
 }
@@ -332,7 +332,7 @@ fn write_profile_login_material(
     let resolved = resolve_openai_compatible_profile(profile);
     if resolved.id == "muse-subscription" {
         // Native Muse login reads its JSON credential store, not a profile env file.
-        jcode::env::set_var(muse::EXPERIMENTAL_ENV_VAR, "1");
+        sench_coder::env::set_var(muse::EXPERIMENTAL_ENV_VAR, "1");
         muse::save_credentials(&muse::MuseCredentials {
             api_key: format!("sk-{label}-{}", resolved.id),
             access_token: format!("dca:{label}-test-grant"),
@@ -390,7 +390,7 @@ fn apply_competing_compatible_state(
                     env.config_file(),
                     format!("[provider]\ndefault_provider = \"{default_provider}\"\n"),
                 )?;
-                jcode::config::invalidate_config_cache();
+                sench_coder::config::invalidate_config_cache();
             }
         }
     }
@@ -470,23 +470,23 @@ fn assert_no_active_compatible_profile_lock(context: &str) {
 fn seed_non_compatible_auto_auth(provider: LoginProviderDescriptor) -> bool {
     match provider.target {
         LoginProviderTarget::Claude => {
-            jcode::env::set_var("ANTHROPIC_API_KEY", "test-anthropic-key");
+            sench_coder::env::set_var("ANTHROPIC_API_KEY", "test-anthropic-key");
             true
         }
         LoginProviderTarget::OpenAiApiKey => {
-            jcode::env::set_var("OPENAI_API_KEY", "sk-test-openai-key");
+            sench_coder::env::set_var("OPENAI_API_KEY", "sk-test-openai-key");
             true
         }
         LoginProviderTarget::OpenRouter => {
-            jcode::env::set_var("OPENROUTER_API_KEY", "sk-test-openrouter-key");
+            sench_coder::env::set_var("OPENROUTER_API_KEY", "sk-test-openrouter-key");
             true
         }
         LoginProviderTarget::Copilot => {
-            jcode::env::set_var("COPILOT_GITHUB_TOKEN", "gho_test-copilot-token");
+            sench_coder::env::set_var("COPILOT_GITHUB_TOKEN", "gho_test-copilot-token");
             true
         }
         LoginProviderTarget::Cursor => {
-            jcode::env::set_var("CURSOR_API_KEY", "sk-test-cursor-key");
+            sench_coder::env::set_var("CURSOR_API_KEY", "sk-test-cursor-key");
             true
         }
         _ => false,
@@ -806,7 +806,7 @@ fn provider_matrix_openai_compatible_auth_state_space_material_states_preserve_l
                         "runtime no-auth flag mismatch for {state_label}"
                     );
                     assert_eq!(
-                        jcode::provider::openrouter::has_credentials(),
+                        sench_coder::provider::openrouter::has_credentials(),
                         expected_configured,
                         "runtime credentials mismatch for {state_label}"
                     );
@@ -861,7 +861,7 @@ fn provider_matrix_env_credentials_activate_openrouter_runtime() -> Result<()> {
         env.clear_profile_keys();
         apply_openai_compatible_profile_env(Some(profile));
         let resolved = resolve_openai_compatible_profile(profile);
-        jcode::env::set_var(&resolved.api_key_env, "matrix-env-secret");
+        sench_coder::env::set_var(&resolved.api_key_env, "matrix-env-secret");
         AuthStatus::invalidate_cache();
 
         assert_eq!(
@@ -891,7 +891,7 @@ fn provider_matrix_env_credentials_activate_openrouter_runtime() -> Result<()> {
             Some("0")
         );
         assert!(
-            jcode::provider::openrouter::has_credentials(),
+            sench_coder::provider::openrouter::has_credentials(),
             "expected credentials for {}",
             resolved.id
         );
@@ -902,7 +902,7 @@ fn provider_matrix_env_credentials_activate_openrouter_runtime() -> Result<()> {
             "direct compatible runtime must not report native OpenRouter auth"
         );
 
-        jcode::env::remove_var(&resolved.api_key_env);
+        sench_coder::env::remove_var(&resolved.api_key_env);
     }
 
     Ok(())
@@ -924,7 +924,7 @@ fn provider_matrix_file_credentials_activate_openrouter_runtime() -> Result<()> 
         AuthStatus::invalidate_cache();
 
         assert!(
-            jcode::provider::openrouter::has_credentials(),
+            sench_coder::provider::openrouter::has_credentials(),
             "expected file credentials for {}",
             resolved.id
         );
@@ -946,13 +946,13 @@ fn provider_matrix_custom_compat_overrides_flow_into_runtime() -> Result<()> {
     let env = TestEnv::new()?;
     env.clear_profile_keys();
 
-    jcode::env::set_var(
+    sench_coder::env::set_var(
         "JCODE_OPENAI_COMPAT_API_BASE",
         "https://api.groq.com/openai/v1/",
     );
-    jcode::env::set_var("JCODE_OPENAI_COMPAT_API_KEY_NAME", "GROQ_API_KEY");
-    jcode::env::set_var("JCODE_OPENAI_COMPAT_ENV_FILE", "groq.env");
-    jcode::env::set_var("JCODE_OPENAI_COMPAT_DEFAULT_MODEL", "openai/gpt-oss-120b");
+    sench_coder::env::set_var("JCODE_OPENAI_COMPAT_API_KEY_NAME", "GROQ_API_KEY");
+    sench_coder::env::set_var("JCODE_OPENAI_COMPAT_ENV_FILE", "groq.env");
+    sench_coder::env::set_var("JCODE_OPENAI_COMPAT_DEFAULT_MODEL", "openai/gpt-oss-120b");
 
     apply_openai_compatible_profile_env(Some(OPENAI_COMPAT_PROFILE));
     let resolved = resolve_openai_compatible_profile(OPENAI_COMPAT_PROFILE);
@@ -980,7 +980,7 @@ fn provider_matrix_custom_compat_overrides_flow_into_runtime() -> Result<()> {
         std::env::var("JCODE_OPENROUTER_ENV_FILE").ok().as_deref(),
         Some("groq.env")
     );
-    assert!(jcode::provider::openrouter::has_credentials());
+    assert!(sench_coder::provider::openrouter::has_credentials());
     OpenRouterProvider::new()?;
     assert_eq!(
         AuthStatus::check().openrouter,
@@ -997,7 +997,7 @@ fn provider_matrix_custom_local_compat_without_api_key_activates_openrouter_runt
     let env = TestEnv::new()?;
     env.clear_profile_keys();
 
-    jcode::env::set_var("JCODE_OPENAI_COMPAT_API_BASE", "http://localhost:11434/v1");
+    sench_coder::env::set_var("JCODE_OPENAI_COMPAT_API_BASE", "http://localhost:11434/v1");
 
     apply_openai_compatible_profile_env(Some(OPENAI_COMPAT_PROFILE));
     let resolved = resolve_openai_compatible_profile(OPENAI_COMPAT_PROFILE);
@@ -1011,7 +1011,7 @@ fn provider_matrix_custom_local_compat_without_api_key_activates_openrouter_runt
             .as_deref(),
         Some("1")
     );
-    assert!(jcode::provider::openrouter::has_credentials());
+    assert!(sench_coder::provider::openrouter::has_credentials());
     OpenRouterProvider::new()?;
     assert_eq!(
         AuthStatus::check().openrouter,

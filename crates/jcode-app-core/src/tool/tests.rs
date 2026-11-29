@@ -1471,7 +1471,7 @@ async fn test_no_tool_schema_carries_the_large_output_flag() {
         .iter()
         .filter(|def| {
             def.input_schema["properties"]
-                .get(jcode_tool_core::ACCEPT_LARGE_OUTPUT_KEY)
+                .get(sench_coder_tool_core::ACCEPT_LARGE_OUTPUT_KEY)
                 .is_some()
         })
         .map(|def| def.name.as_str())
@@ -1719,22 +1719,22 @@ async fn tool_schemas_are_sendable_to_every_provider_dialect() {
     // built-in tool acquiring one would silently cost every OpenAI-route agent
     // its structured-output guarantees.
     for def in &defs {
-        for error in jcode_schema_dialect::untyped_properties(&def.input_schema) {
+        for error in sench_coder_schema_dialect::untyped_properties(&def.input_schema) {
             failures.push(format!("tool `{}` {error}", def.name));
         }
     }
-    for spec in jcode_schema_dialect::registry::ALL {
+    for spec in sench_coder_schema_dialect::registry::ALL {
         for def in &defs {
-            let normalized = jcode_schema_dialect::dialect::apply(&def.input_schema, spec);
+            let normalized = sench_coder_schema_dialect::dialect::apply(&def.input_schema, spec);
             for error in
-                jcode_schema_dialect::must_not_contain_unsupported_constructs(&normalized, spec)
+                sench_coder_schema_dialect::must_not_contain_unsupported_constructs(&normalized, spec)
             {
                 failures.push(format!("[{}] tool `{}` {error}", spec.id, def.name));
             }
             // Over-stripping is the hazard an allow-list introduces: a dialect
             // that forgot to list `description` would produce requests that
             // succeed while silently deleting every tool's prompt text.
-            for error in jcode_schema_dialect::must_preserve_meaning(&def.input_schema, &normalized)
+            for error in sench_coder_schema_dialect::must_preserve_meaning(&def.input_schema, &normalized)
             {
                 failures.push(format!(
                     "[{}] tool `{}` lost meaning: {error}",
@@ -1768,9 +1768,9 @@ fn the_dialect_sweep_catches_the_issue_754_schema() {
         }
     });
 
-    let unnormalized = jcode_schema_dialect::must_not_contain_unsupported_constructs(
+    let unnormalized = sench_coder_schema_dialect::must_not_contain_unsupported_constructs(
         &hostile,
-        &jcode_schema_dialect::registry::GEMINI,
+        &sench_coder_schema_dialect::registry::GEMINI,
     );
     assert!(
         unnormalized
@@ -1780,11 +1780,11 @@ fn the_dialect_sweep_catches_the_issue_754_schema() {
     );
 
     let normalized =
-        jcode_schema_dialect::dialect::apply(&hostile, &jcode_schema_dialect::registry::GEMINI);
+        sench_coder_schema_dialect::dialect::apply(&hostile, &sench_coder_schema_dialect::registry::GEMINI);
     assert!(
-        jcode_schema_dialect::must_not_contain_unsupported_constructs(
+        sench_coder_schema_dialect::must_not_contain_unsupported_constructs(
             &normalized,
-            &jcode_schema_dialect::registry::GEMINI,
+            &sench_coder_schema_dialect::registry::GEMINI,
         )
         .is_empty(),
         "and must pass once normalized"
@@ -1820,8 +1820,8 @@ async fn only_the_known_open_world_tools_are_ineligible_for_openai_strict_mode()
     let mut ineligible: Vec<String> = Vec::new();
     for def in &defs {
         let compatible =
-            jcode_provider_core::openai_schema::openai_compatible_schema(&def.input_schema);
-        if !jcode_provider_core::openai_schema::schema_supports_strict(&compatible) {
+            sench_coder_provider_core::openai_schema::openai_compatible_schema(&def.input_schema);
+        if !sench_coder_provider_core::openai_schema::schema_supports_strict(&compatible) {
             ineligible.push(def.name.clone());
         }
     }

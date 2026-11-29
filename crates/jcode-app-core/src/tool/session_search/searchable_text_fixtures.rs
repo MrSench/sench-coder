@@ -4,7 +4,7 @@ use serde_json::json;
 pub(super) fn message(blocks: Vec<ContentBlock>) -> StoredMessage {
     StoredMessage {
         id: "projection-fixture".into(),
-        role: jcode_message_types::Role::User,
+        role: sench_coder_message_types::Role::User,
         content: blocks.into(),
         display_role: None,
         timestamp: None,

@@ -47,7 +47,7 @@ fn snapshot_account_info(
     snapshot: &crate::session_telemetry::SessionTelemetry,
 ) -> (info_widget::AuthMethod, Option<info_widget::UsageInfo>) {
     use info_widget::{AuthMethod, UsageInfo, UsageProvider};
-    use jcode_provider_core::ResolvedCredential;
+    use sench_coder_provider_core::ResolvedCredential;
     let provider = snapshot
         .serving_provider
         .as_deref()
@@ -152,7 +152,7 @@ fn next_prompt_number(session: &SessionInfo, extras: Option<&PreviewExtras>) -> 
 pub(super) fn draw_images(
     frame: &mut Frame,
     area: Rect,
-    regions: &[jcode_tui_messages::ImageRegion],
+    regions: &[sench_coder_tui_messages::ImageRegion],
     source_rows: &[usize],
     reserved: Option<Rect>,
 ) {
@@ -185,7 +185,7 @@ pub(super) fn draw_images(
         if image_area.width == 0 {
             continue;
         }
-        let fit = region.render == jcode_tui_messages::ImageRegionRender::Fit;
+        let fit = region.render == sench_coder_tui_messages::ImageRegionRender::Fit;
         if fit {
             let cols = if region.width == 0 {
                 image_area.width
@@ -289,7 +289,7 @@ pub(super) fn draw_widgets(
     lines: &[Line<'static>],
     session: &SessionInfo,
     extras: Option<&PreviewExtras>,
-    image_regions: &[jcode_tui_messages::ImageRegion],
+    image_regions: &[sench_coder_tui_messages::ImageRegion],
     scroll: usize,
 ) {
     let data = selected_info(session, extras);

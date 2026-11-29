@@ -14,7 +14,7 @@ pub(super) fn update_usage(state: &mut SseStreamState, usage: UsageInfo) {
         .map(u64::from)
         .or(state.cache_creation_input_tokens);
     if let Some(tier) = usage.service_tier {
-        jcode_base::logging::info(&format!("Anthropic granted service_tier={tier}"));
+        sench_coder_base::logging::info(&format!("Anthropic granted service_tier={tier}"));
         if std::env::var("JCODE_LOG_SERVICE_TIER").is_ok() {
             eprintln!("[anthropic] granted service_tier={tier}");
         }
@@ -36,7 +36,7 @@ pub(super) async fn send_final_usage(
 ) {
     if state.input_tokens.is_some() || state.output_tokens.is_some() {
         if state.cache_read_input_tokens.is_some() || state.cache_creation_input_tokens.is_some() {
-            jcode_base::logging::info(&format!(
+            sench_coder_base::logging::info(&format!(
                 "Prompt cache: read={:?} created={:?}",
                 state.cache_read_input_tokens, state.cache_creation_input_tokens
             ));
@@ -51,7 +51,7 @@ pub(super) async fn send_final_usage(
             .await
             .is_err()
         {
-            jcode_base::logging::debug(
+            sench_coder_base::logging::debug(
                 "Anthropic terminal usage consumer disconnected after accounting",
             );
         }
@@ -77,14 +77,14 @@ pub(super) fn credential_label(is_oauth: bool, token: &str) -> Option<String> {
     let label = match auth::claude::list_accounts() {
         Ok(accounts) => matching_label(token, &accounts),
         Err(error) => {
-            jcode_base::logging::warn(&format!(
+            sench_coder_base::logging::warn(&format!(
                 "Cannot load Anthropic accounts for usage attribution: {error}"
             ));
             return None;
         }
     };
     if label.is_none() {
-        jcode_base::logging::warn(
+        sench_coder_base::logging::warn(
             "Anthropic usage not recorded: request credential could not be attributed to a unique account",
         );
     }
@@ -110,7 +110,7 @@ pub(super) async fn record(label: Option<&str>, requested_model: &str, state: &S
     // Complete the durable write before forwarding terminal usage, independently
     // of the TUI consumer. Never charge incremental message_start/delta twice.
     if let Err(error) = tokio::task::spawn_blocking(move || {
-        jcode_base::provider_activity::record_anthropic_oauth_usage(
+        sench_coder_base::provider_activity::record_anthropic_oauth_usage(
             &label,
             &model,
             input,
@@ -124,7 +124,7 @@ pub(super) async fn record(label: Option<&str>, requested_model: &str, state: &S
     })
     .await
     {
-        jcode_base::logging::warn(&format!("Anthropic usage recorder task failed: {error}"));
+        sench_coder_base::logging::warn(&format!("Anthropic usage recorder task failed: {error}"));
     }
 }
 
@@ -147,19 +147,19 @@ mod tests {
     #[test]
     fn terminal_http_stream_records_once_and_only_for_oauth() {
         use std::io::{Read, Write};
-        let _lock = jcode_base::storage::lock_test_env();
+        let _lock = sench_coder_base::storage::lock_test_env();
         let home = tempfile::tempdir().unwrap();
         struct Restore(Option<std::ffi::OsString>);
         impl Drop for Restore {
             fn drop(&mut self) {
                 match self.0.take() {
-                    Some(value) => jcode_base::env::set_var("JCODE_HOME", value),
-                    None => jcode_base::env::remove_var("JCODE_HOME"),
+                    Some(value) => sench_coder_base::env::set_var("JCODE_HOME", value),
+                    None => sench_coder_base::env::remove_var("JCODE_HOME"),
                 }
             }
         }
         let _restore = Restore(std::env::var_os("JCODE_HOME"));
-        jcode_base::env::set_var("JCODE_HOME", home.path());
+        sench_coder_base::env::set_var("JCODE_HOME", home.path());
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
@@ -277,8 +277,8 @@ mod tests {
                     // parser. Blocking persistence must not stall SSE delivery.
                     let limits = tokio::time::timeout(std::time::Duration::from_secs(2), async {
                         loop {
-                            if let Some(limits) = jcode_base::usage::cached_account_usage_snapshot(
-                                jcode_base::usage::MultiAccountProviderKind::Anthropic,
+                            if let Some(limits) = sench_coder_base::usage::cached_account_usage_snapshot(
+                                sench_coder_base::usage::MultiAccountProviderKind::Anthropic,
                                 label,
                             ) {
                                 break limits;
@@ -299,7 +299,7 @@ mod tests {
             });
             server.join().unwrap();
         }
-        let rows = jcode_base::provider_activity::anthropic_oauth_usage_summary("captured");
+        let rows = sench_coder_base::provider_activity::anthropic_oauth_usage_summary("captured");
         let today = &rows.iter().find(|(key, _)| key == "Today").unwrap().1;
         assert!(
             today.contains("170 in · 20 out · 40 cached · 30 cache creation"),
@@ -310,7 +310,7 @@ mod tests {
             "served model should determine price: {today}"
         );
         assert!(
-            jcode_base::provider_activity::anthropic_oauth_usage_summary("incomplete")[0]
+            sench_coder_base::provider_activity::anthropic_oauth_usage_summary("incomplete")[0]
                 .1
                 .contains("No recorded usage")
         );

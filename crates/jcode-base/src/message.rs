@@ -1,6 +1,6 @@
 use crate::logging;
 use base64::Engine as _;
-use jcode_background_types::{
+use sench_coder_background_types::{
     BackgroundTaskCompleted, BackgroundTaskProgressEvent, BackgroundTaskStatus,
 };
 use regex::Regex;
@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::sync::OnceLock;
 
-pub use jcode_message_types::{
+pub use sench_coder_message_types::{
     CacheControl, ConnectionPhase, ContentBlock, InputShellResult, Message, Role, SharedContent,
     StreamEvent, TOOL_OUTPUT_MISSING_TEXT, ToolCall, ToolDefinition, cache_relevant_message_hashes,
     cache_relevant_message_value, cache_relevant_messages, ends_with_fresh_user_turn,
@@ -453,17 +453,17 @@ pub fn generated_image_rendered_image(
     id: &str,
     path: &str,
     output_format: &str,
-) -> Option<jcode_session_types::RenderedImage> {
+) -> Option<sench_coder_session_types::RenderedImage> {
     let (media_type, data) = generated_image_payload(path, output_format)?;
-    Some(jcode_session_types::RenderedImage {
+    Some(sench_coder_session_types::RenderedImage {
         history_message_index: None,
         media_type,
         data,
         label: Some(path.to_string()),
-        source: jcode_session_types::RenderedImageSource::ToolResult {
+        source: sench_coder_session_types::RenderedImageSource::ToolResult {
             tool_name: GENERATED_IMAGE_TOOL_NAME.to_string(),
         },
-        anchor: Some(jcode_session_types::RenderedImageAnchor::ToolCall { id: id.to_string() }),
+        anchor: Some(sench_coder_session_types::RenderedImageAnchor::ToolCall { id: id.to_string() }),
     })
 }
 

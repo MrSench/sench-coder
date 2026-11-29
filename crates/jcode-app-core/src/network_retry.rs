@@ -533,7 +533,7 @@ pub async fn is_probably_online() -> bool {
 }
 
 async fn probe_connectivity() -> bool {
-    let client = jcode_provider_core::shared_http_client();
+    let client = sench_coder_provider_core::shared_http_client();
     let endpoints = [
         "https://www.gstatic.com/generate_204",
         "https://cp.cloudflare.com/generate_204",

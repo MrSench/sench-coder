@@ -103,7 +103,7 @@ fn popout_request_preserves_selected_session_and_uses_connected_socket_only_loca
 #[test]
 fn local_popout_uses_shared_launcher_command_but_ssh_remains_client_mode() {
     let exe = std::path::Path::new(r"C:\Program Files\jcode\jcode.exe");
-    let context = jcode_app_core::session_launch::SessionSpawnContext::default()
+    let context = sench_coder_app_core::session_launch::SessionSpawnContext::default()
         .with_runtime_env(vec![("JCODE_SOCKET".into(), r"C:\connected.sock".into())]);
     let local = super::swarm_agent_terminal_command(exe, "ses_local", &context);
     assert_eq!(local.program, exe);
